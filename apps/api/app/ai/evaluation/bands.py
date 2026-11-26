@@ -1,5 +1,6 @@
 """Deterministic helpers shared by evaluators (SPEC 6.1.4: scores from signals, not the LLM)."""
 
+from app.ai.evaluation.signals import spoken_words
 from app.ai.interfaces.types import Band
 
 BAND_THRESHOLDS: list[tuple[float, Band]] = [(0.85, "strong"), (0.65, "good"), (0.4, "developing")]
@@ -14,10 +15,8 @@ def ratio_to_band(ratio: float) -> Band:
 
 def word_accuracy(reference: str, spoken: str) -> dict[str, int | float]:
     """Word-level alignment (Levenshtein on words): accuracy, omissions, insertions, substitutions."""
-    ref = reference.lower().split()
-    hyp = spoken.lower().split()
-    ref = [w.strip(".,!?;:\"'") for w in ref]
-    hyp = [w.strip(".,!?;:\"'") for w in hyp]
+    ref = spoken_words(reference)
+    hyp = spoken_words(spoken)
     n, m = len(ref), len(hyp)
     dp = [[0] * (m + 1) for _ in range(n + 1)]
     for i in range(n + 1):

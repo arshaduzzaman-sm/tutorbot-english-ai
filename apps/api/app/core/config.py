@@ -49,6 +49,7 @@ class Settings(BaseSettings):
     whisper_device: str = "auto"
     whisper_compute_type: str = "int8"
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    entailment_model: str = "MoritzLaurer/deberta-v3-base-zeroshot-v2.0"
     languagetool_url: str = "http://127.0.0.1:8010"
     ollama_url: str = "http://127.0.0.1:11434"
     ai_timeout_seconds: float = 60.0

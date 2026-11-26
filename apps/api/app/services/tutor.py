@@ -4,6 +4,7 @@ Rules: stays on English learning and PTE practice, never guarantees a score, nev
 limited per day. Off-topic messages get a fixed reply without calling the LLM.
 """
 
+import json
 import re
 from typing import Any
 
@@ -11,6 +12,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai import registry
+from app.ai.providers.local import LocalProviderNotInstalled
 from app.core.config import get_settings
 from app.core.errors import AppError
 
@@ -185,7 +187,32 @@ def on_topic(message: str) -> bool:
     return bool(tokens & TOPIC_WORDS) or bool(QUOTED.search(message)) or (bool(tokens) and tokens <= GREETINGS)
 
 
-def system_prompt(level: int, weak_types: list[str]) -> str:
+def plain(reply: str) -> str:
+    """The chat shows plain text, so Markdown bold and heading marks are removed."""
+    return re.sub(r"(?m)^#{1,6}\s+", "", reply.replace("**", "")).strip()
+
+
+async def task_facts(session: AsyncSession, message: str, limit: int = 3) -> list[str]:
+    """Checked facts from our own task guides for the question types named in the message."""
+    low = re.sub(r"[^a-z]+", " ", message.lower().replace("summarise", "summarize"))
+    short = {"essay": "write_essay", "dictation": "write_from_dictation", "reorder": "reorder_paragraphs"}
+    codes = {code for word, code in short.items() if word in low.split()}
+    rows = (
+        await session.execute(text("select code, name, guide from public.question_categories order by sort_order"))
+    ).all()
+    facts = []
+    for code, name, guide in rows:
+        if code not in codes and re.sub(r"[^a-z]+", " ", str(name).lower()).strip() not in low:
+            continue
+        rules = {k: v for k, v in dict((guide or {}).get("rules") or {}).items() if k != "verified"}
+        if not (guide or {}).get("rules", {}).get("verified", False):
+            rules = {}
+        strategy = " ".join(guide.get("strategy", []))
+        facts.append(f"{name}: {guide.get('what', '')} Rules: {json.dumps(rules)}. Strategy: {strategy}")
+    return facts[:limit]
+
+
+def system_prompt(level: int, weak_types: list[str], facts: list[str] | None = None) -> str:
     style = LEVEL_STYLE.get(level, LEVEL_STYLE[3])
     weak = ", ".join(weak_types) if weak_types else "none recorded yet"
     return (
@@ -194,7 +221,13 @@ def system_prompt(level: int, weak_types: list[str]) -> str:
         f"Question types this learner finds hard: {weak}.\n"
         "Rules: Only talk about learning English and PTE practice. Never promise or predict a score. "
         "Never give a number score such as 10-90. Do not quote or copy real exam questions. "
+        "Check that every grammar rule and example you give is correct. "
+        "Only state PTE timings, word limits or task rules that are in the checked facts below; if they are not there, "
+        "say the learner can read them in the app's Question-Type Academy. "
+        "Answer only the learner's last message and do not repeat earlier answers. "
+        "Write plain text without Markdown symbols. "
         "Keep answers under 150 words. End with one short practice suggestion."
+        + ("\nChecked facts:\n- " + "\n- ".join(facts) if facts else "")
     )
 
 
@@ -277,8 +310,14 @@ async def ask(session: AsyncSession, user_id: str, message: str) -> dict[str, An
         )
         history = [(r[0], r[1]) for r in reversed(hist.all())]
         llm = registry.llm()
-        res = await llm.complete(build_prompt(history, message), system=system_prompt(level, weak), max_tokens=300)
-        reply, provider = res.text.strip() or OFF_TOPIC_REPLY, res.provider
+        try:
+            system = system_prompt(level, weak, await task_facts(session, message))
+            res = await llm.complete(build_prompt(history, message), system=system, max_tokens=500, think=True)
+        except LocalProviderNotInstalled as exc:
+            raise AppError(
+                503, "tutor_unavailable", "The AI tutor is not running. Run `make start` and try again."
+            ) from exc
+        reply, provider = plain(res.text) or OFF_TOPIC_REPLY, res.provider
         await session.execute(
             text("insert into public.ai_usage (user_id, feature, provider) values (:u, 'tutor', :p)"),
             {"u": user_id, "p": provider},

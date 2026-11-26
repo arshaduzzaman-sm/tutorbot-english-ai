@@ -29,13 +29,18 @@ def _load(path: Path) -> dict:  # type: ignore[type-arg]
     return json.loads(path.read_text(encoding="utf-8"))  # type: ignore[no-any-return]
 
 
+def _turn(part: object) -> str:
+    """A group discussion is a list of {"speaker", "text"}: kept as 'speaker<TAB>text', only the text is spoken."""
+    return f"{part['speaker']}\t{part['text'].strip()}" if isinstance(part, dict) else str(part).strip()
+
+
 def clips() -> Iterator[tuple[str, list[str]]]:
     """(file name without .wav, parts). Parts are joined by a beep. Names match what the web app requests."""
     for path in sorted((CONTENT / "questions").glob("*.json")):
         for q in _load(path)["questions"]:
             script = q.get("content", {}).get("audio_script")
             if isinstance(script, list):
-                yield q["external_id"], [str(p).strip() for p in script]
+                yield q["external_id"], [_turn(p) for p in script]
             elif script:
                 yield q["external_id"], [p.strip() for p in script.split("[BEEP]")]
     for item in _load(CONTENT / "diagnostic.json")["items"]:
@@ -62,7 +67,7 @@ def build(np, parts: list[str], speak: Callable[[str], object]):  # type: ignore
     pieces = []
     for i, part in enumerate(parts):
         if i:
-            pieces += [gap, beep(np), gap]
+            pieces += [gap, gap] if "\t" in part else [gap, beep(np), gap]  # no beep between speakers
         if part:
             pieces.append(np.asarray(speak(part), dtype="float32"))
     return np.concatenate(pieces) if pieces else np.zeros(1, dtype="float32")
@@ -94,14 +99,21 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     pipelines: dict[str, object] = {}
     for n, (ext, parts) in enumerate(todo):
-        lang, voice = VOICES[sum(map(ord, ext)) % len(VOICES)]
-        pipe = pipelines.setdefault(lang, KPipeline(lang_code=lang))
+        first = sum(map(ord, ext)) % len(VOICES)
+        speakers: list[str] = []
 
-        def speak(text: str, pipe=pipe, voice=voice):  # type: ignore[no-untyped-def]
-            return np.concatenate([np.asarray(audio) for _, _, audio in pipe(text, voice=voice)])  # type: ignore[operator]
+        def speak(text: str, first=first, speakers=speakers):  # type: ignore[no-untyped-def]
+            who, _, said = text.rpartition("\t")
+            if who not in speakers:
+                speakers.append(who)
+            lang, voice = VOICES[(first + speakers.index(who)) % len(VOICES)]  # one voice per speaker
+            if lang not in pipelines:
+                pipelines[lang] = KPipeline(lang_code=lang)
+            pipe = pipelines[lang]
+            return np.concatenate([np.asarray(audio) for _, _, audio in pipe(said, voice=voice)])  # type: ignore[operator]
 
         sf.write(OUT / f"{ext}.wav", build(np, parts, speak), RATE)
-        print(f"[{n + 1}/{len(todo)}] {ext}.wav ({voice})")
+        print(f"[{n + 1}/{len(todo)}] {ext}.wav")
     return 0
 
 

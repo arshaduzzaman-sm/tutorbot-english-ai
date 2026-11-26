@@ -214,3 +214,38 @@ async def test_pipeline_with_mock_providers_and_fixed_audio() -> None:
 async def test_pipeline_rejects_wrong_task() -> None:
     with pytest.raises(ValueError):
         await pipeline.evaluate_writing("read_aloud", {}, "x")
+
+
+def test_numbers_heard_as_digits_match_the_text() -> None:
+    from app.ai.evaluation.bands import word_accuracy
+    from app.ai.evaluation.signals import spoken_words, words
+
+    assert (
+        word_accuracy("The library closes at six on Fridays.", "The library closes at 6 on Fridays.")["accuracy"] == 1
+    )
+    assert spoken_words("1,250") == ["one", "thousand", "two", "hundred", "fifty"]
+    assert len(words("It sold 1,200 books in 2024.")) == 6  # a number is one word in the word count
+
+
+def test_note_never_contradicts_the_measured_signals() -> None:
+    good = (
+        "Community gardens improve access to fresh food and bring neighbours together, but their reliance on "
+        "volunteers and temporary land agreements often makes them hard to sustain."
+    )
+    r = writing.evaluate("summarize_written_text", good, [], [0.7, 0.6, 0.8], 0.6, "local")
+    note = "Good start. Your sentence is too short. Write two clear sentences. You missed a point. Well done."
+    assert pipeline._check_note(note, r, []) == "Good start. Well done."
+    assert "You missed a point." in pipeline._check_note(note, r, ["depend on volunteers"])
+
+
+def test_clauses_split_a_long_sentence() -> None:
+    from app.ai.evaluation.signals import clauses
+
+    parts = clauses("Gardens give people fresh food, and they bring many neighbours together.")
+    assert "Gardens give people fresh food" in parts and "they bring many neighbours together." in parts
+
+
+def test_tutor_reply_is_plain_text() -> None:
+    from app.services.tutor import plain
+
+    assert plain("## Tip\nUse **an** before *vowel* sounds.") == "Tip\nUse an before *vowel* sounds."

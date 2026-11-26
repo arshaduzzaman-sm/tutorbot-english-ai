@@ -13,11 +13,15 @@ Scores come from measurable signals only (SPEC 6.1). The LLM writes the feedback
 | Voice activity | Silero VAD, built into faster-whisper (`vad_filter=True`) | MIT | small | bundled |
 | Pronunciation | Whisper word confidence as a proxy (see DECISIONS) | MIT | none extra | — |
 | Fluency | word timings from speech-to-text (pauses, rate, fillers) | our code (MIT) | none | — |
-| Grammar | LanguageTool server, HTTP (`erikvl87/languagetool:6.6`, `docker compose --profile ai`) | LGPL-2.1 (separate process) | ~1 GB RAM | image 6.6 |
+| Grammar | LanguageTool server, HTTP (`erikvl87/languagetool:6.8`, `docker compose --profile ai`) | LGPL-2.1 (separate process) | ~1 GB RAM | image 6.8 |
+| Key points covered | `MoritzLaurer/deberta-v3-base-zeroshot-v2.0` entailment model + clause embeddings | MIT | ~370 MB | — |
 | Embeddings | sentence-transformers `all-MiniLM-L6-v2` | Apache-2.0 | ~90 MB | sentence-transformers 6.3.0 |
 | LLM (feedback text) | Ollama `qwen3:4b` (`ollama/ollama:0.12.6`) | Apache-2.0 (Ollama MIT) | ~3 GB | image 0.12.6 |
 | TTS (offline content only) | Kokoro-82M via `make audio` | Apache-2.0 | small | not run here |
 
-**Not tested in this environment:** model downloads are blocked here, so the local providers have unit tests for
-their error path only. The full flow (record → transcript → evaluation) is tested end to end with mocks.
+**Tested on 2026-11-25 (Apple M5 Pro, 24 GB, macOS):** writing, speaking (all 7 types, WebM and MP4 recordings),
+tutor and audio generation ran with real local models. Recordings came from a synthetic voice, not from learners.
+On a Mac, run Ollama outside Docker (containers cannot use the GPU); `make start` starts it. Elsewhere you can use the
+container with `OLLAMA_URL_DOCKER=http://ollama:11434` and `COMPOSE_PROFILES=ai`.
+Not chosen by the LLM: bands. Its proofreading ideas are shown as "AI suggestion" and can be wrong.
 Planned later: a wav2vec2 phoneme model for real pronunciation scoring (needs a licence check of the model card).

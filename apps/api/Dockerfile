@@ -6,7 +6,8 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 # INSTALL_AI=1 adds the optional local AI packages (faster-whisper, sentence-transformers; several GB)
 ARG INSTALL_AI=0
-RUN if [ "$INSTALL_AI" = "1" ]; then uv sync --frozen --no-dev --group ai --no-install-project; \
+# The cache mount keeps downloaded packages between builds (the AI ones are large)
+RUN --mount=type=cache,target=/root/.cache/uv if [ "$INSTALL_AI" = "1" ]; then uv sync --frozen --no-dev --group ai --no-install-project; \
     else uv sync --frozen --no-dev --no-install-project; fi
 COPY app ./app
 RUN useradd --create-home --uid 10001 appuser

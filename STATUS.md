@@ -49,7 +49,8 @@ Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14.
 - Official CEFR-to-PTE table: none published, so the app shows CEFR levels only.
 
 ## Known limitations
-- AI is mock-only in our tests (demo banner shown). Local providers are unit-tested for their error path only.
+- CI uses mock AI. Real local AI was checked by hand on macOS on 2026-11-25 (docs/AI_MODELS.md), not by automated tests.
+- Grammar bands come from LanguageTool, which misses some errors; the LLM adds unscored suggestions.
 - Pronunciation uses Whisper word confidence as a proxy, not a phoneme model.
 - No 10-90 estimates. The calibration tool sets the minimum (30 ratings per type, 60% exact, 80% adjacent); turning
   them on is a separate decision.

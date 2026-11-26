@@ -1,6 +1,6 @@
 """AI capability interfaces. Each has a local (default) and a mock implementation."""
 
-from typing import Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 from app.ai.interfaces.types import (
     FluencyResult,
@@ -55,10 +55,27 @@ class Embedder(Protocol):
 
 
 @runtime_checkable
+class KeyPointMatcher(Protocol):
+    """How well a response covers each expected point: 0..1 per point, 0.5 or more means covered."""
+
+    name: str
+
+    async def scores(self, points: list[str], response: str) -> list[float]: ...
+
+
+@runtime_checkable
 class LLM(Protocol):
     name: str
 
-    async def complete(self, prompt: str, *, system: str = "", max_tokens: int = 400) -> LLMResponse: ...
+    async def complete(
+        self,
+        prompt: str,
+        *,
+        system: str = "",
+        max_tokens: int = 400,
+        schema: dict[str, Any] | None = None,
+        think: bool = False,
+    ) -> LLMResponse: ...
 
 
 __all__ = [
@@ -66,6 +83,7 @@ __all__ = [
     "Embedder",
     "FluencyAnalyzer",
     "GrammarChecker",
+    "KeyPointMatcher",
     "PronunciationAnalyzer",
     "SpeechToText",
     "TextToSpeech",

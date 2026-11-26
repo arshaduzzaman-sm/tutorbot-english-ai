@@ -111,10 +111,11 @@ def evaluate(
     key_point_sims: list[float],
     topic_similarity: float,
     provider: ProviderName,
+    off_topic_below: float = OFF_TOPIC_BELOW,
 ) -> EvaluationResult:
     n = max(len(words(text)), 1)
     flags: list[str] = []
-    if topic_similarity < OFF_TOPIC_BELOW:
+    if topic_similarity < off_topic_below:
         flags.append("off_topic")
     templ = template_hits(text)
     if templ >= 3:
@@ -158,7 +159,9 @@ def evaluate(
             name="grammar",
             band=ratio_to_band(gr),
             signals={"ratio": gr, "issues": len(grammar)},
-            explanation=f"{len(grammar)} grammar issue(s) found." if grammar else "No grammar issues were found.",
+            explanation=f"{len(grammar)} grammar issue(s) found."
+            if grammar
+            else "The grammar checker found no definite mistakes.",
         ),
     ]
     if task == "write_essay":

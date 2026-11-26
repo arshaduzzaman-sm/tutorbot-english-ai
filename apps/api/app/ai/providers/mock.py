@@ -7,8 +7,9 @@ Same input -> same output, labelled provider="mock". Used by tests, CI and
 import hashlib
 import math
 import re
+from typing import Any
 
-from app.ai.evaluation.signals import fluency_from_timings
+from app.ai.evaluation.signals import cosine, fluency_from_timings, sentences
 from app.ai.interfaces.types import (
     FluencyResult,
     GrammarIssue,
@@ -118,10 +119,30 @@ class MockEmbedder:
         return out
 
 
+class MockKeyPointMatcher:
+    """Best sentence similarity per point, with the mock embedding."""
+
+    name = "mock"
+
+    async def scores(self, points: list[str], response: str) -> list[float]:
+        parts = sentences(response) or [response]
+        vectors = await MockEmbedder().embed([*points, *parts])
+        kp, rs = vectors[: len(points)], vectors[len(points) :]
+        return [round(max(cosine(k, r) for r in rs), 4) for k in kp]
+
+
 class MockLLM:
     name = "mock"
     model = "mock-llm"
 
-    async def complete(self, prompt: str, *, system: str = "", max_tokens: int = 400) -> LLMResponse:
+    async def complete(
+        self,
+        prompt: str,
+        *,
+        system: str = "",
+        max_tokens: int = 400,
+        schema: dict[str, Any] | None = None,
+        think: bool = False,
+    ) -> LLMResponse:
         text = "Demo mode: AI not connected. This is a sample explanation so you can see where feedback appears."
         return LLMResponse(text=text[: max_tokens * 4], provider="mock", model=self.model)

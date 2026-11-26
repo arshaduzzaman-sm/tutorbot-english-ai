@@ -3,6 +3,8 @@ SHELL := /bin/bash
 # Services not needed by the app are skipped to save memory on 8 GB computers.
 SUPABASE_EXCLUDE := studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
 API := apps/api
+# Read from .env when it is there; change it if another program already uses 8000.
+API_PORT = $(or $(shell sed -n 's/^API_PORT=//p' .env 2>/dev/null),8000)
 
 .PHONY: help setup start stop dev dev-api dev-web test test-api test-web test-e2e lint typecheck codegen seed import admin backup restore audio reset update mock status
 
@@ -15,9 +17,10 @@ setup: ## Check tools, install, start Supabase, migrate + seed, write .env files
 start: ## Start everything (Supabase + API + web) at http://localhost:3000
 	supabase start -x $(SUPABASE_EXCLUDE)
 	@scripts/write-env.sh >/dev/null
-	@mkdir -p recordings models
+	@mkdir -p recordings models apps/web/public/audio
+	@scripts/start-ollama.sh
 	APP_UID="$(shell id -u)" APP_GID="$(shell id -g)" docker compose up -d --build
-	@echo "App: http://localhost:3000   API: http://localhost:8000/docs   Email viewer: http://127.0.0.1:54324"
+	@echo "App: http://localhost:3000   API: http://localhost:$(API_PORT)/docs   Email viewer: http://127.0.0.1:54324"
 
 stop: ## Stop everything (your data is kept)
 	-docker compose down
@@ -30,7 +33,7 @@ mock: ## Start with mock AI only (for low-power computers). Same as start in M1.
 dev: ## Developer mode: Supabase + API and web with hot reload (no Docker build)
 	supabase start -x $(SUPABASE_EXCLUDE)
 	@scripts/write-env.sh >/dev/null
-	@trap 'kill 0' EXIT; (cd $(API) && uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000) & pnpm --filter web dev
+	@trap 'kill 0' EXIT; (cd $(API) && uv run uvicorn app.main:app --reload --host 127.0.0.1 --port $(API_PORT)) & NEXT_PUBLIC_API_URL="http://localhost:$(API_PORT)" API_URL_INTERNAL="http://127.0.0.1:$(API_PORT)" pnpm --filter web dev
 
 test: test-api test-web test-e2e ## Run all tests (needs Supabase running for API + e2e)
 

@@ -19,7 +19,7 @@ from typing import Any
 import httpx
 
 from app.ai.evaluation.bands import word_accuracy
-from app.ai.evaluation.signals import fluency_from_timings, words
+from app.ai.evaluation.signals import clauses, cosine, fluency_from_timings, spoken_words, words
 from app.ai.interfaces.types import (
     FluencyResult,
     GrammarIssue,
@@ -51,6 +51,7 @@ def _whisper() -> Any:
     return WhisperModel(s.whisper_model, device=s.whisper_device, compute_type=s.whisper_compute_type)
 
 
+@lru_cache(maxsize=2)  # one answer is transcribed for the transcript and again for pronunciation
 def _transcribe_sync(audio: bytes, language: str) -> Transcript:
     segments, _info = _whisper().transcribe(
         io.BytesIO(audio), language=language, word_timestamps=True, vad_filter=True, beam_size=5
@@ -81,10 +82,10 @@ class LocalPronunciationAnalyzer:
         transcript = await LocalSpeechToText().transcribe(audio)
         heard: dict[str, list[float]] = {}
         for t in transcript.words:
-            for w in words(t.word):
+            for w in spoken_words(t.word):
                 heard.setdefault(w, []).append(t.probability if t.probability is not None else 0.5)
         scores: dict[str, float] = {}
-        for w in words(reference_text):
+        for w in spoken_words(reference_text):
             probs = heard.get(w)
             scores[w] = round(probs.pop(0), 3) if probs else 0.3
         if not reference_text.strip() or word_accuracy(reference_text, transcript.text)["reference_words"] == 0:
@@ -113,15 +114,26 @@ class LanguageToolChecker:
     name = "local"
 
     async def check(self, text: str, *, language: str = "en-US") -> GrammarResult:
+        """PTE accepts British and American spelling, so only issues that both variants report are kept."""
         s = get_settings()
+        other = "en-GB" if language == "en-US" else "en-US"
         try:
             async with httpx.AsyncClient(timeout=s.ai_timeout_seconds) as client:
-                r = await client.post(f"{s.languagetool_url}/v2/check", data={"text": text, "language": language})
-                r.raise_for_status()
+                replies = await asyncio.gather(
+                    *(
+                        client.post(f"{s.languagetool_url}/v2/check", data={"text": text, "language": lang})
+                        for lang in (language, other)
+                    )
+                )
+                for reply in replies:
+                    reply.raise_for_status()
         except httpx.HTTPError as exc:
             raise LocalProviderNotInstalled(
                 "grammar", "Start LanguageTool with `docker compose --profile ai up -d languagetool`."
             ) from exc
+        matches, second = (reply.json().get("matches", []) for reply in replies)
+        # British -ise spelling is correct too, so the Oxford -ize preference does not count as agreement.
+        both = {(m["offset"], m["length"]) for m in second if not m["rule"]["id"].startswith("OXFORD_SPELLING")}
         issues = [
             GrammarIssue(
                 offset=int(m["offset"]),
@@ -131,7 +143,8 @@ class LanguageToolChecker:
                 rule_id=str(m.get("rule", {}).get("id", "")),
                 category=str(m.get("rule", {}).get("category", {}).get("id", "")),
             )
-            for m in r.json().get("matches", [])
+            for m in matches
+            if (m["offset"], m["length"]) in both
         ]
         return GrammarResult(issues=issues, provider="local")
 
@@ -158,6 +171,49 @@ class LocalEmbedder:
         return await asyncio.to_thread(run)
 
 
+@lru_cache
+def _entailment_model() -> Any:
+    try:
+        from sentence_transformers import CrossEncoder
+    except ImportError as exc:
+        raise LocalProviderNotInstalled(
+            "embedder", "Run `uv sync --group ai` to install sentence-transformers."
+        ) from exc
+    return CrossEncoder(get_settings().entailment_model, max_length=512, model_kwargs={"dtype": "float32"})
+
+
+class LocalKeyPointMatcher:
+    """Does the response state each point? A text-entailment model, or a very close clause (calibration: DECISIONS)."""
+
+    name = "local"
+    TEMPLATE = "The writer or speaker covers this point: {}."
+    CLAUSE_MATCH = 0.55  # unrelated answers stay below this about 99% of the time
+
+    async def scores(self, points: list[str], response: str) -> list[float]:
+        if not points or not response.strip():
+            return [0.0 for _ in points]
+
+        def entail() -> list[float]:
+            model = _entailment_model()
+            labels = {str(v).lower(): int(k) for k, v in model.model.config.id2label.items()}
+            # The whole answer and each paragraph: a point made in one paragraph of an essay still counts.
+            paragraphs = [p.strip() for p in response.split("\n") if len(words(p)) >= 8]
+            views = list(dict.fromkeys([response, *paragraphs]))
+            pairs = [(v, self.TEMPLATE.format(p)) for p in points for v in views]
+            probs = [float(x[labels["entailment"]]) for x in model.predict(pairs, apply_softmax=True)]
+            n = len(views)
+            return [max(probs[i * n : (i + 1) * n]) for i in range(len(points))]
+
+        parts = clauses(response)
+        entailed, vectors = await asyncio.gather(asyncio.to_thread(entail), LocalEmbedder().embed([*points, *parts]))
+        kp, rs = vectors[: len(points)], vectors[len(points) :]
+        close = [max(cosine(k, r) for r in rs) for k in kp]
+        return [
+            round(min(1.0, max(e, c if c >= self.CLAUSE_MATCH else 0.0)), 4)
+            for e, c in zip(entailed, close, strict=True)
+        ]
+
+
 class OllamaLLM:
     name = "local"
 
@@ -165,16 +221,31 @@ class OllamaLLM:
     def model(self) -> str:
         return get_settings().llm_model
 
-    async def complete(self, prompt: str, *, system: str = "", max_tokens: int = 400) -> LLMResponse:
+    async def complete(
+        self,
+        prompt: str,
+        *,
+        system: str = "",
+        max_tokens: int = 400,
+        schema: dict[str, Any] | None = None,
+        think: bool = False,
+    ) -> LLMResponse:
         s = get_settings()
-        body = {
+        body: dict[str, Any] = {
             "model": s.llm_model,
             "prompt": prompt,
             "system": system,
             "stream": False,
-            "think": False,
-            "options": {"num_predict": max_tokens, "temperature": 0.3},
+            "think": think,
+            # Reasoning tokens count towards the limit, so leave room for them.
+            "options": {
+                "num_predict": max_tokens + (2000 if think else 0),
+                "num_ctx": 8192,
+                "temperature": 0.0 if schema else 0.3,
+            },
         }
+        if schema:
+            body["format"] = schema
         try:
             async with httpx.AsyncClient(timeout=s.ai_timeout_seconds) as client:
                 r = await client.post(f"{s.ollama_url}/api/generate", json=body)
@@ -183,4 +254,7 @@ class OllamaLLM:
             raise LocalProviderNotInstalled(
                 "llm", f"Start Ollama (`docker compose --profile ai up -d ollama`) and pull {s.llm_model}."
             ) from exc
-        return LLMResponse(text=str(r.json().get("response", "")).strip(), provider="local", model=s.llm_model)
+        text = str(r.json().get("response", "")).strip()
+        if think and not text:  # it ran out of room while reasoning: answer directly instead
+            return await self.complete(prompt, system=system, max_tokens=max_tokens, schema=schema)
+        return LLMResponse(text=text, provider="local", model=s.llm_model)

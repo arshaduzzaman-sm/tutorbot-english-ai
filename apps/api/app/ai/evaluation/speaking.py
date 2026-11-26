@@ -8,7 +8,7 @@ turn signals into bands is our own practice method, NOT Pearson's scoring: resul
 from typing import Any
 
 from app.ai.evaluation.bands import ratio_to_band, word_accuracy
-from app.ai.evaluation.signals import FILLERS, clamp, words
+from app.ai.evaluation.signals import FILLERS, clamp, spoken_words, words
 from app.ai.interfaces.types import (
     Criterion,
     EvaluationError,
@@ -68,12 +68,12 @@ def _content(
     task: str, answer: dict[str, Any], spoken: str, key_point_sims: list[float]
 ) -> tuple[float, dict[str, Any]]:
     if task in REFERENCE_TYPES:
-        clean = " ".join(w for w in words(spoken) if w not in FILLERS)  # fillers count in fluency, not content
+        clean = " ".join(w for w in spoken_words(spoken) if w not in FILLERS)  # fillers count in fluency, not content
         acc = word_accuracy(str(answer.get("reference_text", "")), clean)
         return float(acc["accuracy"]), dict(acc)
     if task == "answer_short_question":
-        said = set(words(spoken))
-        ok = any(set(words(str(a))) <= said and words(str(a)) for a in answer.get("accepted", []))
+        said = set(spoken_words(spoken))
+        ok = any(set(spoken_words(str(a))) <= said and words(str(a)) for a in answer.get("accepted", []))
         return (1.0 if ok else 0.0), {"accepted_answer_heard": int(ok)}
     cov = coverage(key_point_sims)
     return cov, {"key_points": len(key_point_sims), "key_points_covered": round(cov * len(key_point_sims))}
@@ -167,9 +167,9 @@ def evaluate(
 
 
 def _missed_words(reference: str, spoken: str) -> list[EvaluationError]:
-    said = words(spoken)
+    said = spoken_words(spoken)
     out = []
-    for i, w in enumerate(words(reference)):
+    for i, w in enumerate(spoken_words(reference)):
         if w in said:
             said.remove(w)
         else:

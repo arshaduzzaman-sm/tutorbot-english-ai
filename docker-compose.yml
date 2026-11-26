@@ -20,13 +20,17 @@ services:
       JWT_ISSUER: ${SUPABASE_PUBLIC_URL:-http://127.0.0.1:54321}/auth/v1
       RECORDINGS_DIR: /data/recordings
       HF_HOME: /data/models/huggingface
+      # Inside the container 127.0.0.1 is the container itself, so the AI services need their own addresses.
+      # Ollama: the copy on this computer by default (a Mac needs that for its GPU), or http://ollama:11434.
+      LANGUAGETOOL_URL: http://languagetool:8010
+      OLLAMA_URL: ${OLLAMA_URL_DOCKER:-http://host.docker.internal:11434}
     # Runs as your own user id (set by `make start`) so the recordings and models folders stay yours
     user: "${APP_UID:-10001}:${APP_GID:-10001}"
     volumes:
       - ./recordings:/data/recordings
       - ./models:/data/models
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${API_PORT:-8000}:8000"
     restart: unless-stopped
 
   web:
@@ -36,12 +40,15 @@ services:
       args:
         NEXT_PUBLIC_SUPABASE_URL: ${SUPABASE_PUBLIC_URL:-http://127.0.0.1:54321}
         NEXT_PUBLIC_SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:?run make setup first}
-        NEXT_PUBLIC_API_URL: http://localhost:8000
+        NEXT_PUBLIC_API_URL: http://localhost:${API_PORT:-8000}
         NEXT_PUBLIC_SITE_URL: http://localhost:3000
     <<: *host-gateway
     environment:
       SUPABASE_URL_INTERNAL: http://host.docker.internal:54321
       API_URL_INTERNAL: http://api:8000
+    volumes:
+      # Listening audio from `make audio` (the browser voice is the fallback)
+      - ./apps/web/public/audio:/app/apps/web/public/audio:ro
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:
@@ -51,8 +58,8 @@ services:
 
   # ---- Local AI services (Milestone 3). Start with: docker compose --profile ai up -d ----
   languagetool:
-    profiles: ["ai"]
-    image: erikvl87/languagetool:6.6
+    profiles: ["ai", "grammar"]
+    image: erikvl87/languagetool:6.8
     ports:
       - "127.0.0.1:8010:8010"
     environment:

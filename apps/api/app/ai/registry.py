@@ -7,6 +7,7 @@ from app.ai.interfaces import (
     Embedder,
     FluencyAnalyzer,
     GrammarChecker,
+    KeyPointMatcher,
     PronunciationAnalyzer,
     SpeechToText,
     TextToSpeech,
@@ -68,6 +69,11 @@ def grammar() -> GrammarChecker:
 
 def embedder() -> Embedder:
     return _build("embedder")  # type: ignore[no-any-return]
+
+
+def key_points() -> KeyPointMatcher:
+    """Uses the same packages as the embedder, so it follows EMBEDDER_PROVIDER."""
+    return mock.MockKeyPointMatcher() if _choice("embedder") == "mock" else local.LocalKeyPointMatcher()
 
 
 def llm() -> LLM:

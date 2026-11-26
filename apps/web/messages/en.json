@@ -513,7 +513,8 @@
       "grammar": "Grammar",
       "spelling": "Spelling",
       "pronunciation": "Pronunciation",
-      "omission": "Missed word"
+      "omission": "Missed word",
+      "suggestion": "AI suggestion"
     },
     "next": "What to practise next",
     "evaluating": "Evaluating your answer…",

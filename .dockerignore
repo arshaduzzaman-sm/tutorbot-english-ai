@@ -6,6 +6,7 @@
 **/.env.*
 !**/.env.example
 models
+apps/web/public/audio
 supabase/.temp
 tests/e2e/test-results
 tests/e2e/playwright-report

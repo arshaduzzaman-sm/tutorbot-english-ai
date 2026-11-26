@@ -36,4 +36,9 @@
 | 2026-11-22 | Secret scan is our own script (scripts/secret_scan.py) run in CI | No third-party binary or action; it scans every commit on every branch. |
 | 2026-11-22 | Backups are a data-only pg_dump from the database container plus a tar of recordings | Version-matched pg_dump; restore applies migrations first, then loads the data with triggers off. |
 | 2026-11-22 | No in-browser transcription in v1.0.0 | The Web Speech API sends audio to a cloud service in most browsers; local-only wins. |
+| 2026-11-25 | Key points are matched with an entailment model (or a clause similarity of 0.55+), not sentence similarity of 0.5 | With real embeddings only 55% of the key points in our own model answers were found; the new check finds 92%, with about 5% false matches on unrelated answers. |
+| 2026-11-25 | Grammar and spelling issues count only when LanguageTool reports them for both en-US and en-GB | PTE accepts British and American spelling. |
+| 2026-11-25 | LLM proofreading is shown as "AI suggestion" and never changes a band; notes that contradict measured signals are filtered | SPEC 6.1.4. In tests the LLM also "corrected" some correct words. |
+| 2026-11-25 | Tutor uses reasoning mode plus checked facts from the task guides | Without them it gave wrong a/an rules and a wrong word limit. |
+| 2026-11-25 | CPU PyTorch on Linux, PyAV < 19, LanguageTool image 6.8 | NVIDIA packages are not used; PyAV 19 breaks faster-whisper 1.2.1; image 6.6 ships a Java version too old to start. |
 | — | Numeric 10-90 estimates: minimum set by the M7 calibration tool (30 ratings per type, 60% exact, 80% within one band) | SPEC 7.3. Still not enabled; needs a separate decision. |
