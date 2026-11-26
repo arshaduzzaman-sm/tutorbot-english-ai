@@ -8,7 +8,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "TutorBot English AI", template: "%s | TutorBot English AI" },
-  description: "Free practice and AI feedback to help you improve your English and prepare for PTE Academic.",
+  description: "Free practice and AI feedback to help you improve your English and prepare for the TOEFL iBT test.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0f2147" };

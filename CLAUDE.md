@@ -1,15 +1,16 @@
 # CLAUDE.md: rules for AI coding agents (read every session)
 
-TutorBot English AI: free, open-source, **local-only** English + PTE Academic prep app.
+TutorBot English AI: free, open-source, **local-only** English + TOEFL iBT prep app (2026 ETS format; PTE was dropped on 2026-11-26).
 Full spec: `docs/SPEC.md`. **Do not read all of it.** Open only the section you need (numbers below).
 Current state and next step: `STATUS.md`. Find files with `docs/CODEMAP.md`, then `grep`.
 
 ## Non-negotiable rules
 1. Free forever. No paywalls. Never guarantee a score. (SPEC 2.2)
-2. Every estimate says "Practice estimate: not an official PTE score". No 10-90 scores until calibrated (SPEC 7.3).
-3. Never copy Pearson or other copyrighted questions. Never invent PTE rules, timings or scoring.
+2. Every estimate says "Practice estimate. Not an official TOEFL score." No 1-6 band or 0-120 estimates until calibrated (SPEC 7.3).
+3. Never copy ETS or other copyrighted questions. Never invent TOEFL rules, timings or scoring.
+   Facts come from the ETS 2026 test specifications (`content/blueprints/task_rules.json` cites them).
    Unverified rule → `"verified": false` + list it in STATUS.md (SPEC 5A.2, Module 9).
-4. Pearson disclaimer in footer, terms and about pages (exact text in `apps/web/messages/en.json` footer.disclaimer).
+4. ETS disclaimer in footer, terms and about pages (exact text in `apps/web/messages/en.json` footer.disclaimer).
 5. Local only: no cloud services, no API keys required. Bind ports to 127.0.0.1. (SPEC 3.2)
 6. Never commit secrets, `.env`, user data, recordings or model weights.
 7. No fake functionality except mock AI providers labelled `provider: "mock"` + "Demo mode" banner.
@@ -76,7 +77,7 @@ supabase migration new <name>   # new schema change, then: supabase db reset (lo
 | Stack and architecture | 3, 3.1 |
 | Local-only + public repo rules | 3.2 |
 | Modules (landing, auth, dashboard, ...) | 5 |
-| Curriculum, 22 task types, practice modes, mock exams, learning loop | 5A |
+| Curriculum, task types (now 12 TOEFL tasks, see content/question_categories.json), practice modes, mock exams, learning loop | 5A |
 | AI architecture, providers, hardware tiers | 6 |
 | Evaluation engine, result shape, score display | 7 |
 | Learning paths, onboarding | 8 |

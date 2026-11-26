@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { newLearner } from "./helpers";
 
 test("learner takes the placement test, gets a level and a plan, and sees the plan on the dashboard", async ({ page, request }) => {
-  await newLearner(page, request, /4\. PTE Preparation/);
+  await newLearner(page, request, /4\. TOEFL iBT Preparation/);
   await expect(page.getByTestId("plan-empty")).toBeVisible();
   await page.getByRole("link", { name: "Take the placement test" }).click();
   await expect(page).toHaveURL(/\/placement$/);
@@ -20,7 +20,7 @@ test("learner takes the placement test, gets a level and a plan, and sees the pl
   const result = page.getByTestId("placement-result");
   await expect(result).toContainText("We suggest you start at Level 1: Beginner English.");
   await expect(result).toContainText("You answered 1 of 18 questions correctly.");
-  await expect(result).toContainText("Not an official PTE score");
+  await expect(result).toContainText("Not an official TOEFL score");
   await expect(page.getByTestId("study-plan")).toContainText("lessons at Level 1");
 
   await page.getByRole("link", { name: "Go to my dashboard" }).click();

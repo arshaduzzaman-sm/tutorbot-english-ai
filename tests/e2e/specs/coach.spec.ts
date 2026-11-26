@@ -5,17 +5,19 @@ import { newLearner } from "./helpers";
 const WCAG = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 
 test("progress page: coaching and charts follow the learner's own answers, with data tables", async ({ page, request }) => {
-  await newLearner(page, request, /4\. PTE Preparation/);
+  await newLearner(page, request, /4\. TOEFL iBT Preparation/);
   await page.goto("/progress");
   await expect(page.getByTestId("analytics-empty")).toBeVisible();
   await expect(page.getByTestId("readiness")).toContainText("Not enough practice yet");
   await expect(page.getByTestId("recommendations")).toContainText("You have not tried this question type yet.");
 
   // One half-right answer
-  await page.goto("/practice/rw_fill_blanks");
+  await page.goto("/practice/complete_the_words");
   await page.getByLabel("Learn mode").check();
-  await page.getByLabel("Blank 1").selectOption("mind");
-  await page.getByLabel("Blank 2").selectOption("slept");
+  const right = ["mals", "led", "ey", "ve", "es"];
+  for (let n = 1; n <= 10; n++) {
+    await page.getByLabel(new RegExp(`^Missing letters for word ${n},`)).fill(right[n - 1] ?? "zz");
+  }
   await page.getByRole("button", { name: "Check my answer" }).click();
   await expect(page.getByTestId("practice-outcome")).toContainText("You scored 50%.");
 
@@ -27,10 +29,10 @@ test("progress page: coaching and charts follow the learner's own answers, with 
   await expect(page.getByTestId("weekly")).toContainText("1 question on 1 day");
   const byType = page.getByTestId("chart-by-type");
   await byType.getByText("Show the data as a table").click();
-  await expect(byType.getByRole("row", { name: /Reading & Writing: Fill in the Blanks/ })).toContainText("50%");
-  await expect(page.getByRole("img", { name: /Reading & Writing: Fill in the Blanks 50%/ })).toBeVisible();
-  await expect(page.getByText("Not an official PTE score", { exact: false }).first()).toBeVisible();
-  await expect(page.locator("body")).not.toContainText("/90");
+  await expect(byType.getByRole("row", { name: /Complete the Words/ })).toContainText("50%");
+  await expect(page.getByRole("img", { name: /Complete the Words 50%/ })).toBeVisible();
+  await expect(page.getByText("Not an official TOEFL score", { exact: false }).first()).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("/120");
 
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download report (CSV)" }).click();
@@ -59,7 +61,7 @@ test("the tutor answers English questions, refuses off-topic ones and keeps the 
 
   await input.fill("Who won the football match?");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(chat).toContainText("I can help with English and PTE practice only.");
+  await expect(chat).toContainText("I can help with English and TOEFL iBT practice only.");
   await expect(page.getByTestId("tutor-remaining")).toContainText("59 messages left today");
 
   await page.reload();

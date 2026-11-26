@@ -30,7 +30,7 @@ export function OnboardingForm({ levels, initial }: { levels: LevelOption[]; ini
   const [pending, setPending] = useState(false);
 
   function nextStep() {
-    const errs = validateOnboarding({ levelCode, targetScore: "50", examDate: "" });
+    const errs = validateOnboarding({ levelCode, targetScore: "5", examDate: "" });
     setErrors(errs);
     if (!errs.level) setStep(2);
   }
@@ -102,7 +102,7 @@ export function OnboardingForm({ levels, initial }: { levels: LevelOption[]; ini
             <Label htmlFor="target">{t("targetQuestion")}</Label>
             <p id="target-help" className="mb-2 text-sm text-muted-foreground">{t("targetHelp")}</p>
             <Input
-              id="target" inputMode="numeric" type="number" min={10} max={90} value={targetScore}
+              id="target" inputMode="decimal" type="number" min={1} max={6} step={0.5} value={targetScore}
               onChange={(e) => setTargetScore(e.target.value)} aria-invalid={!!errors.target}
               aria-describedby="target-help target-error" className="max-w-40"
             />

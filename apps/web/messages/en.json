@@ -1,7 +1,7 @@
 {
   "common": {
     "appName": "TutorBot English AI",
-    "tagline": "Learn English. Master PTE. Achieve Your Target.",
+    "tagline": "Learn English. Prepare for TOEFL iBT. Reach Your Target.",
     "skipToContent": "Skip to main content",
     "login": "Log in",
     "register": "Create free account",
@@ -13,7 +13,7 @@
     "tryAgain": "Try again",
     "errorTitle": "Something went wrong",
     "errorBody": "Please try again. If it keeps happening, restart the app with make start.",
-    "practiceEstimate": "Practice estimate: not an official PTE score",
+    "practiceEstimate": "Practice estimate: not an official TOEFL score",
     "demoMode": "Demo mode: AI not connected. Feedback is sample text."
   },
   "nav": {
@@ -33,7 +33,7 @@
     "tutor": "Tutor"
   },
   "footer": {
-    "disclaimer": "TutorBot English AI is an independent learning platform. It is not affiliated with, endorsed by, or sponsored by Pearson. PTE and PTE Academic are trademarks of Pearson.",
+    "disclaimer": "TutorBot English AI is an independent learning platform. It is not affiliated with, endorsed by, or sponsored by ETS. TOEFL and TOEFL iBT are registered trademarks of ETS.",
     "local": "Runs on your own computer. Your data stays on this computer.",
     "license": "Free and open source. Code: MIT. Lessons: CC BY-SA 4.0."
   },
@@ -43,28 +43,28 @@
     "label": "Cookie notice"
   },
   "landing": {
-    "heroTitle": "Learn English. Master PTE. Achieve Your Target.",
-    "heroBody": "Free practice and AI feedback to help you improve your English and prepare for PTE Academic. Your results depend on your study and practice.",
+    "heroTitle": "Learn English. Prepare for TOEFL iBT. Reach Your Target.",
+    "heroBody": "Free practice and AI feedback to help you improve your English and prepare for the TOEFL iBT test. Your results depend on your study and practice.",
     "start": "Start Learning",
     "haveAccount": "I already have an account",
     "introTitle": "What is TutorBot English AI?",
-    "introBody": "A free app that teaches English from the alphabet to advanced academic English, and trains you on every PTE Academic task. It runs on your own computer, so your recordings and progress stay with you.",
+    "introBody": "A free app that teaches English from the alphabet to advanced academic English, and trains you on every TOEFL iBT task. It runs on your own computer, so your recordings and progress stay with you.",
     "skillsTitle": "The four skills",
     "speaking": "Speaking",
-    "speakingBody": "Read aloud, repeat sentences, describe images and more, with feedback on fluency and pronunciation.",
+    "speakingBody": "Listen and Repeat and Take an Interview, with feedback on fluency, pronunciation and how well you develop your answers.",
     "writing": "Writing",
-    "writingBody": "Summaries and essays with a word counter, timer, and grammar and vocabulary feedback.",
+    "writingBody": "Build a Sentence, Write an Email and Academic Discussion posts, with a timer, word counter, and grammar and vocabulary feedback.",
     "reading": "Reading",
-    "readingBody": "Fill in the blanks, multiple choice and reorder paragraphs, with clear explanations.",
+    "readingBody": "Complete the Words, everyday texts and academic passages, with clear explanations.",
     "listening": "Listening",
-    "listeningBody": "Dictation, summaries and highlight tasks, with transcripts in Learn mode.",
+    "listeningBody": "Responses, conversations, announcements and academic talks, with transcripts in Learn mode.",
     "aiTitle": "How the AI helps",
     "ai1": "Measures what can be measured: word accuracy, pauses, speed, grammar errors and word counts.",
     "ai2": "Explains your mistakes in simple English.",
     "ai3": "Suggests what to practise next, based on your real results.",
     "ai4": "Runs with free local models. No API keys, no subscriptions.",
     "pathsTitle": "Learning paths for every level",
-    "pathsBody": "Six levels, from your first English words to PTE 85-90 target training.",
+    "pathsBody": "Six levels, from your first English words to TOEFL band 5.5-6 training.",
     "featuresTitle": "Practice features",
     "f1": "Four modes: Learn, Practice, Timed drill and Exam",
     "f2": "Mistake notebook and spaced review",
@@ -73,10 +73,10 @@
     "faqTitle": "Questions",
     "q1": "Is it really free?",
     "a1": "Yes. There are no paywalls and no subscriptions. The code is open source.",
-    "q2": "Will this guarantee my PTE score?",
+    "q2": "Will this guarantee my TOEFL score?",
     "a2": "No. Nobody can guarantee a score. We give you practice and feedback; your results depend on your study and practice.",
     "q3": "Are the scores official?",
-    "a3": "No. Every estimate is a practice estimate, not an official PTE score. Take an official Pearson practice test before you book your exam.",
+    "a3": "No. Every estimate is a practice estimate, not an official TOEFL score. Take an official ETS practice test before you book your exam.",
     "q4": "Where is my data?",
     "a4": "Only on the computer where the app runs. Nothing is sent to a cloud service."
   },
@@ -122,8 +122,8 @@
     "step": "Step {current} of {total}",
     "levelQuestion": "What is your English level now?",
     "levelHelp": "Not sure? Pick the closest one. You can change it later, and a short placement test is coming soon.",
-    "targetQuestion": "What PTE score are you aiming for?",
-    "targetHelp": "PTE scores go from 10 to 90. This is your goal, not a promise.",
+    "targetQuestion": "What TOEFL iBT band are you aiming for?",
+    "targetHelp": "TOEFL iBT section scores go from 1 to 6 in half bands (for example 4.5 or 5.5). This is your goal, not a promise.",
     "examDate": "Exam date (optional)",
     "dailyGoal": "How much time can you study each day?",
     "minutes": "{count} minutes",
@@ -132,7 +132,7 @@
     "finish": "Save and go to my dashboard",
     "errors": {
       "level": "Please choose a level.",
-      "target": "Please enter a score from 10 to 90.",
+      "target": "Please enter a band from 1 to 6, in steps of 0.5.",
       "examDate": "The exam date cannot be in the past."
     }
   },
@@ -163,7 +163,7 @@
     "weakEmpty": "Practise a few questions and we will show your weak areas here.",
     "mocks": "Mock exams",
     "mocksEmpty": "No mock exams yet. A mini mock exam takes about 30 minutes.",
-    "readinessNote": "Progress here is a practice estimate, not an official PTE score.",
+    "readinessNote": "Progress here is a practice estimate, not an official TOEFL score.",
     "openLesson": "Open lesson",
     "allLessons": "See all lessons",
     "openPractice": "Practise a task type",
@@ -205,9 +205,9 @@
     "1": "Beginner English",
     "2": "Elementary English",
     "3": "Intermediate English",
-    "4": "PTE Preparation",
-    "5": "Advanced PTE Preparation",
-    "6": "PTE 85-90 Target Training"
+    "4": "TOEFL iBT Preparation",
+    "5": "Advanced TOEFL iBT Preparation",
+    "6": "TOEFL Band 5.5-6 Training"
   },
   "skills": {
     "SPEAKING": "Speaking",
@@ -263,7 +263,7 @@
   },
   "practice": {
     "title": "Practice",
-    "intro": "Practise each PTE task type with original questions. Answers are marked straight away.",
+    "intro": "Practise each TOEFL iBT task type with original questions. Answers are marked straight away.",
     "readingHeading": "Reading",
     "questions": "{count, plural, one {# question} other {# questions}}",
     "attempts": "{count, plural, =0 {Not tried yet} one {Tried once} other {Tried # times}}",
@@ -276,7 +276,7 @@
     "modeLearnHelp": "No timer. You see a tip before you answer.",
     "modePractice": "Practice mode",
     "modePracticeHelp": "A timer shows how long you take. Feedback comes after each question.",
-    "timerUnofficial": "Time so far: {time}. Official timings are not shown yet.",
+    "timerUnofficial": "Time so far: {time}.",
     "tip": "Tip: {text}",
     "questionOf": "Question {current} of {total}",
     "difficulty": {
@@ -284,14 +284,12 @@
       "intermediate": "Intermediate",
       "advanced": "Advanced"
     },
-    "blank": "Blank {n}",
-    "choose": "Choose…",
     "selectAll": "Choose all the correct answers.",
     "selectOne": "Choose one answer.",
-    "reorderHelp": "Put the boxes in the right order. Use the Up and Down buttons, or drag a box.",
+    "reorderHelp": "Put the words in the right order. Use the Up and Down buttons, or drag a word.",
     "moveUp": "Move up: {text}",
     "moveDown": "Move down: {text}",
-    "position": "Box {n}",
+    "position": "Word {n}",
     "submit": "Check my answer",
     "answerFirst": "Please answer the question first.",
     "scored": "You scored {value}%.",
@@ -315,19 +313,21 @@
     "hideTranscript": "Hide transcript",
     "audioError": "The audio could not be loaded. Please try again.",
     "noVoice": "Your browser has no speech voice. Use Learn mode and read the transcript instead.",
-    "wordsHelp": "Listen and click each word that is different from what the speaker says.",
-    "dictationLabel": "Type the sentence you hear.",
     "chooseBest": "Choose the best answer.",
     "notebookAdded": "This question is saved in your mistake notebook for review.",
     "notebookMoved": "Mistake notebook updated.",
     "notebookMastered": "Mastered! This question leaves your review list.",
-    "speakingHeading": "Speaking and Writing",
+    "speakingHeading": "Speaking",
     "aiNote": "Speaking and writing answers get feedback from AI that runs on this computer. Learn how each task works in the",
     "academyLink": "Question-Type Academy.",
     "howToLink": "How this task works",
     "drillLink": "Timed drill",
     "evalLearnHelp": "No timer. Record or write when you are ready, as many times as you like.",
-    "evalPracticeHelp": "Real timers from the official test format. Feedback after each answer."
+    "evalPracticeHelp": "Real timers from the official ETS test format. Feedback after each answer.",
+    "writingHeading": "Writing",
+    "lettersFor": "Missing letters for word {n}, which starts with {prefix}",
+    "setQuestion": "{n}. {text}",
+    "otherPerson": "They say:"
   },
   "review": {
     "title": "Mistake notebook",
@@ -347,7 +347,7 @@
   "placement": {
     "title": "Placement test",
     "intro": "About {minutes} minutes. {count} short questions that get harder as you go. They cover reading, listening and writing (grammar and words). Speaking is not tested yet: it arrives with the local AI tools.",
-    "note": "The result is a practice estimate of where to start. It is not an official PTE score or level.",
+    "note": "The result is a practice estimate of where to start. It is not an official TOEFL score or level.",
     "start": "Start the placement test",
     "questionOf": "Question {current} of {total}",
     "skill": {
@@ -474,10 +474,11 @@
   "writing": {
     "timeLeft": "Time left",
     "yourAnswer": "Your answer",
-    "words": "{count, plural, one {# word} other {# words}} (the task asks for {min} to {max})",
+    "words": "{count, plural, one {# word} other {# words}} (suggested: {min} to {max})",
     "writeFirst": "Please write your answer first.",
     "submit": "Get feedback",
-    "sending": "Sending…"
+    "sending": "Sending…",
+    "inYourEmail": "In your email, do the following:"
   },
   "evaluation": {
     "title": "Your feedback",
@@ -491,14 +492,10 @@
       "content": "Content",
       "oral_fluency": "Oral fluency",
       "pronunciation": "Pronunciation",
-      "form": "Form",
-      "grammar": "Grammar",
-      "grammar_usage_mechanics": "Grammar usage and mechanics",
+      "grammar": "Grammar and spelling",
       "vocabulary": "Vocabulary",
-      "vocabulary_range": "Vocabulary range",
-      "spelling": "Spelling",
-      "development_structure_coherence": "Development, structure and coherence",
-      "general_linguistic_range": "General linguistic range"
+      "development": "Development and organization",
+      "conventions": "Tone and email conventions"
     },
     "band": {
       "needs_work": "Needs work",
@@ -523,8 +520,7 @@
   },
   "academy": {
     "title": "Question-Type Academy",
-    "intro": "Every PTE Academic task type explained in simple English: what it is, how it is timed and scored, a step-by-step strategy and worked examples.",
-    "speakingWriting": "Speaking and Writing",
+    "intro": "Every TOEFL iBT task type explained in simple English: what it is, how it is timed and scored, a step-by-step strategy and worked examples.",
     "reading": "Reading",
     "listening": "Listening",
     "questions": "{count, plural, one {# practice question} other {# practice questions}}",
@@ -541,15 +537,18 @@
       "options": "Options",
       "tone": "Tone before you speak",
       "silence_stop_seconds": "Recording stops after this many silent seconds",
-      "scoring": "Scoring"
+      "scoring": "Scoring",
+      "items": "Items in a full test",
+      "sets": "Question sets",
+      "cefr": "CEFR range"
     },
     "yes": "Yes",
     "no": "No",
-    "rulesSource": "From Pearson's official test-format pages, checked 22 November 2026.",
+    "rulesSource": "From ETS's official 2026 TOEFL iBT test specifications, checked 26 November 2026.",
     "scoringTitle": "How it is scored",
     "source": "Source:",
     "checked": "checked {date}",
-    "ourMarking": "Our practice feedback uses these trait names, but how we turn your answer into bands is our own method. It is a practice estimate, not an official PTE score.",
+    "ourMarking": "Our practice feedback uses these headings, but how we turn your answer into bands is our own method. It is a practice estimate, not an official TOEFL score.",
     "strategyTitle": "Step-by-step strategy",
     "noTemplates": "Build your own answer each time. Memorised templates are risky because answers are checked for content.",
     "examplesTitle": "Worked examples",
@@ -576,13 +575,15 @@
       "timed_drill": "Timed drill",
       "exam": "Exam",
       "review": "Review"
-    }
+    },
+    "writing": "Writing",
+    "speaking": "Speaking"
   },
   "drill": {
     "title": "Timed drill: {name}",
     "back": "Back to practice",
     "intro": "Answer a set of questions of this type under timed conditions. You see your feedback at the end.",
-    "ownTiming": "Pearson does not publish a time for each reading or listening question, so each question here has {seconds} seconds (our own choice).",
+    "ownTiming": "ETS does not publish a time for each reading or listening question, so each question here has {seconds} seconds (our own choice).",
     "start": "{count} questions",
     "progress": "Question {current} of {total}",
     "timeLeft": "Time left",
@@ -597,7 +598,7 @@
   "exam": {
     "title": "Mock exams",
     "intro": "Take a full mock exam, a section test or a 30-minute mini mock. The test follows the official order and timings, with no going back.",
-    "unverifiedNote": "Timings for each task come from Pearson's official pages. The number of questions in each section is our own choice, because Pearson does not publish it. Always take an official Pearson scored practice test before you book the real exam.",
+    "unverifiedNote": "Section times and task timings come from ETS's official 2026 test specifications. The real Reading and Listening sections adapt to your level; our practice tests do not, and the number of questions is our closest match to the ETS blueprint. Always take an official ETS practice test before you book the real exam.",
     "items": "{count, plural, one {# question} other {# questions}}",
     "start": "Start",
     "startLabel": "Start: {name}",
@@ -626,17 +627,12 @@
       "headset_check": {
         "title": "Headset and volume check",
         "body": "Play the test sound and set a comfortable volume."
-      },
-      "personal_introduction": {
-        "title": "Personal introduction (not scored)",
-        "body": "Introduce yourself for up to 30 seconds after 25 seconds to prepare. This part is not scored and the recording is not saved."
       }
     },
     "noMic": "No microphone recording is available in this browser.",
     "micPlayback": "Your microphone test",
     "playTest": "Play test sound",
     "prepare": "Get ready",
-    "introDone": "Thank you. The test will start when you continue.",
     "continue": "Continue",
     "loading": "Loading…",
     "loadError": "This test could not be loaded.",
@@ -670,7 +666,7 @@
   },
   "coach": {
     "title": "Your next steps",
-    "note": "Built from your own answers. Practice estimate, not an official PTE score.",
+    "note": "Built from your own answers. Practice estimate, not an official TOEFL score.",
     "empty": "Keep going with your lessons. We will suggest more as you practise.",
     "reason": {
       "review_due": "{count, plural, one {# mistake is} other {# mistakes are}} ready for review",
@@ -718,7 +714,7 @@
   },
   "analytics": {
     "title": "My progress",
-    "intro": "Charts are drawn from your own practice. Accuracy is the share of marks you earned. Practice estimate, not an official PTE score.",
+    "intro": "Charts are drawn from your own practice. Accuracy is the share of marks you earned. Practice estimate, not an official TOEFL score.",
     "period": "Period",
     "days": "{count} days",
     "download": "Download report (CSV)",
@@ -748,7 +744,7 @@
   },
   "tutor": {
     "title": "Ask the tutor",
-    "intro": "Ask about English words, grammar, pronunciation or a PTE question type. The tutor answers at your level.",
+    "intro": "Ask about English words, grammar, pronunciation or a TOEFL iBT question type. The tutor answers at your level.",
     "note": "The tutor can make mistakes. It never predicts your exam score.",
     "label": "Your question",
     "placeholder": "For example: What is the difference between 'affect' and 'effect'?",
@@ -897,7 +893,7 @@
       "rolesFor": "Staff roles for {name}"
     },
     "blueprints": {
-      "note": "Item counts and section clocks in our blueprints are not published by Pearson and are marked unverified.",
+      "note": "Item counts and section clocks in our blueprints are not published by ETS and are marked unverified.",
       "name": "Name",
       "items": "Items",
       "check": "Questions available",
@@ -918,7 +914,7 @@
       "yes": "Yes",
       "no": "Not yet",
       "noRatings": "No ratings yet.",
-      "numericOff": "Numeric 10-90 practice estimates stay switched off. The minimum is 30 ratings per task type with at least 60% same band and 80% within one band; even then, switching them on is a separate, documented decision.",
+      "numericOff": "Numeric TOEFL practice estimates (1-6 bands, 0-120) stay switched off. The minimum is 30 ratings per task type with at least 60% same band and 80% within one band; even then, switching them on is a separate, documented decision.",
       "noSamples": "No sample evaluations yet. Answer a few speaking or writing questions with this account first.",
       "rateCaption": "AI and human bands",
       "criterion": "Criterion",

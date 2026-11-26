@@ -517,7 +517,7 @@ export interface paths {
         };
         /**
          * Progress Report
-         * @description Download your progress by question type and by day (practice estimates, not official PTE scores).
+         * @description Download your progress by question type and by day (practice estimates, not official TOEFL scores).
          */
         get: operations["progress_report_api_v1_me_progress_report_csv_get"];
         put?: never;
@@ -707,7 +707,7 @@ export interface paths {
         put?: never;
         /**
          * Post Message
-         * @description Ask the tutor a question about English or PTE practice. Off-topic questions get a short fixed reply.
+         * @description Ask the tutor a question about English or TOEFL iBT practice. Off-topic questions get a short fixed reply.
          */
         post: operations["post_message_api_v1_tutor_messages_post"];
         /**
@@ -850,18 +850,30 @@ export interface components {
          * @description Exactly one of these is used, depending on the task type.
          */
         AnswerResponse: {
-            /** Blanks */
+            /**
+             * Answers
+             * @description Question sets: key -> option
+             */
+            answers?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Blanks
+             * @description Complete the Words: missing letters
+             */
             blanks?: {
                 [key: string]: string;
             } | null;
-            /** Indices */
-            indices?: number[] | null;
-            /** Order */
+            /**
+             * Order
+             * @description Build a Sentence: chunk ids
+             */
             order?: string[] | null;
-            /** Selected */
+            /**
+             * Selected
+             * @description Listen and Choose a Response
+             */
             selected?: string[] | null;
-            /** Text */
-            text?: string | null;
         };
         /** BlueprintPatch */
         BlueprintPatch: {
@@ -1143,7 +1155,7 @@ export interface components {
             level_code: number;
             /**
              * Target Score
-             * @description Target PTE score the learner is aiming for
+             * @description Target TOEFL iBT band (1.0-6.0 in half bands)
              */
             target_score: number;
         };

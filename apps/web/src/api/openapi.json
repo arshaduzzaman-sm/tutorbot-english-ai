@@ -101,6 +101,22 @@
       "AnswerResponse": {
         "description": "Exactly one of these is used, depending on the task type.",
         "properties": {
+          "answers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "maxProperties": 10,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Question sets: key -> option",
+            "title": "Answers"
+          },
           "blanks": {
             "anyOf": [
               {
@@ -114,22 +130,8 @@
                 "type": "null"
               }
             ],
+            "description": "Complete the Words: missing letters",
             "title": "Blanks"
-          },
-          "indices": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "integer"
-                },
-                "maxItems": 60,
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Indices"
           },
           "order": {
             "anyOf": [
@@ -137,13 +139,14 @@
                 "items": {
                   "type": "string"
                 },
-                "maxItems": 10,
+                "maxItems": 12,
                 "type": "array"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Build a Sentence: chunk ids",
             "title": "Order"
           },
           "selected": {
@@ -159,19 +162,8 @@
                 "type": "null"
               }
             ],
+            "description": "Listen and Choose a Response",
             "title": "Selected"
-          },
-          "text": {
-            "anyOf": [
-              {
-                "maxLength": 500,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Text"
           }
         },
         "title": "AnswerResponse",
@@ -975,11 +967,12 @@
             "type": "integer"
           },
           "target_score": {
-            "description": "Target PTE score the learner is aiming for",
-            "maximum": 90.0,
-            "minimum": 10.0,
+            "description": "Target TOEFL iBT band (1.0-6.0 in half bands)",
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "multipleOf": 0.5,
             "title": "Target Score",
-            "type": "integer"
+            "type": "number"
           }
         },
         "required": [
@@ -1017,7 +1010,7 @@
           },
           "target_score": {
             "title": "Target Score",
-            "type": "integer"
+            "type": "number"
           }
         },
         "required": [
@@ -3384,7 +3377,7 @@
     },
     "/api/v1/me/progress-report.csv": {
       "get": {
-        "description": "Download your progress by question type and by day (practice estimates, not official PTE scores).",
+        "description": "Download your progress by question type and by day (practice estimates, not official TOEFL scores).",
         "operationId": "progress_report_api_v1_me_progress_report_csv_get",
         "parameters": [
           {
@@ -3982,7 +3975,7 @@
         ]
       },
       "post": {
-        "description": "Ask the tutor a question about English or PTE practice. Off-topic questions get a short fixed reply.",
+        "description": "Ask the tutor a question about English or TOEFL iBT practice. Off-topic questions get a short fixed reply.",
         "operationId": "post_message_api_v1_tutor_messages_post",
         "requestBody": {
           "content": {

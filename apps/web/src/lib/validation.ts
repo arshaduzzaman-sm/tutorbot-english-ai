@@ -23,8 +23,9 @@ export function validateOnboarding(
 ): FieldErrors<"level" | "target" | "examDate"> {
   const e: FieldErrors<"level" | "target" | "examDate"> = {};
   if (!v.levelCode || v.levelCode < 1 || v.levelCode > 6) e.level = "level";
+  // TOEFL iBT bands: 1.0-6.0 in half bands (ETS 2026 score scale).
   const n = Number(v.targetScore);
-  if (!/^\d+$/.test(v.targetScore) || n < 10 || n > 90) e.target = "target";
+  if (!/^\d(\.[05])?$/.test(v.targetScore) || n < 1 || n > 6) e.target = "target";
   if (v.examDate && v.examDate < today) e.examDate = "examDate";
   return e;
 }

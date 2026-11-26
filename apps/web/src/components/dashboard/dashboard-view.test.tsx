@@ -9,11 +9,11 @@ const empty: DashboardData = {
   demoMode: true,
   profile: {
     displayName: "Rina",
-    targetScore: 79,
+    targetScore: 5.5,
     examDate: null,
     dailyGoalMinutes: 30,
     onboardingCompleted: true,
-    level: { code: 4, name: "PTE Preparation", cefr: "B2" },
+    level: { code: 4, name: "TOEFL iBT Preparation", cefr: "B2" },
   },
   progress: {
     lessonsCompleted: 0,
@@ -29,23 +29,23 @@ const empty: DashboardData = {
   recommendedLessons: [],
   weakAreas: [],
   mockExams: [],
-  coach: { recommendations: [{ kind: "practice", reason: "not_tried", categoryCode: "read_aloud", difficulty: "intermediate" }] },
-  typeNames: { read_aloud: "Read Aloud" },
+  coach: { recommendations: [{ kind: "practice", reason: "not_tried", categoryCode: "listen_and_repeat", difficulty: "intermediate" }] },
+  typeNames: { listen_and_repeat: "Listen and Repeat" },
 };
 
 describe("DashboardView", () => {
   it("shows next steps from the coach", () => {
     renderWithIntl(<DashboardView data={empty} />);
-    expect(screen.getByText("Read Aloud")).toBeInTheDocument();
+    expect(screen.getByText("Listen and Repeat")).toBeInTheDocument();
     expect(screen.getByText("You have not tried this question type yet.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Start: Read Aloud" })).toHaveAttribute("href", "/practice/read_aloud?adaptive=1");
+    expect(screen.getByRole("link", { name: "Start: Listen and Repeat" })).toHaveAttribute("href", "/practice/listen_and_repeat?adaptive=1");
   });
 
   it("shows friendly empty states and no fake numbers for a new user", () => {
     renderWithIntl(<DashboardView data={empty} />);
     expect(screen.getByRole("heading", { name: "Welcome, Rina!" })).toBeInTheDocument();
-    expect(screen.getByTestId("level-name")).toHaveTextContent("PTE Preparation");
-    expect(screen.getByTestId("target-score")).toHaveTextContent("79");
+    expect(screen.getByTestId("level-name")).toHaveTextContent("TOEFL iBT Preparation");
+    expect(screen.getByTestId("target-score")).toHaveTextContent("5.5");
     expect(screen.getByTestId("streak")).toHaveTextContent("Start today!");
     expect(screen.getByTestId("recent-empty")).toBeInTheDocument();
     expect(screen.getAllByText("No practice yet")).toHaveLength(4);
@@ -70,9 +70,9 @@ describe("DashboardView", () => {
             skills: [{ skill: "READING", attempts: 4, accuracy: 0.75 }, ...empty.progress.skills.slice(1)],
           },
           recentAttempts: [
-            { id: "a1", createdAt: "2026-11-22T10:00:00Z", isCorrect: false, scoreRatio: null, category: { code: "reorder_paragraphs", name: "Reorder Paragraphs" } },
+            { id: "a1", createdAt: "2026-11-22T10:00:00Z", isCorrect: false, scoreRatio: null, category: { code: "build_sentence", name: "Build a Sentence" } },
           ],
-          weakAreas: [{ accuracy: 0.33, attempts: 3, category: { code: "reorder_paragraphs", name: "Reorder Paragraphs" } }],
+          weakAreas: [{ accuracy: 0.33, attempts: 3, category: { code: "build_sentence", name: "Build a Sentence" } }],
         }}
       />,
     );

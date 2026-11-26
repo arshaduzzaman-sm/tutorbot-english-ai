@@ -6,25 +6,56 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
 export type Paragraph = { id: string; text: string };
+export type SetQuestion = { key: string; question: string; options: { label: string; text: string }[] };
+export type Post = { name: string; text: string };
 export type QuestionContent = {
   text?: string;
-  blanks?: Record<string, string[]>;
-  word_bank?: string[];
+  /** Complete the Words: the letters shown before each gap. */
+  prefixes?: Record<string, string>;
   passage?: string;
   question?: string;
+  /** Question sets (Read in Daily Life, Academic Passage, conversations, announcements, talks). */
+  questions?: SetQuestion[];
+  /** Build a Sentence: what the other person says. Writing tasks: the task text. */
+  prompt?: string;
   paragraphs?: Paragraph[];
-  transcript?: string;
+  scenario?: string;
+  points?: string[];
+  professor?: Post;
+  posts?: Post[];
 };
 export type Option = { label: string; body: string };
 export type AnswerState = {
   blanks?: Record<string, string>;
+  answers?: Record<string, string>;
   selected?: string[];
   order?: string[];
-  indices?: number[];
-  text?: string;
 };
 
-/** A text with {{n}} gaps. Each gap is a select (options per blank or a word bank) or, with no options, a text box. */
+/** The empty answer for an auto-marked TOEFL task. */
+export function emptyAnswer(q: { categoryCode: string; content: unknown }): AnswerState {
+  const c = (q.content ?? {}) as QuestionContent;
+  if (q.categoryCode === "build_sentence") return { order: (c.paragraphs ?? []).map((p) => p.id) };
+  if (q.categoryCode === "complete_the_words") return { blanks: {} };
+  if (c.questions) return { answers: {} };
+  return { selected: [] };
+}
+
+export function isAnswered(q: { content: unknown }, a: AnswerState): boolean {
+  const c = (q.content ?? {}) as QuestionContent;
+  if (a.order) return true;
+  if (a.answers) return (c.questions ?? []).every((x) => a.answers?.[x.key]);
+  if (a.blanks) {
+    const gaps = (c.text ?? "").match(/\{\{\d+\}\}/g) ?? [];
+    return gaps.length > 0 && gaps.every((g) => a.blanks?.[g.slice(2, -2)]?.trim());
+  }
+  return (a.selected?.length ?? 0) > 0;
+}
+
+/**
+ * A text with {{n}} gaps. Complete the Words shows the first letters of each word (content.prefixes) and a small box
+ * for the missing letters.
+ */
 export function BlanksView({
   content, value, onChange, disabled, wrong,
 }: {
@@ -40,36 +71,24 @@ export function BlanksView({
     <p className="leading-10 text-foreground">
       {pieces.map((piece, i) => {
         if (i % 2 === 0) return <span key={i}>{piece}</span>;
-        const choices = content.blanks?.[piece] ?? content.word_bank;
-        if (!choices) {
-          return (
+        const prefix = content.prefixes?.[piece] ?? "";
+        return (
+          <span key={i} className="whitespace-nowrap">
+            <span aria-hidden="true" className="font-medium">{prefix}</span>
             <input
-              key={i}
               type="text"
-              aria-label={t("blank", { n: piece })}
+              aria-label={t("lettersFor", { n: piece, prefix })}
               value={value[piece] ?? ""}
               disabled={disabled}
               aria-invalid={wrong?.has(piece) || undefined}
               autoComplete="off"
+              autoCapitalize="off"
               spellCheck={false}
-              onChange={(e) => onChange({ ...value, [piece]: e.target.value })}
-              className="mx-1 w-32 rounded-lg border border-border bg-white px-2 py-1 aria-[invalid]:border-danger"
+              onChange={(e) => onChange({ ...value, [piece]: e.target.value.replace(/[^A-Za-z]/g, "") })}
+              style={{ width: `${Math.max(3, prefix.length + 1)}ch` }}
+              className="mr-1 rounded border-b-2 border-border bg-white px-1 py-0.5 font-medium aria-[invalid]:border-danger"
             />
-          );
-        }
-        return (
-          <select
-            key={i}
-            aria-label={t("blank", { n: piece })}
-            value={value[piece] ?? ""}
-            disabled={disabled}
-            aria-invalid={wrong?.has(piece) || undefined}
-            onChange={(e) => onChange({ ...value, [piece]: e.target.value })}
-            className="mx-1 rounded-lg border border-border bg-white px-2 py-1 aria-[invalid]:border-danger"
-          >
-            <option value="">{t("choose")}</option>
-            {choices.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
+          </span>
         );
       })}
     </p>
@@ -77,7 +96,7 @@ export function BlanksView({
 }
 
 export function ChoicesView({
-  name, question, options, single, value, onChange, disabled,
+  name, question, options, single, value, onChange, disabled, wrong,
 }: {
   name: string;
   question: string;
@@ -86,10 +105,11 @@ export function ChoicesView({
   value: string[];
   onChange: (v: string[]) => void;
   disabled?: boolean;
+  wrong?: boolean;
 }) {
   const t = useTranslations("practice");
   return (
-    <fieldset className="space-y-2" disabled={disabled}>
+    <fieldset className="space-y-2" disabled={disabled} aria-invalid={wrong || undefined}>
       <legend className="mb-2 font-medium text-foreground">
         {question} <span className="text-sm font-normal text-muted-foreground">{single ? t("selectOne") : t("selectAll")}</span>
       </legend>
@@ -113,10 +133,41 @@ export function ChoicesView({
   );
 }
 
+/** A question set: several single-answer questions about one text or recording. */
+export function SetView({
+  name, questions, value, onChange, disabled, wrong,
+}: {
+  name: string;
+  questions: SetQuestion[];
+  value: Record<string, string>;
+  onChange: (v: Record<string, string>) => void;
+  disabled?: boolean;
+  wrong?: Set<string>;
+}) {
+  const t = useTranslations("practice");
+  return (
+    <ol className="space-y-6">
+      {questions.map((x, i) => (
+        <li key={x.key} className={wrong?.has(x.key) ? "rounded-xl ring-2 ring-danger p-2" : undefined}>
+          <ChoicesView
+            name={`${name}-${x.key}`}
+            question={t("setQuestion", { n: i + 1, total: questions.length, text: x.question })}
+            options={x.options.map((o) => ({ label: o.label, body: o.text }))}
+            single
+            value={value[x.key] ? [value[x.key]!] : []}
+            disabled={disabled}
+            onChange={([label]) => onChange({ ...value, [x.key]: label ?? "" })}
+          />
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /** Reorder with Up/Down buttons (keyboard and screen readers) and native drag and drop (mouse). */
 export function ReorderView({
-  paragraphs, order, onChange, disabled,
-}: { paragraphs: Paragraph[]; order: string[]; onChange: (v: string[]) => void; disabled?: boolean }) {
+  paragraphs, order, onChange, disabled, inline,
+}: { paragraphs: Paragraph[]; order: string[]; onChange: (v: string[]) => void; disabled?: boolean; inline?: boolean }) {
   const t = useTranslations("practice");
   const [dragging, setDragging] = useState<string | null>(null);
   const byId = new Map(paragraphs.map((p) => [p.id, p.text]));
@@ -130,7 +181,12 @@ export function ReorderView({
   return (
     <div className="space-y-2">
       <p className="text-sm text-muted-foreground">{t("reorderHelp")}</p>
-      <ol className="space-y-2" aria-live="polite">
+      {inline && (
+        <p className="rounded-xl bg-muted p-3 font-medium" aria-live="polite" data-testid="sentence-preview">
+          {order.map((id) => byId.get(id) ?? id).join(" ")}
+        </p>
+      )}
+      <ol className={inline ? "flex flex-wrap gap-2" : "space-y-2"}>
         {order.map((id, i) => {
           const text = byId.get(id) ?? id;
           return (
@@ -140,9 +196,9 @@ export function ReorderView({
               onDragStart={() => setDragging(id)}
               onDragOver={(e) => e.preventDefault()}
               onDrop={() => { if (dragging) move(order.indexOf(dragging), i); setDragging(null); }}
-              className="flex items-start gap-3 rounded-xl border border-border bg-white p-3"
+              className="flex items-center gap-2 rounded-xl border border-border bg-white p-2"
             >
-              <span className="font-semibold text-primary" aria-hidden="true">{i + 1}.</span>
+              {!inline && <span className="font-semibold text-primary" aria-hidden="true">{i + 1}.</span>}
               <span className="flex-1"><span className="sr-only">{t("position", { n: i + 1 })}: </span>{text}</span>
               <span className="flex gap-1">
                 <Button type="button" size="sm" variant="ghost" disabled={disabled || i === 0} onClick={() => move(i, i - 1)}
@@ -159,52 +215,5 @@ export function ReorderView({
         })}
       </ol>
     </div>
-  );
-}
-
-/** Highlight Incorrect Words: each word of the transcript is a toggle button. */
-export function WordsView({
-  transcript, value, onChange, disabled, wrong,
-}: { transcript: string; value: number[]; onChange: (v: number[]) => void; disabled?: boolean; wrong?: Set<number> }) {
-  const t = useTranslations("practice");
-  return (
-    <div className="space-y-2">
-      <p className="text-sm text-muted-foreground">{t("wordsHelp")}</p>
-      <p className="flex flex-wrap gap-1 leading-8">
-        {transcript.split(/\s+/).map((word, i) => {
-          const on = value.includes(i);
-          return (
-            <button
-              key={i}
-              type="button"
-              aria-pressed={on}
-              disabled={disabled}
-              onClick={() => onChange(on ? value.filter((v) => v !== i) : [...value, i])}
-              className={`rounded px-1 ${on ? "bg-yellow-200 font-semibold underline" : "hover:bg-muted"} ${wrong?.has(i) ? "ring-2 ring-danger" : ""}`}
-            >
-              {word}
-            </button>
-          );
-        })}
-      </p>
-    </div>
-  );
-}
-
-export function DictationView({ value, onChange, disabled }: { value: string; onChange: (v: string) => void; disabled?: boolean }) {
-  const t = useTranslations("practice");
-  return (
-    <label className="block space-y-2">
-      <span className="font-medium">{t("dictationLabel")}</span>
-      <textarea
-        value={value}
-        disabled={disabled}
-        rows={3}
-        autoComplete="off"
-        spellCheck={false}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-xl border border-border bg-white p-3"
-      />
-    </label>
   );
 }

@@ -1,14 +1,14 @@
 # TutorBot English AI
 
-**Learn English. Master PTE. Achieve Your Target.**
+**Learn English. Prepare for TOEFL iBT. Reach Your Target.**
 
 TutorBot English AI is a **free, open-source** app that teaches English from the very first letters up to advanced
-academic English, and prepares you for every task in the **PTE Academic** test. It gives practice and AI feedback.
+academic English, and prepares you for all 12 tasks of the **TOEFL iBT** test (2026 format). It gives practice and AI feedback.
 Your results depend on your study and practice. **Nobody can guarantee a score**, and every estimate in the app is a
-*practice estimate, not an official PTE score*.
+*practice estimate, not an official TOEFL score*.
 
 > TutorBot English AI is an independent learning platform. It is not affiliated with, endorsed by, or sponsored by
-> Pearson. PTE and PTE Academic are trademarks of Pearson.
+> ETS. TOEFL and TOEFL iBT are registered trademarks of ETS.
 
 ## It runs on your own computer
 
@@ -33,7 +33,7 @@ unless you change that on purpose.
 - **Admin area** for content review (AI-drafted questions need a human approval), learner reports, uploads,
   user roles, mock exam set-up, usage and AI calibration.
 
-Feedback is shown as bands (*needs work, developing, good, strong*), never as a 10-90 score. AI runs in
+Feedback is shown as bands (*needs work, developing, good, strong*), never as a 1-6 band or 0-120 score. AI runs in
 **demo mode** (mock providers, clearly labelled) until you install the local models. See [STATUS.md](STATUS.md)
 for known limitations.
 

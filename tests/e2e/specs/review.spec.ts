@@ -3,11 +3,12 @@ import { expect, test } from "@playwright/test";
 import { newLearner } from "./helpers";
 
 test("a wrong answer goes into the mistake notebook and comes back in spaced review", async ({ page, request }) => {
-  await newLearner(page, request, /4\. PTE Preparation/);
+  await newLearner(page, request, /4\. TOEFL iBT Preparation/);
   await expect(page.getByTestId("review-due")).toHaveText("Nothing due");
 
-  await page.goto("/practice/reading_mc_single");
-  await page.getByLabel(/^A\./).check();
+  // The first Listen and Choose a Response question's answer is A: choose a wrong one.
+  await page.goto("/practice/listen_choose_response");
+  await page.getByLabel(/^B\./).check();
   await page.getByRole("button", { name: "Check my answer" }).click();
   await expect(page.getByTestId("notebook-note")).toHaveText("This question is saved in your mistake notebook for review.");
 
@@ -22,7 +23,7 @@ test("a wrong answer goes into the mistake notebook and comes back in spaced rev
 
   await page.getByRole("button", { name: "Start review" }).click();
   await expect(page.getByRole("group", { name: "Mode" })).toHaveCount(0);
-  await page.getByLabel(/^B\./).check();
+  await page.getByLabel(/^A\./).check();
   await page.getByRole("button", { name: "Check my answer" }).click();
   await expect(page.getByTestId("notebook-note")).toHaveText("Mistake notebook updated.");
 

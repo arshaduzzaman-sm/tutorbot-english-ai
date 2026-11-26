@@ -12,7 +12,7 @@ export async function SiteFooter() {
           <Link href="/privacy" className="underline-offset-4 hover:underline">{tn("privacy")}</Link>
           <Link href="/terms" className="underline-offset-4 hover:underline">{tn("terms")}</Link>
         </nav>
-        <p data-testid="pearson-disclaimer">{t("disclaimer")}</p>
+        <p data-testid="ets-disclaimer">{t("disclaimer")}</p>
         <p>{t("local")}</p>
         <p>{t("license")}</p>
       </div>

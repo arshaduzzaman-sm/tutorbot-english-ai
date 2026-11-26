@@ -17,16 +17,18 @@ describe("validateRegister", () => {
 
 describe("validateOnboarding", () => {
   const today = "2026-11-22";
-  it("accepts level 1-6 and target 10-90", () => {
-    expect(validateOnboarding({ levelCode: 4, targetScore: "79", examDate: "2026-12-01" }, today)).toEqual({});
+  it("accepts level 1-6 and a TOEFL band 1-6 in half steps", () => {
+    expect(validateOnboarding({ levelCode: 4, targetScore: "5.5", examDate: "2026-12-01" }, today)).toEqual({});
+    expect(validateOnboarding({ levelCode: 4, targetScore: "6", examDate: "" }, today)).toEqual({});
   });
   it.each([
-    [{ levelCode: null, targetScore: "50", examDate: "" }, "level"],
-    [{ levelCode: 7, targetScore: "50", examDate: "" }, "level"],
-    [{ levelCode: 1, targetScore: "9", examDate: "" }, "target"],
-    [{ levelCode: 1, targetScore: "91", examDate: "" }, "target"],
-    [{ levelCode: 1, targetScore: "7x", examDate: "" }, "target"],
-    [{ levelCode: 1, targetScore: "50", examDate: "2026-11-21" }, "examDate"],
+    [{ levelCode: null, targetScore: "5", examDate: "" }, "level"],
+    [{ levelCode: 7, targetScore: "5", examDate: "" }, "level"],
+    [{ levelCode: 1, targetScore: "0.5", examDate: "" }, "target"],
+    [{ levelCode: 1, targetScore: "6.5", examDate: "" }, "target"],
+    [{ levelCode: 1, targetScore: "4.3", examDate: "" }, "target"],
+    [{ levelCode: 1, targetScore: "79", examDate: "" }, "target"],
+    [{ levelCode: 1, targetScore: "5", examDate: "2026-11-21" }, "examDate"],
   ])("rejects %o", (input, key) => {
     expect(Object.keys(validateOnboarding(input, today))).toEqual([key]);
   });

@@ -20,12 +20,12 @@ type Blueprint {
   spec: JSON!
 }
 
-"""Practice guidance from your own answers. Not an official PTE score."""
+"""Practice guidance from your own answers. Not an official TOEFL score."""
 type Coach {
   """Ranked next steps: kind, reason, categoryCode, difficulty"""
   recommendations: JSON!
 
-  """Bands per skill and an overall label (never a 10-90 score)"""
+  """Bands per skill and an overall label (never a 1-6 band or 0-120 score)"""
   readiness: JSON!
 
   """This week against last week"""
@@ -184,7 +184,7 @@ type PracticeTypeStats {
 
 type Profile {
   displayName: String
-  targetScore: Int
+  targetScore: Float
   examDate: Date
   dailyGoalMinutes: Int!
   onboardingCompleted: Boolean!

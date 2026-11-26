@@ -2,15 +2,15 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const HERO =
-  "Free practice and AI feedback to help you improve your English and prepare for PTE Academic. Your results depend on your study and practice.";
+  "Free practice and AI feedback to help you improve your English and prepare for the TOEFL iBT test. Your results depend on your study and practice.";
 const DISCLAIMER =
-  "TutorBot English AI is an independent learning platform. It is not affiliated with, endorsed by, or sponsored by Pearson. PTE and PTE Academic are trademarks of Pearson.";
+  "TutorBot English AI is an independent learning platform. It is not affiliated with, endorsed by, or sponsored by ETS. TOEFL and TOEFL iBT are registered trademarks of ETS.";
 
-test("landing page shows hero message, Start Learning and Pearson disclaimer", async ({ page }) => {
+test("landing page shows hero message, Start Learning and ETS disclaimer", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("hero-message")).toHaveText(HERO);
   await expect(page.getByRole("link", { name: "Start Learning" })).toBeVisible();
-  await expect(page.getByTestId("pearson-disclaimer")).toHaveText(DISCLAIMER);
+  await expect(page.getByTestId("ets-disclaimer")).toHaveText(DISCLAIMER);
 });
 
 test("landing page has no automated accessibility violations (axe, WCAG 2.2 AA)", async ({ page }) => {
@@ -33,6 +33,6 @@ for (const path of ["/login", "/register", "/privacy", "/terms", "/about"]) {
     await page.goto(path);
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
-    await expect(page.getByTestId("pearson-disclaimer")).toBeVisible();
+    await expect(page.getByTestId("ets-disclaimer")).toBeVisible();
   });
 }

@@ -12,7 +12,7 @@ export const BAND_STYLE: Record<Band, string> = {
   strong: "bg-green-50 text-[#14532d] border-success/30",
 };
 
-/** Bands and explanations only. Never a 10-90 number (SPEC 7.3). */
+/** Bands and explanations only. Never a 1-6 band or 0-120 number (SPEC 7.3). */
 export function EvaluationView({ result, transcript }: { result: EvalResult; transcript?: string | null }) {
   const t = useTranslations("evaluation");
   return (

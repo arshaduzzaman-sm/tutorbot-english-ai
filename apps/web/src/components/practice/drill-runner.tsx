@@ -17,7 +17,7 @@ import type { AnswerState } from "./question-views";
 
 type Question = PracticeQuestionsQuery["practiceQuestions"][number];
 type Result = { questionId: string; ratio?: number; correct?: boolean; evaluationId?: string; skipped?: boolean };
-/** Pearson gives no per-item time for reading and listening items, so drills use our own limit (STATUS.md). */
+/** ETS gives no per-item time for reading and listening items, so drills use our own limit (STATUS.md). */
 export const DRILL_ITEM_SECONDS: Record<string, number> = { reading: 120, listening: 90 };
 const COUNTS = [5, 10, 15, 20];
 

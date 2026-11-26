@@ -17,8 +17,8 @@ export default async function PracticePage() {
         <h1 className="text-3xl font-bold text-primary">{t("title")}</h1>
         <p className="mt-2 text-muted-foreground">{t("intro")}</p>
       </div>
-      {([["speaking-writing", t("speakingHeading"), data.speakingWriting], ["reading", t("readingHeading"), data.reading],
-        ["listening", t("listeningHeading"), data.listening]] as const).map(
+      {([["reading", t("readingHeading"), data.reading], ["listening", t("listeningHeading"), data.listening],
+        ["writing", t("writingHeading"), data.writing], ["speaking", t("speakingHeading"), data.speaking]] as const).map(
         ([key, heading, types]) => (
       <section key={key} aria-labelledby={`${key}-heading`}>
         <h2 id={`${key}-heading`} className="text-xl font-semibold text-primary">{heading}</h2>

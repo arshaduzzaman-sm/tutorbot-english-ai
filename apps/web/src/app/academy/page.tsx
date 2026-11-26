@@ -11,9 +11,10 @@ export default async function AcademyPage() {
   const data = await serverQuery(accessToken, AcademyHubQuery);
   const t = await getTranslations("academy");
   const groups = [
-    ["speaking-writing", t("speakingWriting"), data.speakingWriting],
     ["reading", t("reading"), data.reading],
     ["listening", t("listening"), data.listening],
+    ["writing", t("writing"), data.writing],
+    ["speaking", t("speaking"), data.speaking],
   ] as const;
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-4 py-10">

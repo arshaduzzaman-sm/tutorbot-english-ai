@@ -24,7 +24,7 @@ describe("PlacementRunner", () => {
       recommended_level: 2, level_scores: { "1": 1, "2": 0 }, skill_scores: { reading: 1, writing: 0 }, correct: 1, total: 2,
       plan: { daily_minutes: 30, focus_skills: ["writing"], days_to_exam: null,
         blocks: [{ kind: "lessons", minutes: 12, level: 2 }, { kind: "practice", minutes: 12, skill: "writing" }, { kind: "review", minutes: 6 }] },
-      note: "Practice estimate of where to start. Not an official PTE score or level." } });
+      note: "Practice estimate of where to start. Not an official TOEFL score or level." } });
     renderWithIntl(<PlacementRunner test={test_} levels={levels} />);
     await user.click(screen.getByRole("button", { name: "Start the placement test" }));
     await user.click(screen.getByRole("button", { name: "Next" }));

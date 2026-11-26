@@ -3,6 +3,12 @@
 > **Name change (2026-11-22):** the owner renamed the product from "PTE Master AI" to **TutorBot English AI**
 > (repository `tutorbot-english-ai`) so the name does not use Pearson's "PTE" trademark. The app still
 > describes PTE Academic preparation and shows the Pearson disclaimer. See docs/DECISIONS.md.
+>
+> **Exam change (2026-11-26): the target exam is now TOEFL iBT (2026 ETS format), not PTE Academic.** Wherever this
+> spec says PTE / Pearson / 22 task types / 10-90, read TOEFL iBT / ETS / the 12 tasks in
+> `content/question_categories.json` / 1-6 bands (0-120 until 2028). Facts come only from the ETS 2026 test
+> specifications cited in `content/blueprints/task_rules.json`. The product rules below (no score guarantees, bands
+> only until calibrated, disclaimer, original content, unverified rules marked) apply unchanged.
 
 *(The AI must save this whole part as `docs/SPEC.md`, then write a short `CLAUDE.md` from it as described in Section 3.3.)*
 

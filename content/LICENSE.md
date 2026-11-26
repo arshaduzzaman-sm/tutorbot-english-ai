@@ -21,4 +21,4 @@ licence. Each such file states its source and licence in its header or in
 [wordfreq](https://github.com/rspeer/wordfreq) word-frequency data by Robyn Speer, licensed CC BY-SA 4.0.
 The meanings and example sentences are original TutorBot English AI content.
 
-Exam questions from Pearson or any other publisher must never be added here.
+Exam questions from ETS or any other publisher must never be added here.

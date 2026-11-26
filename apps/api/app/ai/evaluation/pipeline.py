@@ -131,7 +131,7 @@ async def add_suggestions(result: EvaluationResult, answer: str) -> EvaluationRe
             break
     if added:
         for c in result.criteria:
-            if c.name in ("grammar", "grammar_usage_mechanics"):
+            if c.name == "grammar":
                 c.explanation += f" The AI also suggests {added} possible fix(es) below; they do not change this band."
     return result
 

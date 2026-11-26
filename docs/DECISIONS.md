@@ -42,3 +42,7 @@
 | 2026-11-25 | Tutor uses reasoning mode plus checked facts from the task guides | Without them it gave wrong a/an rules and a wrong word limit. |
 | 2026-11-25 | CPU PyTorch on Linux, PyAV < 19, LanguageTool image 6.8 | NVIDIA packages are not used; PyAV 19 breaks faster-whisper 1.2.1; image 6.6 ships a Java version too old to start. |
 | — | Numeric 10-90 estimates: minimum set by the M7 calibration tool (30 ratings per type, 60% exact, 80% within one band) | SPEC 7.3. Still not enabled; needs a separate decision. |
+| 2026-11-26 | Target exam changed from PTE Academic to TOEFL iBT (2026 ETS format); PTE removed completely | Owner's decision. 12 ETS task types replace the 22 PTE ones; facts only from the ETS 2026 test specifications. |
+| 2026-11-26 | Target score is a TOEFL band (1-6, half steps), stored as numeric(2,1) | ETS reports 1-6 bands (0-120 also shown until January 2028). No band or 0-120 estimates until calibrated. |
+| 2026-11-26 | Practice tests are linear, not two-stage adaptive | Our question sets are too small for ETS-style router + lower/upper modules; listed as unverified in STATUS.md. |
+| 2026-11-26 | Writing word counts are a soft guide (email 80-150, discussion 100-200) | ETS publishes time limits only; we never cut or fail an answer for its length. |

@@ -1,7 +1,7 @@
 # Content guide
 
-1. **Original only.** Never copy Pearson, textbook or website questions. Write your own topics and sentences.
-2. Every question has: `external_id`, `category` (one of 22 codes), `difficulty`, `instructions`, `content`,
+1. **Original only.** Never copy ETS, textbook or website questions. Write your own topics and sentences.
+2. Every question has: `external_id`, `category` (one of the 12 TOEFL codes in `question_categories.json`), `difficulty`, `instructions`, `content`,
    `answer`, `explanation`, `learning_objective`, `scoring_criteria`, `key_points`; options need `is_correct`.
    Source/licence/author default to original / CC-BY-SA-4.0 / TutorBot English AI contributors.
 3. Lessons follow **Learn → See → Try → Check → Review**, in short sentences and common words.
@@ -16,7 +16,10 @@
 7. After editing `content/`, run `make seed` (validates and regenerates `supabase/seed.sql`), then
    `supabase db reset` locally. CI fails if seed.sql is out of date.
 8. Audio is generated offline with `make audio` (Kokoro). Questions keep the text to speak in `audio_script`.
-9. Scoring criteria names must match the trait names printed on Pearson's test-format pages (checked 2026-11-22). Where a page names none (most reading and listening choice tasks, Answer Short Question: "scored as either correct or incorrect"), leave `scoring_criteria` empty.
+9. Scoring facts come only from the ETS 2026 test specifications (checked 2026-11-26). Auto-marked tasks (Complete the Words, question sets, Listen and Choose a Response, Build a Sentence) leave `scoring_criteria` empty.
+   Formats: Complete the Words uses `content.prefixes` + `answer.blanks` (letters only); question sets use
+   `content.questions[{key, question, options[{label,text}]}]` + `answer.answers`; Build a Sentence uses
+   `content.prompt` + shuffled `paragraphs` + `answer.order`; Listen and Repeat needs `answer.reference_text` equal to `audio_script`.
 10. **Vocabulary** (`content/vocabulary/level-N.json`): sets of about 26 words. Each word has `id`
     (`word-partofspeech`), `word`, `part_of_speech`, `meaning` (simple words) and `example` (one short
     original sentence). Word choice follows frequency (see `content/LICENSE.md`); never copy dictionary definitions.

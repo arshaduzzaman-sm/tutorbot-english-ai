@@ -21,8 +21,8 @@ test("learners cannot open the admin area", async ({ page, request }) => {
 test("a learner reports a problem; an admin reviews content and manages mock exams", async ({ page, request, browser }) => {
   // A learner reports a question
   const note = `e2e ${Date.now()}: the second paragraph is confusing`;
-  await newLearner(page, request, /4\. PTE Preparation/);
-  await page.goto("/practice/reorder_paragraphs");
+  await newLearner(page, request, /4\. TOEFL iBT Preparation/);
+  await page.goto("/practice/build_sentence");
   await page.getByRole("button", { name: "Check my answer" }).click();
   await page.getByRole("button", { name: "Report a problem" }).click();
   await page.getByLabel("What is wrong?").selectOption("unclear");
@@ -33,7 +33,7 @@ test("a learner reports a problem; an admin reviews content and manages mock exa
   // An admin sees and resolves it
   const ctx = await browser.newContext();
   const admin = await ctx.newPage();
-  const { email, password } = await newLearner(admin, request, /5\. Advanced PTE Preparation/, "Ada");
+  const { email, password } = await newLearner(admin, request, /5\. Advanced TOEFL iBT Preparation/, "Ada");
   expect(grant(email, "admin")).toContain("now has the admin role");
   await login(admin, email, password);
   await admin.goto("/profile");
@@ -59,15 +59,15 @@ test("a learner reports a problem; an admin reviews content and manages mock exa
     name: "ai.json",
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify({ questions: [{
-      external_id: ext, category: "reading_mc_single", difficulty: "beginner",
-      instructions: "Read the text and choose the best answer.",
-      content: { text: "Mia takes the train because it is faster than the bus.", question: "Why does Mia take the train?" },
+      external_id: ext, category: "listen_choose_response", difficulty: "beginner",
+      instructions: "Listen to the person. Choose the best response.",
+      content: { audio_script: "Why do you take the train?", question: "Choose the best response." },
       options: [
-        { label: "A", body: "It is faster.", is_correct: true },
-        { label: "B", body: "It is cheaper.", is_correct: false },
-        { label: "C", body: "She likes trains.", is_correct: false },
+        { label: "A", body: "Because it is faster than the bus.", is_correct: true },
+        { label: "B", body: "It leaves from platform two.", is_correct: false },
+        { label: "C", body: "I took it yesterday.", is_correct: false },
       ],
-      answer: { correct: ["A"] }, explanation: "The text says it is faster.", learning_objective: "Find a stated reason.",
+      answer: { correct: ["A"] }, explanation: "A gives a reason, which answers 'why'.", learning_objective: "Reply to a why-question.",
     }] })),
   });
   await admin.getByLabel("Drafted with AI (needs a human approval)").check();
