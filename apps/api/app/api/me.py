@@ -19,14 +19,16 @@ router = APIRouter(prefix="/api/v1/me", tags=["me"])
 
 class OnboardingIn(BaseModel):
     level_code: int = Field(ge=1, le=6, description="Learning level 1-6")
-    target_score: int = Field(ge=10, le=90, description="Target PTE score the learner is aiming for")
+    target_score: float = Field(
+        ge=1, le=6, multiple_of=0.5, description="Target TOEFL iBT band (1.0-6.0 in half bands)"
+    )
     exam_date: date | None = None
     daily_goal_minutes: Literal[15, 30, 60, 120] = 30
 
 
 class OnboardingOut(BaseModel):
     level_code: int
-    target_score: int
+    target_score: float
     exam_date: date | None
     daily_goal_minutes: int
     onboarding_completed: bool
@@ -73,7 +75,7 @@ async def progress_report(
     user: AuthUser = Depends(get_current_user),
     session: AsyncSession = Depends(get_user_db),
 ) -> Response:
-    """Download your progress by question type and by day (practice estimates, not official PTE scores)."""
+    """Download your progress by question type and by day (practice estimates, not official TOEFL scores)."""
     data = await analytics_service.analytics(session, user.id, datetime.now(UTC).date(), days)
     return Response(
         content=analytics_service.to_csv(data),

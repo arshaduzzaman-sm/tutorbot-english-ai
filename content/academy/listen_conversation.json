@@ -1,0 +1,39 @@
+{
+  "code": "listen_conversation",
+  "what": "You hear a short conversation between two people, often students or a student and a staff member, and answer questions about it.",
+  "tests": "Following a conversation: the problem, the suggestions and what will happen next.",
+  "scoring": {
+    "traits": [
+      "Correct answer"
+    ],
+    "note": "Each correct answer earns 1 point (machine scored).",
+    "source": "https://www.ets.org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf",
+    "checked": "2026-11-26"
+  },
+  "strategy": [
+    "Note the problem in the first two lines.",
+    "Listen for suggestions ('Why don't you...', 'Have you tried...').",
+    "The last lines often tell you what a speaker will do next.",
+    "Notice the speakers' attitudes: surprise, worry, agreement."
+  ],
+  "example_prompt": "What will the woman probably do next? (She says: 'I'll message the others.')",
+  "examples": {
+    "strong": {
+      "answer": "Contact the other group members",
+      "why": "Correctly paraphrases her final line."
+    },
+    "medium": {
+      "answer": "Talk to the professor",
+      "why": "The professor is mentioned, but not as the next step."
+    },
+    "weak": {
+      "answer": "Choose a topic alone",
+      "why": "The opposite of what she suggests."
+    }
+  },
+  "mistakes": [
+    "Forgetting the start of the conversation by the time the questions come.",
+    "Choosing what one speaker suggested even though the other disagreed."
+  ],
+  "licence": "CC BY-SA 4.0, original TutorBot content"
+}

@@ -1,0 +1,42 @@
+{
+  "code": "listen_and_repeat",
+  "what": "You hear a sentence in a real-life situation (for example, a guide or a supervisor speaking) and repeat it exactly. There are 7 sentences that get longer and harder.",
+  "tests": "Speaking clearly and accurately: pronunciation, rhythm, and holding a sentence in memory.",
+  "scoring": {
+    "traits": [
+      "Accuracy of repetition",
+      "Intelligibility",
+      "Fluency"
+    ],
+    "note": "ETS scores each sentence 0-5 (AI scored). Our practice feedback uses these headings; it is not ETS scoring.",
+    "source": "https://www.ets.org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf",
+    "checked": "2026-11-26"
+  },
+  "strategy": [
+    "Listen for the meaning of the whole sentence, not single words.",
+    "Split long sentences into 2 or 3 chunks in your mind.",
+    "Copy the speaker's stress and intonation.",
+    "If you forget a word, keep going: don't stop and restart."
+  ],
+  "example_prompt": "Students can borrow up to ten books at a time.",
+  "examples": {
+    "strong": {
+      "answer": "Students can borrow up to ten books at a time.",
+      "why": "Every word, natural rhythm and clear pronunciation."
+    },
+    "medium": {
+      "answer": "Students can borrow ten books at the time.",
+      "why": "Meaning is close, but 'up to' is missing and 'a' became 'the'."
+    },
+    "weak": {
+      "answer": "Students... um... books... time.",
+      "why": "Many words missing, long pauses."
+    }
+  },
+  "mistakes": [
+    "Trying to memorize every word separately.",
+    "Stopping after a mistake.",
+    "Speaking too fast and swallowing small words."
+  ],
+  "licence": "CC BY-SA 4.0, original TutorBot content"
+}

@@ -1,6 +1,6 @@
-"""AI tutor chat (M5). The tutor explains English and PTE practice at the learner's level.
+"""AI tutor chat (M5). The tutor explains English and TOEFL iBT practice at the learner's level.
 
-Rules: stays on English learning and PTE practice, never guarantees a score, never gives a 10-90 score,
+Rules: stays on English learning and TOEFL iBT practice, never guarantees a score, never gives a band or 0-120 score,
 limited per day. Off-topic messages get a fixed reply without calling the LLM.
 """
 
@@ -57,8 +57,14 @@ TOPIC_WORDS = {
     "synonym",
     "opposite",
     "translate",
-    "pte",
+    "toefl",
+    "ibt",
+    "ets",
     "exam",
+    "email",
+    "discussion",
+    "interview",
+    "repeat",
     "test",
     "essay",
     "summary",
@@ -102,7 +108,6 @@ TOPIC_WORDS = {
     "comma",
     "punctuation",
     "letter",
-    "email",
     "conversation",
     "say",
     "write",
@@ -157,7 +162,7 @@ CORE_WORDS = {
     "pronounce",
     "pronunciation",
     "tense",
-    "pte",
+    "toefl",
     "essay",
     "idiom",
     "synonym",
@@ -165,17 +170,18 @@ CORE_WORDS = {
     "punctuation",
     "fluency",
     "dictation",
+    "interview",
 }
 GREETINGS = {"hi", "hello", "hey", "thanks", "thank", "bye", "help"}
 QUOTED = re.compile(r"[\"'“‘][^\"'”’]{2,}[\"'”’]")
 
 OFF_TOPIC_REPLY = (
-    "I can help with English and PTE practice only. Try asking about a word, a grammar point, "
+    "I can help with English and TOEFL iBT practice only. Try asking about a word, a grammar point, "
     "pronunciation or a question type."
 )
 GUARANTEE = re.compile(r"\b(guarantee|promise|predict|what (score|band) will i (get|have))\b", re.I)
 GUARANTEE_REPLY = (
-    "I can't promise or predict an exam score. Your practice results here are estimates, not official PTE "
+    "I can't promise or predict an exam score. Your practice results here are estimates, not official TOEFL "
     "scores. I can show you what to practise next to improve."
 )
 
@@ -195,7 +201,12 @@ def plain(reply: str) -> str:
 async def task_facts(session: AsyncSession, message: str, limit: int = 3) -> list[str]:
     """Checked facts from our own task guides for the question types named in the message."""
     low = re.sub(r"[^a-z]+", " ", message.lower().replace("summarise", "summarize"))
-    short = {"essay": "write_essay", "dictation": "write_from_dictation", "reorder": "reorder_paragraphs"}
+    short = {
+        "email": "write_email",
+        "discussion": "academic_discussion",
+        "interview": "take_an_interview",
+        "repeat": "listen_and_repeat",
+    }
     codes = {code for word, code in short.items() if word in low.split()}
     rows = (
         await session.execute(text("select code, name, guide from public.question_categories order by sort_order"))
@@ -216,14 +227,14 @@ def system_prompt(level: int, weak_types: list[str], facts: list[str] | None = N
     style = LEVEL_STYLE.get(level, LEVEL_STYLE[3])
     weak = ", ".join(weak_types) if weak_types else "none recorded yet"
     return (
-        "You are TutorBot, a friendly English teacher in a free practice app for English and PTE Academic.\n"
+        "You are TutorBot, a friendly English teacher in a free practice app for English and the TOEFL iBT test.\n"
         f"Learner level: {style}\n"
         f"Question types this learner finds hard: {weak}.\n"
-        "Rules: Only talk about learning English and PTE practice. Never promise or predict a score. "
-        "Never give a number score such as 10-90. Do not quote or copy real exam questions. "
+        "Rules: Only talk about learning English and TOEFL iBT practice. Never promise or predict a score. "
+        "Never give a number score such as a 1-6 band or a 0-120 score. Do not quote or copy real exam questions. "
         "Check that every grammar rule and example you give is correct. "
-        "Only state PTE timings, word limits or task rules that are in the checked facts below; if they are not there, "
-        "say the learner can read them in the app's Question-Type Academy. "
+        "Only state TOEFL timings, word limits or task rules that are in the checked facts below; "
+        "if they are not there, say the learner can read them in the app's Question-Type Academy. "
         "Answer only the learner's last message and do not repeat earlier answers. "
         "Write plain text without Markdown symbols. "
         "Keep answers under 150 words. End with one short practice suggestion."

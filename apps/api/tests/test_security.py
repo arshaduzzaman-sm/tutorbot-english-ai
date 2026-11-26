@@ -76,7 +76,7 @@ async def test_unsigned_and_hs256_tokens_rejected(protected: AsyncClient) -> Non
 
 async def test_real_app_rest_and_graphql_require_token(client: AsyncClient) -> None:
     assert (await client.get("/api/v1/me/export")).status_code == 401
-    assert (await client.put("/api/v1/me/onboarding", json={"level_code": 1, "target_score": 50})).status_code == 401
+    assert (await client.put("/api/v1/me/onboarding", json={"level_code": 1, "target_score": 5})).status_code == 401
     r = await client.post("/graphql", json={"query": "{ viewer { id } }"})
     assert r.status_code == 401
     r = await client.post(

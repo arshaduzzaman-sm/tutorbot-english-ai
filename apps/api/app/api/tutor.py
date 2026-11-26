@@ -33,7 +33,7 @@ class ClearedOut(BaseModel):
 async def post_message(
     body: TutorIn, user: AuthUser = Depends(get_current_user), session: AsyncSession = Depends(get_user_db)
 ) -> TutorOut:
-    """Ask the tutor a question about English or PTE practice. Off-topic questions get a short fixed reply."""
+    """Ask the tutor a question about English or TOEFL iBT practice. Off-topic questions get a short fixed reply."""
     return TutorOut(**await svc.ask(session, user.id, body.message))
 
 

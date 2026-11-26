@@ -1,0 +1,40 @@
+{
+  "code": "read_daily_life",
+  "what": "You read a short everyday text, such as a notice, an email, a menu or a social media post, and answer 2 or 3 questions about it.",
+  "tests": "Reading for purpose and details in non-academic texts.",
+  "scoring": {
+    "traits": [
+      "Correct answer"
+    ],
+    "note": "Each correct answer earns 1 point (machine scored).",
+    "source": "https://www.ets.org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf",
+    "checked": "2026-11-26"
+  },
+  "strategy": [
+    "First ask: who wrote this, to whom, and why?",
+    "Scan for numbers, days, times and names: detail questions often ask about them.",
+    "For 'purpose' questions, think about the whole text, not one sentence.",
+    "Match meaning, not identical words: the right answer often uses a synonym.",
+    "Eliminate options that are true in real life but not stated in the text."
+  ],
+  "example_prompt": "NOTICE: From Monday the gym will open at 6:00 a.m. instead of 7:00 a.m. What is changing?",
+  "examples": {
+    "strong": {
+      "answer": "The opening time",
+      "why": "Correctly identifies the change from the text."
+    },
+    "medium": {
+      "answer": "The gym hours",
+      "why": "Close, but less precise: only the opening time changes."
+    },
+    "weak": {
+      "answer": "The price",
+      "why": "Not mentioned in the notice."
+    }
+  },
+  "mistakes": [
+    "Choosing an option because it repeats a word from the text.",
+    "Reading too fast and missing words like 'not' or 'instead of'."
+  ],
+  "licence": "CC BY-SA 4.0, original TutorBot content"
+}

@@ -1,6 +1,6 @@
 """Progress analytics from the learner's own attempts (M6). Pure aggregation plus one loader and a CSV export.
 
-Accuracy here is the share of marks earned in practice, not an official PTE score.
+Accuracy here is the share of marks earned in practice, not an official TOEFL score.
 """
 
 import csv
@@ -175,7 +175,7 @@ def _pct(v: float | None) -> str:
 def to_csv(data: dict[str, Any]) -> str:
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["TutorBot English AI progress report. Practice estimate, not an official PTE score."])
+    w.writerow(["TutorBot English AI progress report. Practice estimate, not an official TOEFL score."])
     w.writerow([])
     w.writerow(["Question type", "Section", "Attempts", "Accuracy %", "Band", "Last 14 days %", "14 days before %"])
     for t in data["by_type"]:

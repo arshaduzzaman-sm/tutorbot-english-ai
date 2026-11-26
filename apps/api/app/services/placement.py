@@ -17,23 +17,9 @@ from app.services.practice import AUTO_MARKED
 PASS_RATIO = 0.6  # a level counts as "comfortable" at 60% or more of its items
 TESTED_SKILLS = ("reading", "writing", "listening")  # speaking needs the local AI tools (M3)
 SKILL_PRACTICE = {
-    "reading": [
-        "reading_mc_single",
-        "reading_fill_blanks",
-        "rw_fill_blanks",
-        "reading_mc_multiple",
-        "reorder_paragraphs",
-    ],
-    "listening": [
-        "listening_mc_single",
-        "select_missing_word",
-        "write_from_dictation",
-        "highlight_incorrect_words",
-        "listening_fill_blanks",
-        "highlight_correct_summary",
-        "listening_mc_multiple",
-    ],
-    "writing": ["rw_fill_blanks", "write_from_dictation", "listening_fill_blanks"],
+    "reading": ["read_daily_life", "complete_the_words", "read_academic_passage"],
+    "listening": ["listen_choose_response", "listen_conversation", "listen_announcement", "listen_academic_talk"],
+    "writing": ["build_sentence", "complete_the_words"],
 }
 assert all(c in AUTO_MARKED for codes in SKILL_PRACTICE.values() for c in codes)
 
@@ -162,4 +148,8 @@ async def submit(session: AsyncSession, user_id: str, answers: dict[str, str], t
             "plan": json.dumps(plan),
         },
     )
-    return {**result, "plan": plan, "note": "Practice estimate of where to start. Not an official PTE score or level."}
+    return {
+        **result,
+        "plan": plan,
+        "note": "Practice estimate of where to start. Not an official TOEFL score or level.",
+    }

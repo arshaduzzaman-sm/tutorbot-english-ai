@@ -1,9 +1,9 @@
-"""Writing evaluators: Summarize Written Text, Write Essay, Summarize Spoken Text (SPEC 5 Module 6, 7.1).
+"""Writing evaluators: TOEFL iBT 2026 Write an Email and Write for an Academic Discussion (SPEC 5 Module 6, 7.1).
 
-Pure functions: text + grammar issues + similarities in, bands out. Criterion names follow the trait names on
-Pearson's test-format pages (checked 2026-11-22). Word limits are the published ones:
-  Summarize Written Text: one sentence, 5-75 words.  Write Essay: 200-300 words.  Summarize Spoken Text: 50-70 words.
-How we turn the signals into bands is our own practice method, NOT Pearson's scoring.
+Pure functions: text + grammar issues + similarities in, bands out. ETS scores both tasks 0-5 with AI, looking at
+task achievement, elaboration, register (email), coherence, grammar and vocabulary (ETS 2026 test specifications,
+checked 2026-11-26). ETS publishes no word limits; our length guide (email 80-150, discussion 100+) is a practice
+choice (verified=false). How we turn the signals into bands is our own practice method, NOT ETS scoring.
 """
 
 import re
@@ -13,8 +13,15 @@ from app.ai.evaluation.bands import ratio_to_band
 from app.ai.evaluation.signals import clamp, sentences, words
 from app.ai.interfaces.types import Criterion, EvaluationError, EvaluationResult, GrammarIssue, ProviderName
 
-WRITING_TYPES = {"summarize_written_text", "write_essay", "summarize_spoken_text"}
-WORD_LIMITS = {"summarize_written_text": (5, 75), "write_essay": (200, 300), "summarize_spoken_text": (50, 70)}
+WRITING_TYPES = {"write_email", "academic_discussion"}
+# Practice length guide (min, comfortable max). Not an ETS rule: ETS gives no word count.
+WORD_LIMITS = {"write_email": (80, 150), "academic_discussion": (100, 200)}
+GREETING = re.compile(r"^\s*(dear|hi|hello|good (morning|afternoon|evening))\b", re.I)
+CLOSING = re.compile(
+    r"\b(regards|sincerely|best( wishes)?|thank you|thanks|cheers|yours|warm wishes|all the best)\b"
+    r"[^\n]{0,40}\n?[^\n]{0,40}$",
+    re.I,
+)
 MAX_CHARS = 4000
 LINKERS = {
     "however",
@@ -65,21 +72,25 @@ def is_spelling(issue: GrammarIssue) -> bool:
 
 
 def form_ratio(task: str, text: str) -> tuple[float, dict[str, Any]]:
+    """Development: enough words to elaborate. Short answers lose most; long ones are only a little worse."""
     n = len(words(text))
     low, high = WORD_LIMITS[task]
     signals: dict[str, Any] = {"word_count": n, "min_words": low, "max_words": high}
-    if task == "summarize_written_text":
-        ends = len(re.findall(r"[.!?](\s|$)", text.strip()))
-        one_sentence = ends <= 1 and text.strip()[-1:] in ".!?"
-        signals["one_sentence"] = int(one_sentence)
-        return (1.0 if low <= n <= high and one_sentence else 0.0), signals
     if low <= n <= high:
         return 1.0, signals
-    if task == "write_essay" and (120 <= n < low or high < n <= 380):
-        return 0.5, signals
-    if task == "summarize_spoken_text" and (40 <= n < low or high < n <= 100):
-        return 0.5, signals
-    return 0.0, signals
+    if n < low:
+        return clamp((n - low * 0.4) / (low * 0.6)), signals
+    return (0.8 if n <= high * 1.6 else 0.6), signals
+
+
+def conventions_ratio(text: str) -> tuple[float, dict[str, Any]]:
+    """Email register: a greeting, a closing and more than one paragraph."""
+    stripped = text.strip()
+    greeting = bool(GREETING.search(stripped))
+    closing = bool(CLOSING.search(stripped))
+    paragraphs = len([p for p in re.split(r"\n\s*\n", stripped) if p.strip()])
+    ratio = 0.4 * greeting + 0.4 * closing + 0.2 * (paragraphs >= 2)
+    return ratio, {"greeting": int(greeting), "closing": int(closing), "paragraphs": paragraphs}
 
 
 def vocabulary_ratio(text: str) -> tuple[float, dict[str, Any]]:
@@ -95,7 +106,7 @@ def vocabulary_ratio(text: str) -> tuple[float, dict[str, Any]]:
 def coherence_ratio(text: str) -> tuple[float, dict[str, Any]]:
     paragraphs = [p for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
     linkers = sum(1 for w in words(text) if w in LINKERS)
-    ratio = clamp(min(1, len(paragraphs) / 4) * 0.5 + min(1, linkers / 6) * 0.5)
+    ratio = clamp(min(1, len(paragraphs) / 2) * 0.3 + min(1, linkers / 4) * 0.7)
     return ratio, {"paragraphs": len(paragraphs), "linking_words": linkers}
 
 
@@ -128,9 +139,10 @@ def evaluate(
     fr, form_signals = form_ratio(task, text)
     spelling = [i for i in issues if is_spelling(i)]
     grammar = [i for i in issues if not is_spelling(i)]
-    gr = clamp(1 - (len(grammar) / n * 100) / 10)
-    vr, vocab_signals = vocabulary_ratio(text)
+    gr = clamp(1 - ((len(grammar) + 0.5 * len(spelling)) / n * 100) / 10)
 
+    cr, coh = coherence_ratio(text)
+    vr, vocab_signals = vocabulary_ratio(text)
     crit = [
         Criterion(
             name="content",
@@ -144,74 +156,47 @@ def evaluate(
             explanation=(
                 "Your answer does not seem to be about the topic."
                 if "off_topic" in flags
-                else f"You covered {covered} of {len(key_point_sims)} main points."
+                else f"You covered {covered} of {len(key_point_sims)} things the task asks for."
                 if key_point_sims
                 else "How closely your answer stays on the topic."
             ),
         ),
         Criterion(
-            name="form",
-            band=ratio_to_band(fr),
-            signals={"ratio": fr, **form_signals},
-            explanation=_form_text(task, form_signals),
+            name="development",
+            band=ratio_to_band(min(1.0, 0.6 * fr + 0.4 * cr)),
+            signals={"ratio": round(min(1.0, 0.6 * fr + 0.4 * cr), 4), **form_signals, **coh},
+            explanation=_form_text(task, form_signals) + f" {coh['linking_words']} linking word(s).",
         ),
+    ]
+    if task == "write_email":
+        conv, conv_signals = conventions_ratio(text)
+        crit.append(
+            Criterion(
+                name="conventions",
+                band=ratio_to_band(conv),
+                signals={"ratio": conv, **conv_signals},
+                explanation=(
+                    ("Greeting: yes. " if conv_signals["greeting"] else "Start with a greeting (Dear ...,). ")
+                    + ("Closing: yes." if conv_signals["closing"] else "End with a polite closing (Best regards,).")
+                ),
+            )
+        )
+    crit += [
         Criterion(
             name="grammar",
             band=ratio_to_band(gr),
-            signals={"ratio": gr, "issues": len(grammar)},
-            explanation=f"{len(grammar)} grammar issue(s) found."
-            if grammar
+            signals={"ratio": gr, "issues": len(grammar), "spelling": len(spelling)},
+            explanation=f"{len(grammar)} grammar issue(s) and {len(spelling)} spelling mistake(s) found."
+            if grammar or spelling
             else "The grammar checker found no definite mistakes.",
         ),
+        Criterion(
+            name="vocabulary",
+            band=ratio_to_band(vr),
+            signals={"ratio": vr, **vocab_signals},
+            explanation=_vocab_text(vocab_signals),
+        ),
     ]
-    if task == "write_essay":
-        crit[2].name = "grammar_usage_mechanics"
-        cr, coh = coherence_ratio(text)
-        crit.insert(
-            2,
-            Criterion(
-                name="development_structure_coherence",
-                band=ratio_to_band(cr),
-                signals={"ratio": cr, **coh},
-                explanation=f"{coh['paragraphs']} paragraph(s) and {coh['linking_words']} linking "
-                "word(s). Aim for an introduction, two or three body paragraphs and a conclusion.",
-            ),
-        )
-        crit.append(
-            Criterion(
-                name="general_linguistic_range",
-                band=ratio_to_band(min(vr, gr)),
-                signals={"ratio": min(vr, gr)},
-                explanation="How varied and accurate your sentences and words are.",
-            )
-        )
-        crit.append(
-            Criterion(
-                name="vocabulary_range",
-                band=ratio_to_band(vr),
-                signals={"ratio": vr, **vocab_signals},
-                explanation=_vocab_text(vocab_signals),
-            )
-        )
-    else:
-        crit.append(
-            Criterion(
-                name="vocabulary",
-                band=ratio_to_band(vr),
-                signals={"ratio": vr, **vocab_signals},
-                explanation=_vocab_text(vocab_signals),
-            )
-        )
-    if task in ("write_essay", "summarize_spoken_text"):
-        sr = clamp(1 - len(spelling) * (0.1 if task == "write_essay" else 0.25))
-        crit.append(
-            Criterion(
-                name="spelling",
-                band=ratio_to_band(sr),
-                signals={"ratio": sr, "errors": len(spelling)},
-                explanation=f"{len(spelling)} spelling mistake(s)." if spelling else "No spelling mistakes were found.",
-            )
-        )
 
     errors = [
         EvaluationError(
@@ -241,10 +226,7 @@ def evaluate(
 
 
 def _form_text(task: str, s: dict[str, Any]) -> str:
-    base = f"{s['word_count']} words (the task asks for {s['min_words']} to {s['max_words']})."
-    if task == "summarize_written_text":
-        return base + (" One sentence: yes." if s.get("one_sentence") else " Write exactly one sentence.")
-    return base
+    return f"{s['word_count']} words (our practice guide: {s['min_words']} to {s['max_words']})."
 
 
 def _vocab_text(s: dict[str, Any]) -> str:
@@ -255,22 +237,14 @@ def _vocab_text(s: dict[str, Any]) -> str:
 
 
 _TIPS = {
-    "content": "List the main points first, then make sure each one is in your answer.",
-    "form": "Check the word count and, for Summarize Written Text, write one sentence only.",
-    "grammar": "Read your answer again slowly and fix each highlighted grammar issue.",
-    "spelling": "Check the spelling of every word, especially the highlighted ones.",
+    "content": "Answer every part of the task. For an email, cover each point listed; for a discussion, give your "
+    "opinion and say how it relates to the other posts.",
+    "development": "Add a reason and a specific example for each idea, and join ideas with linking words.",
+    "conventions": "Open with a greeting, state why you are writing, and finish with a polite closing and your name.",
+    "grammar": "Read your answer again slowly and fix each highlighted grammar or spelling issue.",
     "vocabulary": "Use exact words from the topic, and avoid repeating the same word many times.",
-    "vocabulary_range": "Use a wider range of words. Replace repeated words with synonyms.",
-    "development_structure_coherence": "Use paragraphs and linking words (however, therefore, for example).",
-    "grammar_usage_mechanics": "Read your essay again slowly and fix each highlighted grammar issue.",
-    "general_linguistic_range": "Mix short and longer sentences, and use a few different structures.",
 }
-LABELS = {
-    "development_structure_coherence": "Development, structure and coherence",
-    "general_linguistic_range": "General linguistic range",
-    "vocabulary_range": "Vocabulary range",
-    "grammar_usage_mechanics": "Grammar usage and mechanics",
-}
+LABELS = {"conventions": "Tone and email conventions"}
 
 
 def _label(name: str) -> str:

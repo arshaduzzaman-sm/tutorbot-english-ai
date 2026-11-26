@@ -1,8 +1,9 @@
 """Speaking evaluators (SPEC 7.1 steps 3-6). Pure functions: signals in, bands out. Unit-tested.
 
-Criterion names follow the trait names on Pearson's test-format page (Content, Oral fluency, Pronunciation; checked
-2026-11-22). Answer Short Question is "scored as either correct or incorrect", so it has one Content criterion. How we
-turn signals into bands is our own practice method, NOT Pearson's scoring: results are labelled a practice estimate.
+Task types: TOEFL iBT 2026 Listen and Repeat (7 sentences) and Take an Interview (4 questions, 45 s each). ETS scores
+both 0-5 with AI, looking at accuracy of repetition, intelligibility, fluency, elaboration, grammar and vocabulary
+(ETS 2026 test specifications, checked 2026-11-26). How we turn signals into bands is our own practice method, NOT
+ETS scoring: results are labelled a practice estimate.
 """
 
 from typing import Any
@@ -19,28 +20,14 @@ from app.ai.interfaces.types import (
     Transcript,
 )
 
-SPEAKING_TYPES = {
-    "read_aloud",
-    "repeat_sentence",
-    "describe_image",
-    "retell_lecture",
-    "answer_short_question",
-    "summarize_group_discussion",
-    "respond_to_situation",
-}
-REFERENCE_TYPES = {"read_aloud", "repeat_sentence"}
-# Longest recording we accept per task, in seconds. Speaking times come from Pearson's test-format page
-# (checked 2026-11-22); Read Aloud "varies by item", so we allow 60 s. A small margin covers start/stop delay.
-MAX_SECONDS = {
-    "read_aloud": 60,
-    "repeat_sentence": 20,
-    "describe_image": 45,
-    "retell_lecture": 45,
-    "answer_short_question": 15,
-    "summarize_group_discussion": 125,
-    "respond_to_situation": 45,
-}
-# Comfortable speaking rate band in words per minute. Our own practice heuristic, not a Pearson rule.
+SPEAKING_TYPES = {"listen_and_repeat", "take_an_interview"}
+REFERENCE_TYPES = {"listen_and_repeat"}
+# Longest recording we accept per task, in seconds. Take an Interview: 45 s (ETS). Listen and Repeat: ETS does not
+# publish a time, so we allow 20 s (our choice, verified=false). A small margin covers start/stop delay.
+MAX_SECONDS = {"listen_and_repeat": 20, "take_an_interview": 50}
+# Words in a well-developed 45-second interview answer (about 110 words per minute). Our own practice heuristic.
+INTERVIEW_TARGET_WORDS = 70
+# Comfortable speaking rate band in words per minute. Our own practice heuristic, not an ETS rule.
 WPM_LOW, WPM_HIGH = 100.0, 170.0
 
 
@@ -71,12 +58,15 @@ def _content(
         clean = " ".join(w for w in spoken_words(spoken) if w not in FILLERS)  # fillers count in fluency, not content
         acc = word_accuracy(str(answer.get("reference_text", "")), clean)
         return float(acc["accuracy"]), dict(acc)
-    if task == "answer_short_question":
-        said = set(spoken_words(spoken))
-        ok = any(set(spoken_words(str(a))) <= said and words(str(a)) for a in answer.get("accepted", []))
-        return (1.0 if ok else 0.0), {"accepted_answer_heard": int(ok)}
-    cov = coverage(key_point_sims)
-    return cov, {"key_points": len(key_point_sims), "key_points_covered": round(cov * len(key_point_sims))}
+    # Take an Interview: relevance (similarity of the answer to the interviewer's question) plus elaboration.
+    n = len(spoken_words(spoken))
+    elaboration = clamp(n / INTERVIEW_TARGET_WORDS)
+    relevance = clamp(max(key_point_sims) * 2) if key_point_sims else 1.0
+    return clamp(0.5 * relevance + 0.5 * elaboration), {
+        "relevance": round(relevance, 3),
+        "words": n,
+        "elaboration": round(elaboration, 3),
+    }
 
 
 def evaluate(
@@ -112,43 +102,42 @@ def evaluate(
         )
     )
     errors: list[EvaluationError] = []
-    if task != "answer_short_question":
-        fr = fluency_ratio(fluency)
-        crit.append(
-            Criterion(
-                name="oral_fluency",
-                band=ratio_to_band(fr),
-                signals={
-                    "ratio": fr,
-                    "words_per_minute": fluency.words_per_minute,
-                    "long_pauses": fluency.long_pause_count,
-                    "fillers": fluency.filler_count,
-                    "repetitions": fluency.repetition_count,
-                },
-                explanation=(
-                    f"You spoke at about {round(fluency.words_per_minute)} words per minute with "
-                    f"{fluency.long_pause_count} long pause(s) and {fluency.filler_count} filler word(s)."
-                ),
-            )
+    fr = fluency_ratio(fluency)
+    crit.append(
+        Criterion(
+            name="oral_fluency",
+            band=ratio_to_band(fr),
+            signals={
+                "ratio": fr,
+                "words_per_minute": fluency.words_per_minute,
+                "long_pauses": fluency.long_pause_count,
+                "fillers": fluency.filler_count,
+                "repetitions": fluency.repetition_count,
+            },
+            explanation=(
+                f"You spoke at about {round(fluency.words_per_minute)} words per minute with "
+                f"{fluency.long_pause_count} long pause(s) and {fluency.filler_count} filler word(s)."
+            ),
         )
-        scores = list(pronunciation.word_scores.values())
-        pr = clamp(sum(scores) / len(scores)) if scores else 0.0
-        crit.append(
-            Criterion(
-                name="pronunciation",
-                band=ratio_to_band(pr),
-                signals={"ratio": pr, "likely_mispronounced": len(pronunciation.likely_mispronounced)},
-                explanation=(
-                    "Words that may not have been clear: " + ", ".join(pronunciation.likely_mispronounced[:8])
-                    if pronunciation.likely_mispronounced
-                    else "Most words sounded clear."
-                ),
-            )
+    )
+    scores = list(pronunciation.word_scores.values())
+    pr = clamp(sum(scores) / len(scores)) if scores else 0.0
+    crit.append(
+        Criterion(
+            name="pronunciation",
+            band=ratio_to_band(pr),
+            signals={"ratio": pr, "likely_mispronounced": len(pronunciation.likely_mispronounced)},
+            explanation=(
+                "Words that may not have been clear: " + ", ".join(pronunciation.likely_mispronounced[:8])
+                if pronunciation.likely_mispronounced
+                else "Most words sounded clear."
+            ),
         )
-        errors += [
-            EvaluationError(type="pronunciation", text=w, explanation="This word may not have been clear.")
-            for w in pronunciation.likely_mispronounced[:10]
-        ]
+    )
+    errors += [
+        EvaluationError(type="pronunciation", text=w, explanation="This word may not have been clear.")
+        for w in pronunciation.likely_mispronounced[:10]
+    ]
     if task in REFERENCE_TYPES:
         errors += _missed_words(str(answer.get("reference_text", "")), spoken)
 
@@ -192,22 +181,18 @@ def _content_text(task: str, ratio: float) -> str:
     pct = round(ratio * 100)
     if task in REFERENCE_TYPES:
         return f"About {pct}% of the words in the text were heard in your recording."
-    if task == "answer_short_question":
-        return "Your answer matched an expected answer." if ratio else "Your answer did not match an expected answer."
-    return f"Your answer covered about {pct}% of the main points."
+    return f"Relevance and development of your answer: about {pct}% of a full answer."
 
 
 def _tips(task: str, crit: list[Criterion]) -> list[str]:
     weak = {c.name for c in crit if c.band in ("needs_work", "developing")}
     tips = []
     if "content" in weak and task in REFERENCE_TYPES:
-        tips.append("Say every word. If you make a mistake, keep going: do not go back.")
-    elif "content" in weak and task != "answer_short_question":
-        tips.append("Plan two or three main points while you prepare, then say each one in a short sentence.")
+        tips.append("Repeat every word in the same order. Copy the speaker's rhythm; do not stop to correct yourself.")
+    elif "content" in weak:
+        tips.append("Answer the question in your first sentence, then add a reason and an example. Use the 45 seconds.")
     if "oral_fluency" in weak:
         tips.append("Speak in phrases at a steady speed. Avoid long pauses and words like 'um'.")
     if "pronunciation" in weak:
         tips.append("Practise the highlighted words slowly, then at normal speed.")
-    if "content" in weak and task == "answer_short_question":
-        tips = ["Answer with the one or few words that name the thing. Keep it short."]
     return tips or ["Good work. Try a harder question next."]

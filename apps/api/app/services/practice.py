@@ -1,6 +1,6 @@
 """Question practice: auto-marking for objective tasks and attempt recording (SPEC 5A.3, Modules 7-8).
 
-Marking here is our own simple practice method (share of correct parts). It is NOT official PTE scoring.
+Marking here is our own simple practice method (share of correct parts). It is NOT official TOEFL scoring.
 """
 
 import uuid
@@ -14,29 +14,22 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.errors import AppError
 from app.services import review
 
-BLANKS = {"rw_fill_blanks", "reading_fill_blanks", "listening_fill_blanks"}
-SINGLE = {"reading_mc_single", "listening_mc_single", "highlight_correct_summary", "select_missing_word"}
-MULTIPLE = {"reading_mc_multiple", "listening_mc_multiple"}
-# Task types this module can mark. Summaries, speaking and writing need the AI evaluators (M3).
-AUTO_MARKED = BLANKS | SINGLE | MULTIPLE | {"reorder_paragraphs", "highlight_incorrect_words", "write_from_dictation"}
-LISTENING = {
-    "listening_fill_blanks",
-    "listening_mc_single",
-    "listening_mc_multiple",
-    "highlight_correct_summary",
-    "select_missing_word",
-    "highlight_incorrect_words",
-    "write_from_dictation",
-    "summarize_spoken_text",
+# Task types: ETS TOEFL iBT 2026 (content/question_categories.json). Every objective item is worth 1 point at ETS.
+LETTERS = {"complete_the_words"}  # type the missing second half of each word
+SETS = {  # one text or recording with several single-answer questions
+    "read_daily_life",
+    "read_academic_passage",
+    "listen_conversation",
+    "listen_announcement",
+    "listen_academic_talk",
 }
+SINGLE = {"listen_choose_response"}
+ORDER = {"build_sentence"}
+# Task types this module can mark. Writing and speaking need the AI evaluators.
+AUTO_MARKED = LETTERS | SETS | SINGLE | ORDER
+LISTENING = {"listen_choose_response", "listen_conversation", "listen_announcement", "listen_academic_talk"}
 # Speaking tasks with a spoken prompt (the browser voice reads it; pre-generated audio replaces it later).
-SPOKEN_PROMPT = {
-    "repeat_sentence",
-    "retell_lecture",
-    "answer_short_question",
-    "summarize_group_discussion",
-    "respond_to_situation",
-}
+SPOKEN_PROMPT = {"listen_and_repeat", "take_an_interview"}
 MODES = {"learn", "practice", "review", "timed_drill"}
 
 
@@ -74,57 +67,30 @@ def mark_choices(correct: list[str], chosen: list[str], *, single: bool) -> Mark
 
 
 def mark_order(expected: list[str], given: list[str]) -> Marking:
-    """Share of neighbouring pairs in the right order (so one misplaced box does not lose everything)."""
+    """Build a Sentence: 1 point only for the exact order (ETS: 1 point per item). Parts show right neighbours."""
     want = {(a, b) for a, b in zip(expected, expected[1:], strict=False)}
     pairs = list(zip(given, given[1:], strict=False))
     parts = [{"key": f"{a}>{b}", "correct": (a, b) in want} for a, b in pairs]
-    right = sum(1 for p in parts if p["correct"])
     ok = list(given) == list(expected)
-    return Marking(right / max(len(want), 1), ok, {"order": expected}, parts)
+    return Marking(1.0 if ok else 0.0, ok, {"order": expected}, parts)
 
 
-def mark_highlights(wrong_words: list[dict[str, Any]], chosen: list[int]) -> Marking:
-    """+1 for each wrongly transcribed word found, -1 for each correct word clicked, never below 0."""
-    want = {int(w["index"]) for w in wrong_words}
-    got = set(chosen)
-    points = max(len(got & want) - len(got - want), 0)
-    parts = [{"key": i, "correct": i in want, "selected": i in got} for i in sorted(want | got)]
-    return Marking(points / max(len(want), 1), got == want, {"incorrect_words": wrong_words}, parts)
-
-
-def _words(value: str) -> list[str]:
-    return [w for w in (c.strip(".,!?;:\"'()").lower() for c in value.split()) if w]
-
-
-def mark_dictation(reference: str, typed: str) -> Marking:
-    """Share of the sentence's words that the learner wrote (spelling counts; order and punctuation do not)."""
-    pool = _words(typed)
-    parts = []
-    for w in _words(reference):
-        found = w in pool
-        if found:
-            pool.remove(w)
-        parts.append({"key": w, "correct": found})
-    right = sum(1 for p in parts if p["correct"])
-    return Marking(right / max(len(parts), 1), right == len(parts), {"reference_text": reference}, parts)
+def mark_set(expected: dict[str, str], given: dict[str, str]) -> Marking:
+    """A question set: 1 point per question; the ratio is the share answered correctly."""
+    m = mark_blanks(expected, given)
+    return Marking(m.score_ratio, m.is_correct, {"answers": expected}, m.parts)
 
 
 def mark(category: str, answer: dict[str, Any], response: dict[str, Any]) -> Marking:
     if category not in AUTO_MARKED:
-        raise AppError(422, "not_auto_marked", "This task type cannot be marked automatically yet.")
+        raise AppError(422, "not_auto_marked", "This task type cannot be marked automatically.")
     try:
-        if category in BLANKS:
+        if category in LETTERS:
             return mark_blanks(answer["blanks"], {str(k): str(v) for k, v in dict(response.get("blanks", {})).items()})
-        if category in SINGLE | MULTIPLE:
-            chosen = [str(c) for c in list(response.get("selected", []))]
-            return mark_choices(answer["correct"], chosen, single=category in SINGLE)
-        if category == "highlight_incorrect_words":
-            return mark_highlights(answer["incorrect_words"], [int(i) for i in list(response.get("indices", []))])
-        if category == "write_from_dictation":
-            typed = response.get("text", "")
-            if not isinstance(typed, str):
-                raise TypeError("text must be a string")
-            return mark_dictation(str(answer["reference_text"]), typed)
+        if category in SETS:
+            return mark_set(answer["answers"], {str(k): str(v) for k, v in dict(response.get("answers", {})).items()})
+        if category in SINGLE:
+            return mark_choices(answer["correct"], [str(c) for c in list(response.get("selected", []))], single=True)
         return mark_order(answer["order"], [str(p) for p in list(response.get("order", []))])
     except (TypeError, ValueError, AttributeError) as exc:
         raise AppError(422, "bad_response", "The answer is not in the expected shape.") from exc
@@ -134,14 +100,16 @@ def public_content(category: str, content: dict[str, Any]) -> dict[str, Any]:
     """Content learners may see before answering. The audio script never goes in the page (it can hold the answer)."""
     allowed = {
         "text",
-        "blanks",
-        "word_bank",
+        "prefixes",
         "passage",
+        "questions",
+        "points",
+        "posts",
+        "professor",
+        "scenario",
         "question",
         "paragraphs",
-        "transcript",
         "image",
-        "situation",
         "prompt",
         "speakers",
     }
@@ -199,14 +167,14 @@ async def answer_question(
         "correct_answer": m.correct_answer,
         "parts": m.parts,
         "explanation": row["explanation"],
-        "note": "Practice marking: our own simple method, not an official PTE score.",
+        "note": "Practice marking: our own simple method, not an official TOEFL score.",
     }
 
 
 async def speech(session: AsyncSession, question_id: uuid.UUID) -> dict[str, Any]:
     """What the audio says, for the browser's speech voice and the Learn-mode transcript.
 
-    Split at [BEEP] so the player can sound a tone where a word is missing (Select Missing Word).
+    A conversation is a list of turns: one part per turn.
     """
     row = (
         (
@@ -225,7 +193,7 @@ async def speech(session: AsyncSession, question_id: uuid.UUID) -> dict[str, Any
     if row is None or row["code"] not in LISTENING | SPOKEN_PROMPT:
         raise AppError(404, "audio_not_found", "This question has no audio.")
     content = dict(row["content"])
-    raw = content.get("situation") if row["code"] == "respond_to_situation" else content.get("audio_script")
+    raw = content.get("audio_script")
     if isinstance(raw, list):  # a discussion: one part per speaker turn
         turns = [t for t in raw if isinstance(t, dict)]
         return {
@@ -236,8 +204,4 @@ async def speech(session: AsyncSession, question_id: uuid.UUID) -> dict[str, Any
     if not raw:
         raise AppError(404, "audio_not_found", "This question has no audio.")
     script = str(raw)
-    return {
-        "external_id": row["external_id"],
-        "parts": [p.strip() for p in script.split("[BEEP]")],
-        "transcript": script.replace("[BEEP]", "…"),
-    }
+    return {"external_id": row["external_id"], "parts": [script], "transcript": script}

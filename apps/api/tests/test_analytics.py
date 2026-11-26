@@ -54,7 +54,7 @@ async def test_analytics_api_matches_seeded_attempts(client: AsyncClient, make_u
                     "insert into public.attempts (user_id, question_id, category_id, score_ratio, duration_seconds) "
                     "select :u, q.id, q.category_id, cast(:r as numeric), :s from public.questions q "
                     "join public.question_categories c on c.id = q.category_id "
-                    "where c.code = 'reorder_paragraphs' and q.status = 'published' limit 1"
+                    "where c.code = 'build_sentence' and q.status = 'published' limit 1"
                 ),
                 {"u": u.id, "r": ratio, "s": secs},
             )
@@ -65,13 +65,13 @@ async def test_analytics_api_matches_seeded_attempts(client: AsyncClient, make_u
     assert data["summary"] == {"attempts": 3, "accuracy": 0.5, "minutes": 3, "activeDays": 1, "types": 1}
     assert len(data["daily"]) == 7 and data["daily"][-1]["attempts"] == 3
     rp = data["byType"][0]
-    assert rp["code"] == "reorder_paragraphs" and rp["accuracy"] == 0.5 and rp["band"] == "developing"
+    assert rp["code"] == "build_sentence" and rp["accuracy"] == 0.5 and rp["band"] == "developing"
     empty = (await client.post("/graphql", json={"query": q}, headers=auth(other.token))).json()
     assert empty["data"]["viewer"]["analytics"]["summary"]["attempts"] == 0
 
     csv = await client.get("/api/v1/me/progress-report.csv?days=7", headers=auth(u.token))
     assert csv.status_code == 200 and csv.headers["content-type"].startswith("text/csv")
     body = csv.text
-    assert "Practice estimate, not an official PTE score." in body
-    assert "Reorder Paragraphs,reading,3,50,developing" in body
+    assert "Practice estimate, not an official TOEFL score." in body
+    assert "Build a Sentence,writing,3,50,developing" in body
     assert (await client.get("/api/v1/me/progress-report.csv")).status_code == 401

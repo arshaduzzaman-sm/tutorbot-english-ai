@@ -1,32 +1,24 @@
 {
-  "_source": "Pearson PTE Academic test-format pages, read 2026-11-22: https://www.pearsonpte.com/pte-academic/test-format/speaking-writing/ , https://www.pearsonpte.com/pte-academic/test-format/reading/ , https://www.pearsonpte.com/pte-academic/test-format/listening/ and https://www.pearsonpte.com/pte-updates-2025/ . Every value with verified=true is printed on those pages. verified=false values are our own practice choices, listed in STATUS.md.",
+  "_source": "ETS, TOEFL iBT Test: 2026 Update Test Blueprint and Specifications Document (https://www.ets.org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf) and the ETS Updated TOEFL iBT Test Overview, read 2026-11-26. Every value with verified=true is printed there. verified=false values are our own practice choices, listed in STATUS.md.",
   "sections": {
-    "speaking_writing": {"minutes": "76-84", "verified": true},
-    "reading": {"minutes": "23-30", "verified": true},
-    "listening": {"minutes": "31-39", "verified": true}
+    "reading": {"minutes": "27-30 (router 18-21 + module 9)", "items": "50 (includes unscored items)", "adaptive": "Two-stage: router, then a lower or upper module", "verified": true},
+    "listening": {"minutes": "25-29 (router 18 + lower module 7 or upper module 11)", "items": "47 (includes unscored items)", "adaptive": "Two-stage: router, then a lower or upper module", "verified": true},
+    "writing": {"minutes": "23", "items": 12, "adaptive": "Linear", "verified": true},
+    "speaking": {"minutes": "8", "items": 11, "adaptive": "Linear", "verified": true}
   },
+  "score_scale": {"sections": "1-6 in half bands, CEFR-aligned", "comparison": "A 0-120 score is also reported until January 2028", "verified": true},
   "tasks": {
-    "read_aloud": {"prepare_seconds": "30-40", "answer_seconds": "Varies by item, depending on the length of text", "prompt": "Text up to 60 words", "tone": true, "silence_stop_seconds": 3, "verified": true},
-    "repeat_sentence": {"answer_seconds": 15, "prompt": "3-9 seconds of audio", "plays": "Plays automatically; no replay", "tone": true, "silence_stop_seconds": 3, "verified": true},
-    "describe_image": {"prepare_seconds": 25, "answer_seconds": 40, "tone": true, "silence_stop_seconds": 3, "verified": true},
-    "retell_lecture": {"prepare_seconds": "10 (after the audio)", "answer_seconds": 40, "prompt": "Up to 90 seconds of audio", "plays": "Plays automatically", "tone": true, "silence_stop_seconds": 3, "verified": true},
-    "answer_short_question": {"answer_seconds": 10, "prompt": "3-9 seconds of audio", "plays": "Plays automatically; no replay", "tone": false, "silence_stop_seconds": 3, "scoring": "Scored as either correct or incorrect", "verified": true},
-    "summarize_group_discussion": {"prepare_seconds": "10 (after the audio)", "answer_seconds": 120, "prompt": "Up to 3 minutes of audio", "plays": "Plays automatically", "tone": true, "verified": true},
-    "respond_to_situation": {"prepare_seconds": 10, "answer_seconds": 40, "prompt": "Text up to 60 words", "plays": "You can only listen to the audio recording once", "tone": true, "verified": true},
-    "summarize_written_text": {"answer_seconds": 600, "prompt": "Text up to 300 words", "words": "One sentence, between 5 and 75 words", "verified": true},
-    "write_essay": {"answer_seconds": 1200, "prompt": "2-3 sentences", "words": "200-300 words", "verified": true},
-    "rw_fill_blanks": {"prompt": "Text up to 200 words", "answer_seconds": "Not applicable (part of the section time)", "verified": true},
-    "reading_mc_multiple": {"prompt": "Text up to 350 words", "answer_seconds": "Not applicable (part of the section time)", "verified": true},
-    "reorder_paragraphs": {"prompt": "Text up to 110 words", "answer_seconds": "Not applicable (part of the section time)", "verified": true},
-    "reading_fill_blanks": {"prompt": "Text up to 80 words", "answer_seconds": "Not applicable (part of the section time)", "verified": true},
-    "reading_mc_single": {"prompt": "Text up to 110 words", "answer_seconds": "Not applicable (part of the section time)", "scoring": "Scored as either correct or incorrect", "verified": true},
-    "summarize_spoken_text": {"answer_seconds": 600, "prompt": "60-90 seconds of audio", "plays": "Once", "words": "50-70 words", "verified": true},
-    "listening_mc_multiple": {"prompt": "80-120 seconds of audio", "plays": "Once", "verified": true},
-    "listening_fill_blanks": {"prompt": "30-60 seconds of audio", "plays": "Once", "verified": true},
-    "highlight_correct_summary": {"prompt": "30-90 seconds of audio", "plays": "Once", "scoring": "Scored as either correct or incorrect", "verified": true},
-    "listening_mc_single": {"prompt": "30-60 seconds of audio", "plays": "Once", "scoring": "Scored as either correct or incorrect", "verified": true},
-    "select_missing_word": {"prompt": "20-70 seconds of audio", "plays": "Once", "options": "3-5", "scoring": "Scored as either correct or incorrect", "verified": true},
-    "highlight_incorrect_words": {"prompt": "15-50 seconds of audio", "plays": "Once", "verified": true},
-    "write_from_dictation": {"prompt": "3-5 seconds of audio", "plays": "Once", "verified": true}
+    "complete_the_words": {"items": 30, "prompt": "An academic paragraph; the second half of some words is missing", "scoring": "1 point per word (machine scored)", "cefr": "B1-C1+", "verified": true},
+    "read_daily_life": {"items": "5-15", "prompt": "Short everyday text, 15-200 words (sign, menu, email, social media post)", "sets": "2-item and 3-item sets", "scoring": "1 point per question (machine scored)", "cefr": "A1-C1", "verified": true},
+    "read_academic_passage": {"items": "5-15", "prompt": "Academic passage up to about 200 words; text stays visible", "scoring": "1 point per question (machine scored)", "cefr": "B1-C2", "verified": true},
+    "listen_choose_response": {"items": "15-19", "prompt": "A single line, no longer than six stressed syllables", "plays": "Once", "scoring": "1 point per question (machine scored)", "cefr": "A1-B2", "verified": true},
+    "listen_conversation": {"items": 10, "prompt": "Short conversation between two people", "plays": "Once", "scoring": "1 point per question (machine scored)", "cefr": "A2-C1", "verified": true},
+    "listen_announcement": {"items": "6-10", "prompt": "Classroom or campus announcement", "plays": "Once", "scoring": "1 point per question (machine scored)", "cefr": "A2-C1", "verified": true},
+    "listen_academic_talk": {"items": "8-16", "prompt": "Academic talk, up to 250 words", "plays": "Once", "scoring": "1 point per question (machine scored)", "cefr": "A2-C2", "verified": true},
+    "build_sentence": {"items": 10, "prompt": "Reconstruct a reply from given words", "scoring": "1 point per item (machine scored)", "cefr": "A1-C2", "verified": true},
+    "write_email": {"items": 1, "answer_seconds": 420, "scoring": "0-5 (AI scored)", "words": "No official length; we suggest 80-150 words (verified=false)", "cefr": "B1-C2", "verified": true},
+    "academic_discussion": {"items": 1, "answer_seconds": 600, "scoring": "0-5 (AI scored)", "words": "No official length; we suggest at least 100 words (verified=false)", "cefr": "B1-C2", "verified": true},
+    "listen_and_repeat": {"items": 7, "prompt": "Sentences that get longer and harder", "plays": "Once", "answer_seconds": "Not published; we allow 10-20 s by sentence length (verified=false)", "scoring": "0-5 per sentence (AI scored)", "cefr": "A1-C2", "verified": true},
+    "take_an_interview": {"items": 4, "prepare_seconds": 0, "answer_seconds": 45, "plays": "Video or audio question, once", "scoring": "0-5 per answer (AI scored)", "cefr": "A1-C2", "verified": true}
   }
 }

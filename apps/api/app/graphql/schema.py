@@ -205,7 +205,7 @@ async def _level(info: CtxInfo, level_id: uuid.UUID | None) -> LearningLevel | N
 @strawberry.type
 class Profile:
     display_name: str | None
-    target_score: int | None
+    target_score: float | None
     exam_date: date | None
     daily_goal_minutes: int
     onboarding_completed: bool
@@ -807,7 +807,7 @@ class Query:
 
     @strawberry.field(description="Task types of one section with question counts and the viewer's results")
     async def practice_types(self, info: CtxInfo, section: str) -> list[PracticeTypeStats]:
-        if section not in ("speaking_writing", "reading", "listening"):
+        if section not in ("reading", "listening", "writing", "speaking"):
             return []
         cats = (
             (
@@ -826,7 +826,7 @@ class Query:
                 "and q.status = 'published' and q.deleted_at is null), "
                 "count(a.id), avg(a.score_ratio) from public.question_categories c "
                 "left join public.attempts a on a.category_id = c.id and a.user_id = :u and a.question_id is not null "
-                "where c.section = cast(:s as public.pte_section) group by c.id"
+                "where c.section = cast(:s as public.exam_section) group by c.id"
             ),
             {"u": info.context.user.id, "s": section},
         )

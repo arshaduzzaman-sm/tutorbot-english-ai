@@ -17,11 +17,12 @@ router = APIRouter(prefix="/api/v1/practice", tags=["practice"])
 class AnswerResponse(BaseModel):
     """Exactly one of these is used, depending on the task type."""
 
-    blanks: dict[str, str] | None = Field(default=None, max_length=20)
-    selected: list[str] | None = Field(default=None, max_length=10)
-    order: list[str] | None = Field(default=None, max_length=10)
-    indices: list[int] | None = Field(default=None, max_length=60)
-    text: str | None = Field(default=None, max_length=500)
+    blanks: dict[str, str] | None = Field(
+        default=None, max_length=20, description="Complete the Words: missing letters"
+    )
+    answers: dict[str, str] | None = Field(default=None, max_length=10, description="Question sets: key -> option")
+    selected: list[str] | None = Field(default=None, max_length=10, description="Listen and Choose a Response")
+    order: list[str] | None = Field(default=None, max_length=12, description="Build a Sentence: chunk ids")
 
 
 class AnswerIn(BaseModel):

@@ -1,0 +1,40 @@
+{
+  "code": "read_academic_passage",
+  "what": "You read an academic passage of up to about 200 words and answer several questions about main ideas, details, vocabulary and inferences.",
+  "tests": "Understanding academic texts: main ideas, key details, inferred meaning and how ideas are connected.",
+  "scoring": {
+    "traits": [
+      "Correct answer"
+    ],
+    "note": "Each correct answer earns 1 point (machine scored).",
+    "source": "https://www.ets.org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf",
+    "checked": "2026-11-26"
+  },
+  "strategy": [
+    "Read the first and last sentences to find the main idea.",
+    "For vocabulary questions, replace the word with each option and reread the sentence.",
+    "For detail questions, find the exact sentence before choosing.",
+    "Inference questions: choose what must be true from the text, not what might be true.",
+    "For 'why does the author mention' questions, think about the role of the example."
+  ],
+  "example_prompt": "Why does the author mention automatic enrollment in retirement plans?",
+  "examples": {
+    "strong": {
+      "answer": "To give a practical result of the research findings",
+      "why": "Explains the function of the example in the argument."
+    },
+    "medium": {
+      "answer": "To describe retirement plans",
+      "why": "Mentions the topic but misses why the author uses it."
+    },
+    "weak": {
+      "answer": "To show that employees were forced to save",
+      "why": "Contradicts the passage, which says employees could leave."
+    }
+  },
+  "mistakes": [
+    "Picking an answer that is true but does not answer the question.",
+    "Bringing in outside knowledge instead of using the passage."
+  ],
+  "licence": "CC BY-SA 4.0, original TutorBot content"
+}

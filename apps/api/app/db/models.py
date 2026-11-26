@@ -10,7 +10,7 @@ from sqlalchemy.dialects.postgresql import ENUM, JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 skill_enum = ENUM("speaking", "writing", "reading", "listening", name="skill", create_type=False)
-section_enum = ENUM("speaking_writing", "reading", "listening", name="pte_section", create_type=False)
+section_enum = ENUM("reading", "listening", "writing", "speaking", name="exam_section", create_type=False)
 status_enum = ENUM("draft", "ai_generated", "reviewed", "published", name="content_status", create_type=False)
 difficulty_enum = ENUM("beginner", "intermediate", "advanced", name="difficulty", create_type=False)
 mode_enum = ENUM("learn", "practice", "timed_drill", "exam", "review", name="practice_mode", create_type=False)
@@ -47,7 +47,7 @@ class Profile(Base):
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
     display_name: Mapped[str | None] = mapped_column(Text)
     learning_level_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("learning_levels.id"))
-    target_score: Mapped[int | None] = mapped_column(SmallInteger)
+    target_score: Mapped[float | None] = mapped_column(Numeric(2, 1, asdecimal=False))  # TOEFL band 1.0-6.0
     exam_date: Mapped[date | None] = mapped_column(Date)
     daily_goal_minutes: Mapped[int] = mapped_column(SmallInteger)
     locale: Mapped[str] = mapped_column(Text)

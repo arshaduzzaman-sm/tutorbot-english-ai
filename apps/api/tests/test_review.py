@@ -40,7 +40,7 @@ async def _qid(client: AsyncClient, token: str, code: str, ext: str) -> str:
 async def test_wrong_answer_goes_to_notebook_and_comes_back_for_review(client: AsyncClient, make_user) -> None:  # type: ignore[no-untyped-def]
     u, other = await make_user(), await make_user()
     h = auth(u.token)
-    qid = await _qid(client, u.token, "reading_mc_single", "rmcs-0001")
+    qid = await _qid(client, u.token, "listen_choose_response", "lcr-0002")
     url = f"/api/v1/practice/questions/{qid}/answer"
 
     ok = await client.post(url, json={"response": {"selected": ["B"]}}, headers=h)
@@ -55,7 +55,7 @@ async def test_wrong_answer_goes_to_notebook_and_comes_back_for_review(client: A
         "wrongCount": 1,
         "mastered": False,
         "lastScore": 0.0,
-        "question": {"externalId": "rmcs-0001", "categoryCode": "reading_mc_single"},
+        "question": {"externalId": "lcr-0002", "categoryCode": "listen_choose_response"},
     }
 
     # Another learner cannot see it (RLS)

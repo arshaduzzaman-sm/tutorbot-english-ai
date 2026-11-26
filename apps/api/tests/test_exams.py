@@ -35,16 +35,25 @@ async def test_blueprints_and_academy_guides(client: AsyncClient, make_user) -> 
     h = auth((await make_user()).token)
     bps = (await client.post("/graphql", json={"query": BP_Q}, headers=h)).json()["data"]["blueprints"]
     codes = [b["code"] for b in bps]
-    assert codes[:5] == ["full_mock", "section_speaking_writing", "section_reading", "section_listening", "mini_mock"]
+    assert codes[:6] == [
+        "full_mock",
+        "section_reading",
+        "section_listening",
+        "section_writing",
+        "section_speaking",
+        "mini_mock",
+    ]
     assert "e2e_short" not in codes and all(b["verified"] is False for b in bps)
-    assert bps[0]["sections"] == ["Speaking and Writing", "Reading", "Listening"]
-    for code in ("read_aloud", "write_essay", "reorder_paragraphs", "write_from_dictation"):
+    assert bps[0]["sections"] == ["Reading", "Listening", "Writing", "Speaking"] and bps[0]["itemCount"] == 61
+    for code in ("complete_the_words", "build_sentence", "academic_discussion", "take_an_interview"):
         g = (await client.post("/graphql", json={"query": GUIDE_Q, "variables": {"c": code}}, headers=h)).json()
         guide = g["data"]["questionType"]["guide"]
         assert set(guide["examples"]) == {"strong", "medium", "weak"} and guide["strategy"]
-        assert guide["scoring"]["source"].startswith("https://www.pearsonpte.com/") and guide["rules"]["verified"]
-    ra = (await client.post("/graphql", json={"query": GUIDE_Q, "variables": {"c": "read_aloud"}}, headers=h)).json()
-    assert ra["data"]["questionType"]["guide"]["rules"]["prompt"] == "Text up to 60 words"
+        assert guide["scoring"]["source"].startswith("https://www.ets.org/") and guide["rules"]["verified"]
+    ti = (
+        await client.post("/graphql", json={"query": GUIDE_Q, "variables": {"c": "take_an_interview"}}, headers=h)
+    ).json()
+    assert ti["data"]["questionType"]["guide"]["rules"]["answer_seconds"] == 45
 
 
 async def _state(client: AsyncClient, h: dict[str, str], tid: str) -> dict:  # type: ignore[type-arg]
@@ -61,37 +70,20 @@ async def test_short_exam_end_to_end(client: AsyncClient, make_user) -> None:  #
     # Resume: starting again returns the same test
     assert (await client.post("/api/v1/exams", json={"blueprint_code": "e2e_short"}, headers=h)).json()["id"] == tid
     s = await _state(client, h, tid)
-    assert s["total"] == 5 and s["index"] == 0 and [x["count"] for x in s["sections"]] == [2, 2, 1]
-    assert s["item"]["category_code"] == "read_aloud" and s["section_seconds_left"] is None
-    assert "answer" not in json.dumps(s["item"])
+    assert s["total"] == 6 and s["index"] == 0 and [x["count"] for x in s["sections"]] == [2, 1, 2, 1]
+    assert s["item"]["category_code"] == "complete_the_words" and 0 < s["section_seconds_left"] <= 180
+    assert "answer" not in json.dumps(s["item"]) and "audio_script" not in json.dumps(s["item"])
     assert (await client.get(f"/api/v1/exams/{tid}", headers=auth(other.token))).status_code == 404
 
-    # Item 0: Read Aloud skipped (no recording); item 1: writing evaluated in exam mode
-    assert (await client.post(f"/api/v1/exams/{tid}/answer", json={"index": 0}, headers=h)).json()["index"] == 1
-    s = await _state(client, h, tid)
-    wq = s["item"]["id"]
-    ev = await client.post(
-        f"/api/v1/writing/questions/{wq}/submit",
-        headers=h,
-        json={"text": "Gardens help people but need volunteers to survive.", "mode": "exam", "test_session_id": tid},
+    # Item 0: Complete the Words (half right)
+    gaps = s["item"]["content"]["prefixes"]
+    r = await client.post(
+        f"/api/v1/exams/{tid}/answer", json={"index": 0, "response": {"blanks": {k: "x" for k in gaps}}}, headers=h
     )
-    eid = ev.json()["id"]
-    r = await client.post(f"/api/v1/exams/{tid}/answer", json={"index": 1, "evaluation_id": eid}, headers=h)
-    assert r.json() == {"index": 2, "finished": False}
+    assert r.json() == {"index": 1, "finished": False}
     # No going back
-    back = await client.post(f"/api/v1/exams/{tid}/answer", json={"index": 1}, headers=h)
+    back = await client.post(f"/api/v1/exams/{tid}/answer", json={"index": 0}, headers=h)
     assert back.status_code == 409 and back.json()["error"]["code"] == "not_current"
-
-    # Reading section has a clock
-    s = await _state(client, h, tid)
-    assert s["section"]["code"] == "reading" and 0 < s["section_seconds_left"] <= 180
-    item = s["item"]
-    resp = (
-        {"selected": [item["options"][0]["label"]]}
-        if item["category_code"] == "reading_mc_single"
-        else {"order": [p["id"] for p in item["content"]["paragraphs"]]}
-    )
-    await client.post(f"/api/v1/exams/{tid}/answer", json={"index": 2, "response": resp}, headers=h)
 
     # Time runs out on the reading section: the rest is skipped and listening starts
     async with service_session() as db:
@@ -100,12 +92,30 @@ async def test_short_exam_end_to_end(client: AsyncClient, make_user) -> None:  #
             {"id": tid},
         )
     s = await _state(client, h, tid)
-    assert (
-        s["index"] == 4 and s["section"]["code"] == "listening" and s["item"]["category_code"] == "write_from_dictation"
+    assert s["index"] == 2 and s["section"]["code"] == "listening"
+    assert s["item"]["category_code"] == "listen_choose_response"
+    label = s["item"]["options"][0]["label"]
+    await client.post(f"/api/v1/exams/{tid}/answer", json={"index": 2, "response": {"selected": [label]}}, headers=h)
+
+    # Writing: Build a Sentence (no section clock), then Write an Email evaluated in exam mode
+    s = await _state(client, h, tid)
+    assert s["section"]["code"] == "writing" and s["section_seconds_left"] is None
+    order = [p["id"] for p in s["item"]["content"]["paragraphs"]]
+    await client.post(f"/api/v1/exams/{tid}/answer", json={"index": 3, "response": {"order": order}}, headers=h)
+    s = await _state(client, h, tid)
+    assert s["item"]["category_code"] == "write_email"
+    email = "Dear Professor,\n\nI am writing to ask about the project. Could we meet on Monday?\n\nBest regards,\nSam"
+    ev = await client.post(
+        f"/api/v1/writing/questions/{s['item']['id']}/submit",
+        headers=h,
+        json={"text": email, "mode": "exam", "test_session_id": tid},
     )
-    done = await client.post(
-        f"/api/v1/exams/{tid}/answer", json={"index": 4, "response": {"text": "a sentence"}}, headers=h
-    )
+    eid = ev.json()["id"]
+    r = await client.post(f"/api/v1/exams/{tid}/answer", json={"index": 4, "evaluation_id": eid}, headers=h)
+    assert r.json() == {"index": 5, "finished": False}
+
+    # Speaking: Listen and Repeat skipped (no recording) ends the test
+    done = await client.post(f"/api/v1/exams/{tid}/answer", json={"index": 5}, headers=h)
     assert done.json()["finished"] is True
     assert (await _state(client, h, tid))["status"] == "completed"
 
@@ -116,18 +126,18 @@ async def test_short_exam_end_to_end(client: AsyncClient, make_user) -> None:  #
         if str(await process_next()) == eid:
             break
     rep = (await client.get(f"/api/v1/exams/{tid}/report", headers=h)).json()
-    assert rep["ready"] is True and rep["total"] == 5 and rep["skipped"] == 2 and rep["answered"] == 3
-    assert {r["code"] for r in rep["by_section"]} == {"speaking_writing", "reading", "listening"}
+    assert rep["ready"] is True and rep["total"] == 6 and rep["skipped"] == 2 and rep["answered"] == 4
+    assert {r["code"] for r in rep["by_section"]} == {"reading", "listening", "writing", "speaking"}
     assert {"reading", "writing", "listening"} <= {r["code"] for r in rep["by_skill"]}
     assert "content" in {r["code"] for r in rep["by_criterion"]} and rep["most_lost"]
-    assert rep["disclaimer"] == "Practice estimate. Not an official PTE score."
+    assert rep["disclaimer"] == "Practice estimate. Not an official TOEFL score."
     mocks = (await client.post("/graphql", json={"query": MOCKS_Q}, headers=h)).json()["data"]["viewer"]["mockExams"]
     assert mocks[0]["blueprintCode"] == "e2e_short" and mocks[0]["overallBand"] == rep["overall_band"]
 
     # A second attempt is compared with the first
     t2 = (await client.post("/api/v1/exams", json={"blueprint_code": "e2e_short"}, headers=h)).json()["id"]
     assert t2 != tid
-    for i in range(5):
+    for i in range(6):
         await client.post(f"/api/v1/exams/{t2}/answer", json={"index": i}, headers=h)
     rep2 = (await client.get(f"/api/v1/exams/{t2}/report", headers=h)).json()
     assert rep2["previous"][0]["id"] == tid
@@ -142,4 +152,4 @@ async def test_learners_cannot_edit_exam_state_directly(make_user) -> None:  # t
         await _rls_query(u.id, "insert into test_sessions (user_id, kind) values (:u, 'mini_mock')", {"u": u.id})
     with pytest.raises(Exception, match="permission denied"):
         await _rls_query(u.id, "update test_sessions set current_index = 0 where user_id = :u", {"u": u.id})
-    assert (await _rls_query(u.id, "select count(*) from blueprints"))[0][0] >= 6
+    assert (await _rls_query(u.id, "select count(*) from blueprints"))[0][0] >= 7

@@ -72,7 +72,7 @@ async def test_signup_trigger_creates_profile_and_student_role(make_user) -> Non
 
 async def test_rls_user_cannot_read_or_change_another_users_data(make_user) -> None:  # type: ignore[no-untyped-def]
     a, b = await make_user(), await make_user()
-    await _add_attempts(b.id, [("read_aloud", True)])
+    await _add_attempts(b.id, [("listen_and_repeat", True)])
     # A sees only their own profile and none of B's rows.
     assert [str(r[0]) for r in await _rls_query(a.id, "select id from profiles")] == [a.id]
     for table in ("attempts", "learning_progress", "consents", "test_sessions", "ai_usage", "user_roles"):
@@ -81,7 +81,7 @@ async def test_rls_user_cannot_read_or_change_another_users_data(make_user) -> N
     # B can see their own attempt (proves the row exists).
     assert (await _rls_query(b.id, "select count(*) from attempts"))[0][0] == 1
     # A cannot update B's profile (0 rows affected) ...
-    await _rls_query(a.id, "update profiles set target_score = 10 where id = :b returning id", {"b": b.id})
+    await _rls_query(a.id, "update profiles set target_score = 4 where id = :b returning id", {"b": b.id})
     assert (await _rls_query(b.id, "select target_score from profiles"))[0][0] is None
     # ... and cannot insert data on B's behalf.
     with pytest.raises(Exception, match="row-level security"):
@@ -140,15 +140,15 @@ async def test_dashboard_single_query_for_new_user_has_empty_states(client: Asyn
 
 async def test_dashboard_shows_only_own_real_data(client: AsyncClient, make_user) -> None:  # type: ignore[no-untyped-def]
     a, b = await make_user(), await make_user()
-    await _add_attempts(a.id, [("reading_mc_single", False)] * 3 + [("write_from_dictation", True)])
-    await _add_attempts(b.id, [("read_aloud", True)] * 7)
+    await _add_attempts(a.id, [("read_academic_passage", False)] * 3 + [("listen_conversation", True)])
+    await _add_attempts(b.id, [("listen_and_repeat", True)] * 7)
     v = (await client.post("/graphql", json={"query": DASHBOARD}, headers=auth(a.token))).json()["data"]["viewer"]
     assert len(v["recentAttempts"]) == 4
-    assert {x["category"]["code"] for x in v["recentAttempts"]} == {"reading_mc_single", "write_from_dictation"}
+    assert {x["category"]["code"] for x in v["recentAttempts"]} == {"read_academic_passage", "listen_conversation"}
     skills = {s["skill"]: s for s in v["progress"]["skills"]}
     assert skills["READING"]["attempts"] == 3 and skills["READING"]["accuracy"] == 0.0
     assert skills["LISTENING"]["accuracy"] == 1.0 and skills["SPEAKING"]["attempts"] == 0
-    assert [w["category"]["code"] for w in v["weakAreas"]] == ["reading_mc_single"]
+    assert [w["category"]["code"] for w in v["weakAreas"]] == ["read_academic_passage"]
     assert v["streakDays"] == 1 and v["todayMinutes"] == 4
 
 
@@ -169,7 +169,13 @@ async def test_dataloader_batches_category_lookups(app, make_user) -> None:  # t
         u.id,
         [
             (c, True)
-            for c in ("read_aloud", "write_essay", "reorder_paragraphs", "select_missing_word", "describe_image")
+            for c in (
+                "listen_and_repeat",
+                "academic_discussion",
+                "build_sentence",
+                "listen_conversation",
+                "take_an_interview",
+            )
         ],
     )
     user = AuthUser(id=u.id, email=u.email, role="authenticated", claims={"sub": u.id, "role": "authenticated"})
@@ -189,7 +195,7 @@ async def test_onboarding_saves_level_and_target_to_profiles(client: AsyncClient
     r = await client.put(
         "/api/v1/me/onboarding",
         headers=auth(u.token),
-        json={"level_code": 4, "target_score": 79, "daily_goal_minutes": 60},
+        json={"level_code": 4, "target_score": 5.5, "daily_goal_minutes": 60},
     )
     assert r.status_code == 200, r.text
     assert r.json()["onboarding_completed"] is True
@@ -204,16 +210,17 @@ async def test_onboarding_saves_level_and_target_to_profiles(client: AsyncClient
                 {"id": u.id},
             )
         ).one()
-    assert row[0] == 4 and row[1] == 79 and row[2] == 60 and row[3] is not None
+    assert row[0] == 4 and row[1] == 5.5 and row[2] == 60 and row[3] is not None
 
 
 @pytest.mark.parametrize(
     "body",
     [
-        {"level_code": 7, "target_score": 50},
-        {"level_code": 1, "target_score": 95},
-        {"level_code": 1, "target_score": 50, "daily_goal_minutes": 45},
-        {"level_code": 1, "target_score": 50, "exam_date": "2000-01-01"},
+        {"level_code": 7, "target_score": 5},
+        {"level_code": 1, "target_score": 6.5},
+        {"level_code": 1, "target_score": 4.3},
+        {"level_code": 1, "target_score": 5, "daily_goal_minutes": 45},
+        {"level_code": 1, "target_score": 5, "exam_date": "2000-01-01"},
     ],
 )
 async def test_onboarding_validation(client: AsyncClient, make_user, body: dict) -> None:  # type: ignore[no-untyped-def]
@@ -230,8 +237,8 @@ async def test_role_check(client: AsyncClient, make_user) -> None:  # type: igno
 
 async def test_export_contains_only_own_data(client: AsyncClient, make_user) -> None:  # type: ignore[no-untyped-def]
     a, b = await make_user(), await make_user()
-    await _add_attempts(a.id, [("read_aloud", True)])
-    await _add_attempts(b.id, [("read_aloud", True)] * 2)
+    await _add_attempts(a.id, [("listen_and_repeat", True)])
+    await _add_attempts(b.id, [("listen_and_repeat", True)] * 2)
     data = (await client.get("/api/v1/me/export", headers=auth(a.token))).json()
     assert data["user_id"] == a.id and len(data["profiles"]) == 1 and len(data["attempts"]) == 1
     assert all(row["user_id"] == a.id for row in data["attempts"])
@@ -239,7 +246,7 @@ async def test_export_contains_only_own_data(client: AsyncClient, make_user) -> 
 
 async def test_account_deletion_removes_everything(client: AsyncClient, make_user) -> None:  # type: ignore[no-untyped-def]
     u = await make_user()
-    await _add_attempts(u.id, [("read_aloud", True)])
+    await _add_attempts(u.id, [("listen_and_repeat", True)])
     assert (await client.request("DELETE", "/api/v1/me", headers=auth(u.token), json={})).status_code == 422
     r = await client.request("DELETE", "/api/v1/me", headers=auth(u.token), json={"confirm": "DELETE"})
     assert r.status_code == 204

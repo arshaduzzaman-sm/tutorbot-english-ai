@@ -1,132 +1,101 @@
 {
   "code": "full_mock",
-  "version": "2026.1",
-  "name": "Full mock exam",
+  "version": "2026.2",
+  "name": "Full mock test",
   "kind": "full_mock",
   "sort_order": 1,
-  "about": "About 2 hours, like the real test.",
+  "about": "About 1.5 hours, like the real test: Reading, Listening, Writing, Speaking.",
   "listed": true,
   "verified": false,
-  "note": "See task_rules.json for the per-task timings (verified). Item counts, the item order inside a section and the section clocks we choose are NOT published by Pearson: they are marked verified=false and listed in STATUS.md.",
+  "note": "See task_rules.json for the ETS facts (verified). ETS's real Reading and Listening sections are two-stage adaptive (router, then a lower or upper module); this practice test is linear. Item counts are chosen to match the ETS blueprint as closely as our question sets allow; section clocks we choose are marked clock_verified=false and listed in STATUS.md.",
   "pre_test": [
     "mic_check",
-    "headset_check",
-    "personal_introduction"
+    "headset_check"
   ],
   "navigation": "No going back. Each answer is final once you press Next.",
-  "order_note": "Sections follow Pearson's order (Speaking & Writing, Reading, Listening). Inside a section, task types follow the order on Pearson's test-format page.",
+  "order_note": "Sections follow ETS's 2026 order (Reading, Listening, Writing, Speaking). Inside a section, task types follow the ETS blueprint order.",
   "sections": [
     {
-      "code": "speaking_writing",
-      "title": "Speaking and Writing",
+      "code": "reading",
+      "title": "Reading",
+      "clock_minutes": 30,
+      "clock_note": "ETS: about 27-30 minutes (router 18-21 + module 9). We use 30.",
+      "clock_verified": true,
       "items": [
         {
-          "type": "read_aloud",
-          "count": 6
+          "type": "complete_the_words",
+          "count": 3
         },
         {
-          "type": "repeat_sentence",
+          "type": "read_daily_life",
+          "count": 4
+        },
+        {
+          "type": "read_academic_passage",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "code": "listening",
+      "title": "Listening",
+      "clock_minutes": 29,
+      "clock_note": "ETS: about 25-29 minutes (router 18 + module 7 or 11). We use 29.",
+      "clock_verified": true,
+      "items": [
+        {
+          "type": "listen_choose_response",
+          "count": 17
+        },
+        {
+          "type": "listen_conversation",
+          "count": 5
+        },
+        {
+          "type": "listen_announcement",
+          "count": 4
+        },
+        {
+          "type": "listen_academic_talk",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "code": "writing",
+      "title": "Writing",
+      "clock_minutes": 6,
+      "clock_note": "ETS: 23 minutes for the section; Write an Email (7) and Academic Discussion (10) have their own timers, which leaves about 6 minutes for Build a Sentence (our split).",
+      "clock_verified": false,
+      "items": [
+        {
+          "type": "build_sentence",
           "count": 10
         },
         {
-          "type": "describe_image",
-          "count": 5
+          "type": "write_email",
+          "count": 1
         },
         {
-          "type": "retell_lecture",
-          "count": 2
-        },
-        {
-          "type": "answer_short_question",
-          "count": 5
-        },
-        {
-          "type": "summarize_group_discussion",
-          "count": 2
-        },
-        {
-          "type": "respond_to_situation",
-          "count": 2
-        },
-        {
-          "type": "summarize_written_text",
-          "count": 2
-        },
-        {
-          "type": "write_essay",
+          "type": "academic_discussion",
           "count": 1
         }
       ]
     },
     {
-      "code": "reading",
-      "title": "Reading",
+      "code": "speaking",
+      "title": "Speaking",
+      "clock_note": "ETS: about 8 minutes. Each item has its own timer.",
       "items": [
         {
-          "type": "rw_fill_blanks",
-          "count": 6
+          "type": "listen_and_repeat",
+          "count": 7
         },
         {
-          "type": "reading_mc_multiple",
-          "count": 2
-        },
-        {
-          "type": "reorder_paragraphs",
-          "count": 3
-        },
-        {
-          "type": "reading_fill_blanks",
-          "count": 5
-        },
-        {
-          "type": "reading_mc_single",
-          "count": 2
+          "type": "take_an_interview",
+          "count": 4
         }
-      ],
-      "clock_minutes": 30,
-      "clock_note": "Pearson gives 23-30 minutes for the section; we use the upper end.",
-      "clock_verified": false
-    },
-    {
-      "code": "listening",
-      "title": "Listening",
-      "items": [
-        {
-          "type": "summarize_spoken_text",
-          "count": 2
-        },
-        {
-          "type": "listening_mc_multiple",
-          "count": 2
-        },
-        {
-          "type": "listening_fill_blanks",
-          "count": 3
-        },
-        {
-          "type": "highlight_correct_summary",
-          "count": 2
-        },
-        {
-          "type": "listening_mc_single",
-          "count": 2
-        },
-        {
-          "type": "select_missing_word",
-          "count": 2
-        },
-        {
-          "type": "highlight_incorrect_words",
-          "count": 3
-        },
-        {
-          "type": "write_from_dictation",
-          "count": 3
-        }
-      ],
-      "clock_minutes": 23,
-      "clock_note": "Summarize Spoken Text has its own 10-minute timer; the other items share this clock (our own choice; Pearson gives 31-39 minutes for the whole section).",
-      "clock_verified": false
+      ]
     }
   ]
 }

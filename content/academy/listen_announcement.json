@@ -1,0 +1,38 @@
+{
+  "code": "listen_announcement",
+  "what": "You hear an announcement in a classroom or on campus, such as a schedule change or an event, and answer questions about it.",
+  "tests": "Understanding practical spoken information: what is changing, why, and what to do.",
+  "scoring": {
+    "traits": [
+      "Correct answer"
+    ],
+    "note": "Each correct answer earns 1 point (machine scored).",
+    "source": "https://www.ets.org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf",
+    "checked": "2026-11-26"
+  },
+  "strategy": [
+    "Listen for three things: the change, the reason and the instruction.",
+    "Write down days, times and places as you hear them.",
+    "Words like 'instead', 'however' and 'please' signal key information."
+  ],
+  "example_prompt": "Why has the deadline changed?",
+  "examples": {
+    "strong": {
+      "answer": "A library database was unavailable",
+      "why": "The reason given in the announcement."
+    },
+    "medium": {
+      "answer": "Students asked for more time",
+      "why": "Sounds possible but was not said."
+    },
+    "weak": {
+      "answer": "The topic changed",
+      "why": "Not mentioned."
+    }
+  },
+  "mistakes": [
+    "Mixing up the old and the new date or time.",
+    "Missing the instruction at the end."
+  ],
+  "licence": "CC BY-SA 4.0, original TutorBot content"
+}

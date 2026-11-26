@@ -1,10 +1,14 @@
-"""Reading practice: marking rules, answers hidden in GraphQL, attempts recorded and counted."""
+"""Objective practice: marking rules, answers hidden in GraphQL, attempts recorded and counted."""
+
+import json
+from pathlib import Path
+from typing import Any
 
 import pytest
 from httpx import AsyncClient
 
 from app.core.errors import AppError
-from app.services.practice import AUTO_MARKED, mark, mark_blanks, mark_choices, mark_order
+from app.services.practice import AUTO_MARKED, mark, mark_blanks, mark_choices, mark_order, mark_set
 from tests.helpers import auth
 
 
@@ -24,19 +28,41 @@ def test_choices_single_and_multiple() -> None:
     assert mark_choices(["A", "C"], ["C", "A"], single=False).is_correct is True
 
 
-def test_order_scores_neighbouring_pairs() -> None:
-    want = ["p1", "p3", "p4", "p2"]
+def test_order_is_all_or_nothing_with_pair_feedback() -> None:
+    want = ["w1", "w2", "w3", "w4"]
     assert mark_order(want, want).score_ratio == 1
-    m = mark_order(want, ["p1", "p3", "p2", "p4"])
-    assert round(m.score_ratio, 3) == round(1 / 3, 3) and m.is_correct is False
+    m = mark_order(want, ["w1", "w2", "w4", "w3"])
+    assert m.score_ratio == 0 and m.is_correct is False  # ETS: 1 point only for the exact sentence
+    assert [p["correct"] for p in m.parts] == [True, False, False]
     assert mark_order(want, []).score_ratio == 0
+
+
+def test_question_set_one_point_per_question() -> None:
+    m = mark_set({"1": "A", "2": "C", "3": "B"}, {"1": "A", "2": "B", "3": "B"})
+    assert round(m.score_ratio, 3) == round(2 / 3, 3) and m.is_correct is False
+    assert m.correct_answer == {"answers": {"1": "A", "2": "C", "3": "B"}}
 
 
 def test_unsupported_and_bad_shapes() -> None:
     with pytest.raises(AppError):
-        mark("write_essay", {}, {})
+        mark("academic_discussion", {}, {})
     with pytest.raises(AppError):
-        mark("reading_mc_single", {"correct": ["A"]}, {"selected": 5})
+        mark("listen_choose_response", {"correct": ["A"]}, {"selected": 5})
+
+
+CONTENT = Path(__file__).resolve().parents[3] / "content" / "questions"
+
+
+def content_item(ext: str) -> dict[str, Any]:
+    for f in CONTENT.glob("*.json"):
+        for q in json.loads(f.read_text())["questions"]:
+            if q["external_id"] == ext:
+                return q  # type: ignore[no-any-return]
+    raise KeyError(ext)
+
+
+def wrong_letter(right: str) -> str:
+    return "B" if right == "A" else "A"
 
 
 QUESTIONS_Q = """query($c: String!) { practiceQuestions(categoryCode: $c) {
@@ -58,7 +84,7 @@ async def test_every_reading_type_has_questions_without_answers(client: AsyncCli
         headers=auth(u.token),
     )
     types = r.json()["data"]["practiceTypes"]
-    assert len(types) == 5 and all(t["questionCount"] >= 2 and t["autoMarked"] and t["attempts"] == 0 for t in types)
+    assert len(types) == 3 and all(t["questionCount"] >= 2 and t["autoMarked"] and t["attempts"] == 0 for t in types)
     for t in types:
         qs = await _questions(client, u.token, t["category"]["code"])
         assert len(qs) >= 2
@@ -77,12 +103,17 @@ async def test_answer_each_reading_type_and_stats_update(client: AsyncClient, ma
         for q in await _questions(client, u.token, code):
             by_ext[q["externalId"]] = q["id"]
 
+    ctw = content_item("ctw-0001")["answer"]["blanks"]
+    half_ctw = {k: (v if int(k) <= 5 else "zz") for k, v in ctw.items()}
+    rdl = content_item("rdl-0002")["answer"]["answers"]
+    rap = content_item("rap-0001")["answer"]["answers"]
+    rap_one_wrong = {**rap, "1": wrong_letter(rap["1"])}
     cases = [
-        ("rwfib-0001", {"blanks": {"1": "mind", "2": "slept"}}, 0.5),
-        ("rfib-0001", {"blanks": {"1": "boils", "2": "turns"}}, 1.0),
-        ("rmcm-0001", {"selected": ["A", "C"]}, 1.0),
-        ("rmcs-0001", {"selected": ["A"]}, 0.0),
-        ("rop-0001", {"order": ["p1", "p3", "p4", "p2"]}, 1.0),
+        ("ctw-0001", {"blanks": half_ctw}, 0.5),
+        ("ctw-0002", {"blanks": content_item("ctw-0002")["answer"]["blanks"]}, 1.0),
+        ("rdl-0002", {"answers": rdl}, 1.0),
+        ("rap-0001", {"answers": rap_one_wrong}, 0.8),
+        ("bs-0001", {"order": content_item("bs-0001")["answer"]["order"]}, 1.0),
     ]
     for ext, response, expected in cases:
         r = await client.post(
@@ -93,7 +124,7 @@ async def test_answer_each_reading_type_and_stats_update(client: AsyncClient, ma
         body = r.json()
         assert r.status_code == 200, body
         assert body["score_ratio"] == expected and body["explanation"] and body["correct_answer"]
-        assert "not an official PTE score" in body["note"]
+        assert "not an official TOEFL score" in body["note"]
 
     r = await client.post(
         "/graphql",
@@ -105,7 +136,11 @@ async def test_answer_each_reading_type_and_stats_update(client: AsyncClient, ma
     )
     d = r.json()["data"]
     stats = {t["category"]["code"]: t for t in d["practiceTypes"]}
-    assert stats["rw_fill_blanks"] == {"category": {"code": "rw_fill_blanks"}, "attempts": 1, "averageScore": 0.5}
+    assert stats["complete_the_words"] == {
+        "category": {"code": "complete_the_words"},
+        "attempts": 2,
+        "averageScore": 0.75,
+    }
     assert len(d["viewer"]["recentAttempts"]) == 5
 
 
@@ -121,18 +156,6 @@ async def test_practice_errors(client: AsyncClient, make_user) -> None:  # type:
     assert q.json()["data"]["practiceQuestion"] is None
 
 
-def test_highlight_and_dictation_marking() -> None:
-    from app.services.practice import mark_dictation, mark_highlights
-
-    wrong = [{"index": 4, "word": "history", "spoken": "science"}, {"index": 10, "word": "small", "spoken": "large"}]
-    assert mark_highlights(wrong, [4, 10]).is_correct is True
-    assert mark_highlights(wrong, [4, 3]).score_ratio == 0  # +1 -1
-    assert mark_highlights(wrong, [10]).score_ratio == 0.5
-    m = mark_dictation("The lecture will start in the main hall.", "the lecture start in the mian hall")
-    assert m.score_ratio == 6 / 8 and m.is_correct is False  # "will" missing, "main" misspelt
-    assert mark_dictation("A cat.", "a CAT").is_correct is True
-
-
 @pytest.mark.integration
 async def test_listening_types_marking_and_speech(client: AsyncClient, make_user) -> None:  # type: ignore[no-untyped-def]
     u = await make_user()
@@ -143,26 +166,29 @@ async def test_listening_types_marking_and_speech(client: AsyncClient, make_user
         headers=h,
     )
     types = {t["category"]["code"]: t for t in r.json()["data"]["practiceTypes"]}
-    assert len(types) == 8 and types["summarize_spoken_text"]["autoMarked"] is True  # AI feedback since M3
-    assert sum(t["autoMarked"] for t in types.values()) == 8
+    assert len(types) == 4 and all(t["autoMarked"] for t in types.values())
 
     ids = {}
-    for code in ("write_from_dictation", "highlight_incorrect_words", "select_missing_word", "listening_fill_blanks"):
+    for code in types:
         rr = await client.post("/graphql", json={"query": QUESTIONS_Q, "variables": {"c": code}}, headers=h)
-        assert "audio_script" not in rr.text and "lecture will start" not in rr.text
+        assert "audio_script" not in rr.text and "Do you know where the library is" not in rr.text
         for q in rr.json()["data"]["practiceQuestions"]:
             ids[q["externalId"]] = q["id"]
 
-    sp = (await client.get(f"/api/v1/practice/questions/{ids['smw-0001']}/speech", headers=h)).json()
-    assert len(sp["parts"]) == 2 and sp["transcript"].endswith("stay ….")
-    reading_id = (await _questions(client, u.token, "reading_mc_single"))[0]["id"]
+    sp = (await client.get(f"/api/v1/practice/questions/{ids['lcr-0001']}/speech", headers=h)).json()
+    assert sp["parts"] == ["Do you know where the library is?"]
+    conv = (await client.get(f"/api/v1/practice/questions/{ids['lc-0001']}/speech", headers=h)).json()
+    assert len(conv["parts"]) == 4 and conv["transcript"].startswith("Woman: Hi,")
+    reading_id = (await _questions(client, u.token, "read_daily_life"))[0]["id"]
     assert (await client.get(f"/api/v1/practice/questions/{reading_id}/speech", headers=h)).status_code == 404
 
+    lcr = content_item("lcr-0001")["answer"]["correct"][0]
+    talk = content_item("lat-0001")["answer"]["answers"]
     cases = [
-        ("wfd-0001", {"text": "The lecture will start in the main hall"}, 1.0),
-        ("hiw-0001", {"indices": [4]}, 0.5),
-        ("smw-0001", {"selected": ["A"]}, 1.0),
-        ("lfib-0001", {"blanks": {"1": "Card", "2": "pensil"}}, 0.5),
+        ("lcr-0001", {"selected": [lcr]}, 1.0),
+        ("lcr-0001", {"selected": [wrong_letter(lcr)]}, 0.0),
+        ("lat-0001", {"answers": {**talk, "1": wrong_letter(talk["1"])}}, 0.75),
+        ("la-0001", {"answers": content_item("la-0001")["answer"]["answers"]}, 1.0),
     ]
     for ext, response, expected in cases:
         res = await client.post(f"/api/v1/practice/questions/{ids[ext]}/answer", json={"response": response}, headers=h)

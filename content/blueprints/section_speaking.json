@@ -1,0 +1,34 @@
+{
+  "code": "section_speaking",
+  "version": "2026.2",
+  "name": "Speaking test",
+  "kind": "section_test",
+  "sort_order": 5,
+  "about": "The Speaking section only (about 8 minutes).",
+  "listed": true,
+  "verified": false,
+  "note": "See task_rules.json for the ETS facts (verified). ETS's real Reading and Listening sections are two-stage adaptive (router, then a lower or upper module); this practice test is linear. Item counts are chosen to match the ETS blueprint as closely as our question sets allow; section clocks we choose are marked clock_verified=false and listed in STATUS.md.",
+  "pre_test": [
+    "mic_check",
+    "headset_check"
+  ],
+  "navigation": "No going back. Each answer is final once you press Next.",
+  "order_note": "Sections follow ETS's 2026 order (Reading, Listening, Writing, Speaking). Inside a section, task types follow the ETS blueprint order.",
+  "sections": [
+    {
+      "code": "speaking",
+      "title": "Speaking",
+      "clock_note": "ETS: about 8 minutes. Each item has its own timer.",
+      "items": [
+        {
+          "type": "listen_and_repeat",
+          "count": 7
+        },
+        {
+          "type": "take_an_interview",
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

@@ -13,46 +13,60 @@ STATUSES = {"draft", "ai_generated", "reviewed", "published"}
 REQUIRED = ("external_id", "category", "difficulty", "instructions", "explanation", "learning_objective")
 GAP = re.compile(r"\{\{(\d+)\}\}")
 
-CHOICE_TYPES = {
-    "reading_mc_single": "single",
-    "listening_mc_single": "single",
-    "highlight_correct_summary": "single",
-    "select_missing_word": "single",
-    "reading_mc_multiple": "multiple",
-    "listening_mc_multiple": "multiple",
+LETTER_TYPES = {"complete_the_words"}
+SET_TYPES = {
+    "read_daily_life",
+    "read_academic_passage",
+    "listen_conversation",
+    "listen_announcement",
+    "listen_academic_talk",
 }
-BLANK_TYPES = {"rw_fill_blanks", "reading_fill_blanks", "listening_fill_blanks"}
+CHOICE_TYPES = {"listen_choose_response"}
 AUDIO_TYPES = {
-    "listening_fill_blanks",
-    "listening_mc_single",
-    "listening_mc_multiple",
-    "highlight_correct_summary",
-    "select_missing_word",
-    "highlight_incorrect_words",
-    "write_from_dictation",
-    "summarize_spoken_text",
+    "listen_choose_response",
+    "listen_conversation",
+    "listen_announcement",
+    "listen_academic_talk",
+    "listen_and_repeat",
+    "take_an_interview",
 }
+WRITING_TYPES = {"write_email", "academic_discussion"}
 
 
-def _blanks(item: dict[str, Any], content: dict[str, Any], answer: dict[str, Any]) -> list[str]:
+def _letters(content: dict[str, Any], answer: dict[str, Any]) -> list[str]:
     errs: list[str] = []
     gaps = GAP.findall(str(content.get("text", "")))
     want = answer.get("blanks", {})
+    prefixes = content.get("prefixes", {})
     if not gaps:
         errs.append("text has no {{n}} gaps")
-    if sorted(gaps) != sorted(want):
-        errs.append(f"gaps {sorted(gaps)} do not match answer.blanks {sorted(want)}")
-    cat = item["category"]
-    if cat == "rw_fill_blanks":
-        for k, v in want.items():
-            if v not in content.get("blanks", {}).get(k, []):
-                errs.append(f"blank {k}: answer {v!r} is not one of its options")
-    if cat == "reading_fill_blanks":
-        bank = content.get("word_bank", [])
-        if any(v not in bank for v in want.values()):
-            errs.append("an answer is not in word_bank")
-        if len(bank) <= len(want):
-            errs.append("word_bank needs extra (wrong) words")
+    if sorted(gaps) != sorted(want) or sorted(gaps) != sorted(prefixes):
+        errs.append("gaps, content.prefixes and answer.blanks must have the same keys")
+    for k, v in want.items():
+        if not str(v).isalpha() or not str(prefixes.get(k, "")).isalpha():
+            errs.append(f"gap {k}: prefix and missing letters must be letters only")
+    return errs
+
+
+def _set(content: dict[str, Any], answer: dict[str, Any], cat: str) -> list[str]:
+    errs: list[str] = []
+    qs = content.get("questions", [])
+    want = answer.get("answers", {})
+    if cat.startswith("read_") and not content.get("passage"):
+        errs.append("reading set needs content.passage")
+    if not 2 <= len(qs) <= 5:
+        errs.append("a set needs 2 to 5 questions")
+    keys = [str(x.get("key")) for x in qs]
+    if sorted(keys) != sorted(want):
+        errs.append("question keys do not match answer.answers")
+    for x in qs:
+        labels = [o.get("label") for o in x.get("options", [])]
+        if len(labels) < 3 or len(set(labels)) != len(labels) or not x.get("question"):
+            errs.append(f"question {x.get('key')}: needs text and at least 3 options with unique labels")
+        elif want.get(str(x.get("key"))) not in labels:
+            errs.append(f"question {x.get('key')}: answer is not one of its options")
+        if any("is_correct" in o for o in x.get("options", [])):
+            errs.append(f"question {x.get('key')}: put the answer in answer.answers, not in the options")
     return errs
 
 
@@ -79,27 +93,25 @@ def check_question(item: dict[str, Any], categories: set[str]) -> list[str]:
             errs.append("needs at least 3 options with unique labels")
         if correct != sorted(answer.get("correct", [])):
             errs.append("answer.correct does not match the options marked is_correct")
-        if CHOICE_TYPES[cat] == "single" and len(correct) != 1:
+        if len(correct) != 1:
             errs.append("single-answer question needs exactly one correct option")
-        if CHOICE_TYPES[cat] == "multiple" and len(correct) < 2:
-            errs.append("multiple-answer question needs at least two correct options")
-        if cat == "select_missing_word" and "[BEEP]" not in str(content.get("audio_script", "")):
-            errs.append("audio_script needs a [BEEP] where the word is missing")
-    if cat in BLANK_TYPES:
-        errs += _blanks(item, content, answer)
-    if cat == "reorder_paragraphs":
+    if cat in LETTER_TYPES:
+        errs += _letters(content, answer)
+    if cat in SET_TYPES:
+        errs += _set(content, answer, cat)
+    if cat == "build_sentence":
         ids = [p.get("id") for p in content.get("paragraphs", [])]
         order = answer.get("order", [])
-        if len(ids) < 3 or sorted(ids) != sorted(order):
-            errs.append("answer.order must list every paragraph id (at least 3)")
+        if not content.get("prompt"):
+            errs.append("build_sentence needs content.prompt (what the other person says)")
+        if len(ids) < 4 or sorted(ids) != sorted(order):
+            errs.append("answer.order must list every word chunk id (at least 4)")
         elif ids == order:
-            errs.append("paragraphs are already in the right order; shuffle them")
-    if cat == "highlight_incorrect_words":
-        words = str(content.get("transcript", "")).split()
-        for w in answer.get("incorrect_words", []):
-            i = w.get("index", -1)
-            if not 0 <= i < len(words) or words[i].strip(".,!?;:") != w.get("word"):
-                errs.append(f"incorrect word {w.get('word')!r} is not at index {i} of the transcript")
-    if cat == "write_from_dictation" and answer.get("reference_text") != content.get("audio_script"):
+            errs.append("word chunks are already in the right order; shuffle them")
+    if cat == "listen_and_repeat" and answer.get("reference_text") != content.get("audio_script"):
         errs.append("answer.reference_text must equal the audio_script")
+    if cat in WRITING_TYPES and not content.get("prompt"):
+        errs.append("writing task needs content.prompt")
+    if cat == "academic_discussion" and len(content.get("posts", [])) != 2:
+        errs.append("academic_discussion needs two student posts in content.posts")
     return [f"{ext}: {e}" for e in errs]

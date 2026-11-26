@@ -1,0 +1,44 @@
+{
+  "code": "academic_discussion",
+  "what": "You read a professor's question and two students' posts in an online class discussion. You write your own post giving and supporting your opinion. You have 10 minutes.",
+  "tests": "Writing an academic paragraph that presents a clear, well-supported argument with varied grammar and vocabulary.",
+  "scoring": {
+    "traits": [
+      "Relevant contribution",
+      "Elaboration",
+      "Grammar",
+      "Vocabulary"
+    ],
+    "note": "ETS scores this task 0-5 (AI scored). Our practice feedback uses these headings; it is not ETS scoring.",
+    "source": "https://www.ets.org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf",
+    "checked": "2026-11-26"
+  },
+  "strategy": [
+    "State your opinion clearly in the first sentence.",
+    "Mention a classmate's idea and agree, disagree, or add to it: 'Although Omar is right that...'.",
+    "Give one strong reason with a specific example from life or study.",
+    "Add something new: don't just repeat the other posts.",
+    "Aim for at least 100 words and leave time to check."
+  ],
+  "example_prompt": "Do students learn better from printed books or from screens?",
+  "examples": {
+    "strong": {
+      "answer": "I agree more with Kelly. Although Omar is right that e-books are easy to search, deep reading needs focus. Last semester I read the same chapter on paper and on my laptop...",
+      "why": "Clear opinion, engages both classmates, specific example, varied sentences."
+    },
+    "medium": {
+      "answer": "I think printed books are better because they are good for studying and I like them.",
+      "why": "An opinion, but no real reason, no example and no link to the discussion."
+    },
+    "weak": {
+      "answer": "Technology is important in the modern world. There are many kinds of technology...",
+      "why": "General statements that do not answer the professor's question."
+    }
+  },
+  "mistakes": [
+    "Repeating a classmate's idea without adding anything.",
+    "Using memorized general sentences.",
+    "Stopping after two or three sentences."
+  ],
+  "licence": "CC BY-SA 4.0, original TutorBot content"
+}

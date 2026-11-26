@@ -1,0 +1,45 @@
+{
+  "code": "take_an_interview",
+  "what": "An interviewer asks you 4 questions about one topic, from simple to more complex. You answer each one with no preparation time and have 45 seconds per answer.",
+  "tests": "Speaking spontaneously: clear, relevant answers with reasons and examples, accurate grammar, varied vocabulary and natural rhythm.",
+  "scoring": {
+    "traits": [
+      "Relevance",
+      "Elaboration",
+      "Fluency",
+      "Grammar and vocabulary",
+      "Intelligibility"
+    ],
+    "note": "ETS scores each answer 0-5 (AI scored). Our practice feedback uses these headings; it is not ETS scoring.",
+    "source": "https://www.ets.org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf",
+    "checked": "2026-11-26"
+  },
+  "strategy": [
+    "Answer the question directly in your first sentence.",
+    "Add a reason ('because...') and a specific example from your life.",
+    "For harder questions, mention both sides, then give your view.",
+    "Use the whole 45 seconds, but finish your sentence before time runs out.",
+    "Speak at a steady pace; short pauses are fine, long silences are not."
+  ],
+  "example_prompt": "Do you prefer spending free time alone or with other people? Why?",
+  "examples": {
+    "strong": {
+      "answer": "I prefer spending free time with friends, mainly because it helps me relax after studying. For example, every Friday my roommates and I cook dinner together...",
+      "why": "Direct answer, reason, specific example, fluent delivery."
+    },
+    "medium": {
+      "answer": "With people. It's fun. I like my friends. Yes.",
+      "why": "Relevant but very short, no development."
+    },
+    "weak": {
+      "answer": "Free time is important for everyone in the world and...",
+      "why": "Does not answer the actual question."
+    }
+  },
+  "mistakes": [
+    "Starting with a long, general introduction.",
+    "Stopping after 15 seconds.",
+    "Memorized answers that don't fit the question."
+  ],
+  "licence": "CC BY-SA 4.0, original TutorBot content"
+}

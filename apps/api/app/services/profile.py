@@ -33,7 +33,7 @@ async def save_onboarding(
     session: AsyncSession,
     user_id: str,
     level_code: int,
-    target_score: int,
+    target_score: float,
     exam_date: date | None,
     daily_goal_minutes: int,
 ) -> dict[str, Any]:

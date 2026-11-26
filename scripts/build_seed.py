@@ -87,7 +87,7 @@ def build() -> str:
     cats_file = load_json(CONTENT / "question_categories.json")
     source = cats_file["_source"]
     cat_ids = {}
-    out += ["", "-- Question categories (22 PTE Academic task types)"]
+    out += ["", "-- Question categories (12 TOEFL iBT task types)"]
     rules = load_json(CONTENT / "blueprints" / "task_rules.json")
     for i, c in enumerate(cats_file["categories"], start=1):
         cat_ids[c["code"]] = uid("category", c["code"])
@@ -108,8 +108,8 @@ def build() -> str:
             f"{q(cat_ids[c['code']])}, {q(c['code'])}, {q(c['name'])}, {q(c['section'])}, {skills}, {i}, "
             f"{q(c.get('description', ''))}, {q(source)}, true, {q(guide)});"
         )
-    if len(cat_ids) != 22:
-        errors.append(f"expected 22 question categories, found {len(cat_ids)}")
+    if len(cat_ids) != 12:
+        errors.append(f"expected 12 question categories, found {len(cat_ids)}")
 
     out += ["", "-- Units and lessons"]
     lesson_count = 0

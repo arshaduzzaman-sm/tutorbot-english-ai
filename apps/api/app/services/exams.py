@@ -3,7 +3,7 @@
 The engine is server-side, so a refresh resumes where the learner was, and the rules hold:
 - answers are accepted only for the current item (no going back);
 - a section clock, when the blueprint has one, ends the section by itself (remaining items are skipped);
-- per-item timers (speaking and writing, from Pearson's published timings) run in the browser, which auto-submits.
+- per-item timers (speaking and writing, from ETS's published timings) run in the browser, which auto-submits.
 State lives on public.test_sessions and only the service role writes it (see migration 20261122000008).
 """
 
@@ -58,19 +58,30 @@ async def _blueprint(session: AsyncSession, code: str) -> dict[str, Any]:
     return dict(row)
 
 
+# Speaking tasks come as one scenario (7 sentences or 4 interview questions on one topic). Their external ids share
+# a scenario prefix such as "lr-01" or "ti-02", so a test takes items from one scenario, in order.
+SCENARIO_TASKS = {"listen_and_repeat", "take_an_interview"}
+
+
 async def _pick(session: AsyncSession, task_type: str, count: int, rnd: random.Random) -> list[str]:
-    ids = [
-        str(r[0])
-        for r in (
-            await session.execute(
-                text(
-                    "select q.id from public.questions q join public.question_categories c on c.id = q.category_id "
-                    "where c.code = :t and q.status = 'published' and q.deleted_at is null order by q.external_id"
-                ),
-                {"t": task_type},
-            )
-        ).all()
-    ]
+    rows = (
+        await session.execute(
+            text(
+                "select q.id, q.external_id from public.questions q "
+                "join public.question_categories c on c.id = q.category_id "
+                "where c.code = :t and q.status = 'published' and q.deleted_at is null order by q.external_id"
+            ),
+            {"t": task_type},
+        )
+    ).all()
+    if task_type in SCENARIO_TASKS:
+        groups: dict[str, list[str]] = {}
+        for qid, ext in rows:
+            groups.setdefault(str(ext)[:5], []).append(str(qid))
+        full = [g for g in groups.values() if len(g) >= count]
+        if full:
+            return rnd.choice(full)[:count]
+    ids = [str(r[0]) for r in rows]
     if len(ids) < count:
         raise AppError(409, "not_enough_questions", f"Not enough {task_type} questions for this test.")
     rnd.shuffle(ids)
@@ -454,7 +465,7 @@ async def report(session: AsyncSession, test_id: uuid.UUID) -> dict[str, Any]:
         "answered": sum(1 for a in state["answers"].values() if a.get("kind") != "skipped"),
         "skipped": sum(1 for a in state["answers"].values() if a.get("kind") == "skipped"),
         "total": len(state["items"]),
-        "disclaimer": "Practice estimate. Not an official PTE score.",
+        "disclaimer": "Practice estimate. Not an official TOEFL score.",
     }
     if summary["ready"]:
         async with service_session() as s:

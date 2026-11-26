@@ -31,12 +31,12 @@ ADMIN_ROUTES = [
 def mcs(ext: str) -> dict:  # type: ignore[type-arg]
     return {
         "external_id": ext,
-        "category": "reading_mc_single",
+        "category": "listen_choose_response",
         "difficulty": "beginner",
-        "instructions": "Read the text and choose the best answer.",
+        "instructions": "Listen and choose the best response.",
         "content": {
-            "text": "Tom walks to school every day because the bus is often late.",
-            "question": "Why does Tom walk?",
+            "audio_script": "Why do you walk to school every day?",
+            "question": "Choose the best response.",
         },
         "options": [
             {"label": "A", "body": "The bus is often late.", "is_correct": True},
@@ -64,7 +64,7 @@ async def test_only_staff_reach_admin_routes(client: AsyncClient, make_user) -> 
     ov = await client.get("/api/v1/admin/overview", headers=auth(editor.token))
     assert ov.status_code == 200 and "usage" not in ov.json()
     ov = (await client.get("/api/v1/admin/overview", headers=auth(admin.token))).json()
-    assert ov["content"]["published"] > 400 and ov["usage"]["users"] >= 3
+    assert ov["content"]["published"] > 100 and ov["usage"]["users"] >= 3
 
 
 async def test_ai_content_needs_a_different_reviewer_before_publishing(client: AsyncClient, make_user) -> None:  # type: ignore[no-untyped-def]
@@ -214,10 +214,10 @@ async def test_blueprint_management(client: AsyncClient, make_user) -> None:  # 
     admin = await make_user(("admin",))
     h = auth(admin.token)
     bps = {b["code"]: b for b in (await client.get("/api/v1/admin/blueprints", headers=h)).json()}
-    assert bps["full_mock"]["items"] == 72 and bps["full_mock"]["shortages"] == []
+    assert bps["full_mock"]["items"] == 61 and bps["full_mock"]["shortages"] == []
     assert svc.blueprint_shortages(
-        {"sections": [{"items": [{"type": "read_aloud", "count": 9}]}]}, {"read_aloud": 3}
-    ) == [{"type": "read_aloud", "needed": 9, "published": 3}]
+        {"sections": [{"items": [{"type": "listen_and_repeat", "count": 9}]}]}, {"listen_and_repeat": 3}
+    ) == [{"type": "listen_and_repeat", "needed": 9, "published": 3}]
     try:
         assert (
             await client.patch("/api/v1/admin/blueprints/mini_mock", json={"status": "draft"}, headers=h)
@@ -232,11 +232,11 @@ async def test_blueprint_management(client: AsyncClient, make_user) -> None:  # 
 
 
 def test_calibration_agreement() -> None:
-    pairs = {"write_essay": [("good", "good"), ("good", "strong"), ("needs_work", "strong")]}
+    pairs = {"academic_discussion": [("good", "good"), ("good", "strong"), ("needs_work", "strong")]}
     rep = svc.agreement(pairs)[0]
     assert rep["ratings"] == 3 and rep["exact"] == 0.3333 and rep["adjacent"] == 0.6667
     assert rep["meets_minimum"] is False and rep["numeric_estimates_enabled"] is False
-    many = svc.agreement({"write_essay": [("good", "good")] * 30})[0]
+    many = svc.agreement({"academic_discussion": [("good", "good")] * 30})[0]
     assert many["meets_minimum"] is True and many["numeric_estimates_enabled"] is False  # still a manual decision
 
 
@@ -252,7 +252,7 @@ async def test_calibration_uses_only_own_samples(client: AsyncClient, make_user)
                         text(
                             "insert into public.evaluations (user_id, category_id, response_text, status, result) "
                             "select :u, id, 'Sample essay.', 'done', cast(:r as jsonb) from public.question_categories "
-                            "where code = 'write_essay' returning id"
+                            "where code = 'academic_discussion' returning id"
                         ),
                         {"u": uid, "r": json.dumps(result)},
                     )
@@ -269,7 +269,7 @@ async def test_calibration_uses_only_own_samples(client: AsyncClient, make_user)
     assert other.status_code == 404  # a learner's answer is never used
     rep = (await client.get("/api/v1/admin/calibration", headers=h)).json()["report"][0]
     assert rep == {
-        "task_type": "write_essay",
+        "task_type": "academic_discussion",
         "ratings": 2,
         "exact": 0.5,
         "adjacent": 1.0,

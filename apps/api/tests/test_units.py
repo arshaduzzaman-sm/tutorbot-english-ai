@@ -102,10 +102,13 @@ async def test_mock_fluency_from_timestamps() -> None:
 
 def test_evaluation_result_shape_has_no_score_by_default() -> None:
     r = EvaluationResult(
-        task_type="read_aloud", criteria=[{"name": "content", "band": "developing"}], confidence=0.5, provider="mock"
+        task_type="listen_and_repeat",
+        criteria=[{"name": "content", "band": "developing"}],
+        confidence=0.5,
+        provider="mock",
     )
     assert r.estimated_score is None
-    assert r.disclaimer == "Practice estimate. Not an official PTE score."
+    assert r.disclaimer == "Practice estimate. Not an official TOEFL score."
     with pytest.raises(ValueError):
         EvaluationResult(task_type="x", criteria=[{"name": "c", "band": "85"}], confidence=0.5, provider="mock")
 

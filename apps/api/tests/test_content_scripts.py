@@ -13,7 +13,7 @@ sys.path.insert(0, str(SCRIPTS))
 import content_rules  # noqa: E402
 import import_content  # noqa: E402
 
-CATS = {"reading_mc_single", "rw_fill_blanks", "reorder_paragraphs", "highlight_incorrect_words", "select_missing_word"}
+CATS = {"listen_choose_response", "complete_the_words", "build_sentence", "read_daily_life", "listen_and_repeat"}
 BASE = {"difficulty": "beginner", "instructions": "Do it.", "explanation": "Because.", "learning_objective": "Learn."}
 
 
@@ -21,8 +21,8 @@ def mcs(ext: str = "t-mcs-1", correct: str = "B") -> dict:  # type: ignore[type-
     return {
         **BASE,
         "external_id": ext,
-        "category": "reading_mc_single",
-        "content": {"passage": "p", "question": "q"},
+        "category": "listen_choose_response",
+        "content": {"audio_script": "Where is the library?", "question": "q"},
         "options": [{"label": x, "body": x, "is_correct": x == correct} for x in "ABC"],
         "answer": {"correct": [correct]},
     }
@@ -32,32 +32,40 @@ def test_rules_accept_valid_and_explain_problems() -> None:
     assert content_rules.check_question(mcs(), CATS) == []
     bad = {**mcs(), "answer": {"correct": ["A"]}}
     assert "answer.correct does not match" in content_rules.check_question(bad, CATS)[0]
-    blanks = {
+    letters = {
         **BASE,
-        "external_id": "t-b",
-        "category": "rw_fill_blanks",
-        "content": {"text": "I {{1}} tea.", "blanks": {"1": ["like", "likes"]}},
-        "answer": {"blanks": {"1": "love"}},
+        "external_id": "t-c",
+        "category": "complete_the_words",
+        "content": {"text": "I li{{1}} tea.", "prefixes": {"1": "li"}},
+        "answer": {"blanks": {"1": "ke", "2": "x"}},
     }
-    assert any("not one of its options" in p for p in content_rules.check_question(blanks, CATS))
+    assert any("same keys" in p for p in content_rules.check_question(letters, CATS))
     order = {
         **BASE,
         "external_id": "t-o",
-        "category": "reorder_paragraphs",
-        "content": {"paragraphs": [{"id": "a"}, {"id": "b"}, {"id": "c"}]},
-        "answer": {"order": ["a", "b", "c"]},
+        "category": "build_sentence",
+        "content": {"prompt": "Hi?", "paragraphs": [{"id": "a"}, {"id": "b"}, {"id": "c"}, {"id": "d"}]},
+        "answer": {"order": ["a", "b", "c", "d"]},
     }
     assert any("shuffle" in p for p in content_rules.check_question(order, CATS))
-    hiw = {
+    one_q = [{"key": "1", "question": "q", "options": [{"label": x, "text": x} for x in "ABC"]}]
+    qset = {
         **BASE,
-        "external_id": "t-h",
-        "category": "highlight_incorrect_words",
-        "content": {"audio_script": "a big dog", "transcript": "a small dog"},
-        "answer": {"incorrect_words": [{"index": 2, "word": "small"}]},
+        "external_id": "t-s",
+        "category": "read_daily_life",
+        "content": {"passage": "p", "questions": one_q},
+        "answer": {"answers": {"1": "Z"}},
     }
-    assert any("not at index 2" in p for p in content_rules.check_question(hiw, CATS))
-    smw = {**mcs("t-s"), "category": "select_missing_word", "content": {"audio_script": "no beep here"}}
-    assert any("[BEEP]" in p for p in content_rules.check_question(smw, CATS))
+    problems = content_rules.check_question(qset, CATS)
+    assert any("2 to 5 questions" in p for p in problems) and any("not one of its options" in p for p in problems)
+    lr = {
+        **BASE,
+        "external_id": "t-r",
+        "category": "listen_and_repeat",
+        "content": {"audio_script": "Welcome."},
+        "answer": {"reference_text": "Hello."},
+    }
+    assert any("reference_text must equal" in p for p in content_rules.check_question(lr, CATS))
 
 
 @pytest.fixture
@@ -95,12 +103,12 @@ def test_import_csv_defaults_to_draft_and_replaces_by_id(content_dir: Path, tmp_
         w.writerow(
             [
                 "new-1",
-                "reading_mc_single",
+                "listen_choose_response",
                 "beginner",
-                "Read.",
+                "Listen.",
                 "Why.",
                 "Goal.",
-                '{"passage": "p", "question": "q"}',
+                '{"audio_script": "Hi there!", "question": "q"}',
                 '{"correct": ["A"]}',
                 "A|one|true;B|two|false;C|three|false",
                 "Reading",

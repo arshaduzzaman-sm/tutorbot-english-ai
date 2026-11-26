@@ -114,7 +114,7 @@ class LanguageToolChecker:
     name = "local"
 
     async def check(self, text: str, *, language: str = "en-US") -> GrammarResult:
-        """PTE accepts British and American spelling, so only issues that both variants report are kept."""
+        """ETS accepts British and American spelling, so only issues that both variants report are kept."""
         s = get_settings()
         other = "en-GB" if language == "en-US" else "en-US"
         try:

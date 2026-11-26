@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 ProviderName = Literal["local", "mock"]
 Band = Literal["needs_work", "developing", "good", "strong"]
-DISCLAIMER = "Practice estimate. Not an official PTE score."
+DISCLAIMER = "Practice estimate. Not an official TOEFL score."
 EVALUATION_MODEL_VERSION = "eval-2026.1"
 
 
@@ -82,7 +82,7 @@ class EvaluationError(BaseModel):
 
 
 class EvaluationResult(BaseModel):
-    """Every evaluation returns this shape (SPEC 7.2). No 10-90 scores until calibrated (SPEC 7.3)."""
+    """Every evaluation returns this shape (SPEC 7.2). No 1-6 or 0-120 scores until calibrated (SPEC 7.3)."""
 
     task_type: str
     criteria: list[Criterion]

@@ -1,7 +1,7 @@
 """Personal coaching from real attempt history (SPEC 5, M5). Pure functions, unit-tested without a database.
 
-Everything here is a practice guide built from the learner's own answers. Nothing is an official PTE score:
-readiness is a band label, never a 10-90 number (SPEC 7.3).
+Everything here is a practice guide built from the learner's own answers. Nothing is an official TOEFL score:
+readiness is a band label, never a 1-6 or 0-120 number (SPEC 7.3).
 """
 
 from collections.abc import Iterable, Mapping

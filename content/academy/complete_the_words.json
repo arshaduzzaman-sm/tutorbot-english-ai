@@ -1,0 +1,41 @@
+{
+  "code": "complete_the_words",
+  "what": "You read a short academic paragraph. In some words, the second half is missing. You type the missing letters so each word is complete and correct.",
+  "tests": "Reading and spelling: using grammar, word form and the meaning of the sentence to rebuild words.",
+  "scoring": {
+    "traits": [
+      "Correct word"
+    ],
+    "note": "Each correct answer earns 1 point (machine scored). ETS counts 30 of these items in Reading.",
+    "source": "https://www.ets.org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf",
+    "checked": "2026-11-26"
+  },
+  "strategy": [
+    "Read the first, complete sentence carefully: it tells you the topic.",
+    "Look at the word before and after each gap. Do you need a noun, verb, adjective or small grammar word?",
+    "Count the letters you can see. Usually about half the word is shown.",
+    "Check the ending: plural -s, past -ed, -ly for adverbs.",
+    "Spelling counts. Read the finished sentence once more."
+  ],
+  "example_prompt": "Water covers most of the planet. Howe___ only a sm___ part is fr___ water.",
+  "examples": {
+    "strong": {
+      "answer": "However / small / fresh",
+      "why": "All three words fit the grammar and meaning and are spelled correctly."
+    },
+    "medium": {
+      "answer": "However / smal / fresh",
+      "why": "Two words are correct, but 'smal' is misspelled, so one point is lost."
+    },
+    "weak": {
+      "answer": "Howeven / smell / fry",
+      "why": "The letters were guessed without thinking about the meaning of the sentence."
+    }
+  },
+  "mistakes": [
+    "Guessing from the first letters only, without reading the sentence.",
+    "Forgetting plural or past-tense endings.",
+    "Small spelling mistakes in common words."
+  ],
+  "licence": "CC BY-SA 4.0, original TutorBot content"
+}

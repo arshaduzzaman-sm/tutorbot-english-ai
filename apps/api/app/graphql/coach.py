@@ -15,10 +15,12 @@ from app.services import coach as c
 CtxInfo = Info[Context, None]
 
 
-@strawberry.type(description="Practice guidance from your own answers. Not an official PTE score.")
+@strawberry.type(description="Practice guidance from your own answers. Not an official TOEFL score.")
 class Coach:
     recommendations: JSON = strawberry.field(description="Ranked next steps: kind, reason, categoryCode, difficulty")
-    readiness: JSON = strawberry.field(description="Bands per skill and an overall label (never a 10-90 score)")
+    readiness: JSON = strawberry.field(
+        description="Bands per skill and an overall label (never a 1-6 band or 0-120 score)"
+    )
     weekly: JSON = strawberry.field(description="This week against last week")
     today_plan: JSON = strawberry.field(description="Today's blocks: lessons, practice, review")
     level: int

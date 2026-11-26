@@ -1,0 +1,39 @@
+{
+  "code": "listen_academic_talk",
+  "what": "You hear a short lecture or academic talk, up to about 250 words, and answer questions about main ideas, details and the speaker's meaning.",
+  "tests": "Understanding academic talks: main and supporting ideas, inferences and less common vocabulary.",
+  "scoring": {
+    "traits": [
+      "Correct answer"
+    ],
+    "note": "Each correct answer earns 1 point (machine scored).",
+    "source": "https://www.ets.org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf",
+    "checked": "2026-11-26"
+  },
+  "strategy": [
+    "The topic is usually in the first two sentences.",
+    "Note each main point and its example in a few words.",
+    "Listen for signposts: 'however', 'interestingly', 'so', 'for example'.",
+    "Inference questions ask what the speaker suggests; listen to tone and hedging words like 'may' and 'some researchers think'."
+  ],
+  "example_prompt": "What does the speaker suggest about bird feeders?",
+  "examples": {
+    "strong": {
+      "answer": "They may affect migration",
+      "why": "Matches the speaker's careful suggestion."
+    },
+    "medium": {
+      "answer": "They are harmful to birds",
+      "why": "Too strong: the speaker did not say this."
+    },
+    "weak": {
+      "answer": "They attract insects",
+      "why": "Not mentioned."
+    }
+  },
+  "mistakes": [
+    "Writing full sentences in notes and missing the next point.",
+    "Choosing an answer that is too strong compared with the speaker's careful words."
+  ],
+  "licence": "CC BY-SA 4.0, original TutorBot content"
+}

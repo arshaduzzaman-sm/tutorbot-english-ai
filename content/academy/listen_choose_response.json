@@ -1,0 +1,39 @@
+{
+  "code": "listen_choose_response",
+  "what": "You hear one short line from a person, such as a question or comment. You choose the most natural reply.",
+  "tests": "Listening to everyday spoken English and understanding the speaker's intention.",
+  "scoring": {
+    "traits": [
+      "Correct answer"
+    ],
+    "note": "Each correct answer earns 1 point (machine scored). ETS uses 15-19 of these items; each line is short.",
+    "source": "https://www.ets.org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf",
+    "checked": "2026-11-26"
+  },
+  "strategy": [
+    "Ask yourself what the speaker wants: information, help, an opinion, or sympathy?",
+    "Watch out for options that repeat a word you heard but do not answer the speaker.",
+    "Indirect questions ('I don't suppose you...?', 'Mind if...?') expect a natural, polite reply.",
+    "Choose the reply a real person would say in that situation."
+  ],
+  "example_prompt": "Mind if I open the window?",
+  "examples": {
+    "strong": {
+      "answer": "Not at all. It's quite warm in here.",
+      "why": "Understands that 'Mind if...' asks permission, and replies naturally."
+    },
+    "medium": {
+      "answer": "Yes, I'll open the door.",
+      "why": "Grammatically fine but does not answer the request."
+    },
+    "weak": {
+      "answer": "My mind is open.",
+      "why": "Repeats the word 'mind' with a different meaning: a typical trap."
+    }
+  },
+  "mistakes": [
+    "Choosing an option because it repeats a word from the audio.",
+    "Answering 'yes' to 'Do you mind...?' when you mean 'go ahead'."
+  ],
+  "licence": "CC BY-SA 4.0, original TutorBot content"
+}

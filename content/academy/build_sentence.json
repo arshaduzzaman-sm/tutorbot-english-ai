@@ -1,0 +1,40 @@
+{
+  "code": "build_sentence",
+  "what": "You see a short exchange. One person speaks, and the reply is broken into groups of words. You put the words in the right order to make a correct sentence.",
+  "tests": "Grammar and word order: building correct sentences, including questions and indirect questions.",
+  "scoring": {
+    "traits": [
+      "Correct sentence"
+    ],
+    "note": "1 point only when the whole sentence is in the right order (machine scored). ETS has 10 of these in Writing.",
+    "source": "https://www.ets.org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf",
+    "checked": "2026-11-26"
+  },
+  "strategy": [
+    "Read the first person's line: the reply must answer it.",
+    "Find the subject and the main verb first.",
+    "Then add the object or complement, then place and time.",
+    "Indirect questions use statement order: 'whether we had any questions', not 'whether had we'.",
+    "Read the finished sentence aloud in your head."
+  ],
+  "example_prompt": "Did the professor say anything about the exam? → whether / She asked / we / had / any questions",
+  "examples": {
+    "strong": {
+      "answer": "She asked whether we had any questions.",
+      "why": "Correct statement word order in the reported question."
+    },
+    "medium": {
+      "answer": "She asked whether had we any questions.",
+      "why": "Uses question word order after 'whether': wrong."
+    },
+    "weak": {
+      "answer": "Whether she asked we had any questions.",
+      "why": "Subject and verb are in the wrong place; no meaning."
+    }
+  },
+  "mistakes": [
+    "Using question word order inside a statement.",
+    "Putting time phrases in the middle of the verb."
+  ],
+  "licence": "CC BY-SA 4.0, original TutorBot content"
+}

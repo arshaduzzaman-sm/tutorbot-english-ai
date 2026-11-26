@@ -72,7 +72,7 @@ async def test_placement_flow_sets_level_and_plan(client: AsyncClient, make_user
     body = res.json()
     assert res.status_code == 200, body
     assert body["recommended_level"] == 3 and body["correct"] == 6 and body["total"] == 18
-    assert "Not an official PTE score" in body["note"]
+    assert "Not an official TOEFL score" in body["note"]
 
     q = await client.post(
         "/graphql",

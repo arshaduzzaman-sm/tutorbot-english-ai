@@ -20,7 +20,8 @@ from app.services.content_rules import check_question
 
 ROLES = ("content_editor", "admin")
 BANDS: tuple[Band, ...] = ("needs_work", "developing", "good", "strong")
-# Numeric 10-90 estimates stay off (SPEC 7.3). These are the minimums before anyone may even consider them.
+# Numeric TOEFL estimates (1-6 bands, 0-120) stay off (SPEC 7.3).
+# These are the minimums before anyone may even consider them.
 CALIBRATION_MIN_RATINGS = 30
 CALIBRATION_MIN_EXACT = 0.6
 CALIBRATION_MIN_ADJACENT = 0.8

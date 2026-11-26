@@ -1,0 +1,45 @@
+{
+  "code": "write_email",
+  "what": "You read a situation in an academic setting and write an email, covering every point listed. You have 7 minutes.",
+  "tests": "Writing clear, polite, well-organized text for a real purpose.",
+  "scoring": {
+    "traits": [
+      "Task achievement",
+      "Elaboration",
+      "Tone and email conventions",
+      "Grammar",
+      "Vocabulary"
+    ],
+    "note": "ETS scores this task 0-5 (AI scored). Our practice feedback uses these headings; it is not ETS scoring.",
+    "source": "https://www.ets.org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf",
+    "checked": "2026-11-26"
+  },
+  "strategy": [
+    "Spend 1 minute planning: one short paragraph for each required point.",
+    "Start with a greeting that fits the reader (Dear Dr. Patel, / Hi Jordan,).",
+    "Say why you are writing in the first sentence.",
+    "Add a detail or reason for each point; don't just list them.",
+    "Finish with a polite closing and your name. Leave 1 minute to check grammar."
+  ],
+  "example_prompt": "You spilled coffee on a classmate's textbook. Explain, apologize and offer a solution.",
+  "examples": {
+    "strong": {
+      "answer": "Hi Jordan, I'm writing about the textbook you lent me. Yesterday I knocked my coffee over and some pages are stained. I'm really sorry. I've found a new copy at the bookstore and would like to buy it for you this week...",
+      "why": "Covers all three points with details, natural tone, greeting and closing."
+    },
+    "medium": {
+      "answer": "Hi Jordan, I spilled coffee on your book. Sorry. I will buy new one. Bye",
+      "why": "All points are there but with no detail, and there is a grammar error ('new one')."
+    },
+    "weak": {
+      "answer": "Dear Sir, Coffee is a popular drink around the world...",
+      "why": "Wrong tone for a classmate and does not do the task."
+    }
+  },
+  "mistakes": [
+    "Missing one of the required points.",
+    "Using a very formal tone with a friend, or a casual tone with a professor.",
+    "Forgetting the greeting or closing."
+  ],
+  "licence": "CC BY-SA 4.0, original TutorBot content"
+}
