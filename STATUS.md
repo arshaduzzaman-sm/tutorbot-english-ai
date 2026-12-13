@@ -1,6 +1,6 @@
 # STATUS
 
-**Current milestone:** M5-M8 done on `m5-m8` (PR 3 of 3): v1.0.0 ready once merged · **Last updated:** 2026-11-22
+**Current milestone:** PTE restore on `pte-restore` (TOEFL migration reverted 2026-12-13, see DECISIONS) · **Last updated:** 2026-12-13
 Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14.
 
 ## M5 acceptance (AI personalisation)

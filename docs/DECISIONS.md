@@ -42,3 +42,4 @@
 | 2026-11-25 | Tutor uses reasoning mode plus checked facts from the task guides | Without them it gave wrong a/an rules and a wrong word limit. |
 | 2026-11-25 | CPU PyTorch on Linux, PyAV < 19, LanguageTool image 6.8 | NVIDIA packages are not used; PyAV 19 breaks faster-whisper 1.2.1; image 6.6 ships a Java version too old to start. |
 | — | Numeric 10-90 estimates: minimum set by the M7 calibration tool (30 ratings per type, 60% exact, 80% within one band) | SPEC 7.3. Still not enabled; needs a separate decision. |
+| 2026-12-13 | Back to PTE Academic: the TOEFL iBT migration (2020851, ee25658) is reverted on `pte-restore` | Owner decision: the product targets PTE Academic only. The 216 TOEFL questions stay on branch `m9-toefl-content`. |
