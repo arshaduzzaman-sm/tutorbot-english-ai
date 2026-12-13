@@ -198,26 +198,26 @@
         {
           "id": "u63-t2",
           "type": "single_choice",
-          "prompt": "TOEFL Write for an Academic Discussion: how long do you have?",
+          "prompt": "Write Essay word range:",
           "options": [
-            "10 minutes",
-            "7 minutes",
-            "45 seconds"
+            "200–300",
+            "50–70",
+            "5–75"
           ],
-          "answer": "10 minutes",
-          "explanation": "ETS: 10 minutes for the academic discussion task."
+          "answer": "200–300",
+          "explanation": "Pearson: 200–300 words."
         },
         {
           "id": "u63-t3",
           "type": "single_choice",
-          "prompt": "TOEFL Write an Email: how long do you have?",
+          "prompt": "Summarize Written Text form:",
           "options": [
-            "7 minutes",
-            "10 minutes",
-            "20 minutes"
+            "one sentence, 5–75 words",
+            "two paragraphs",
+            "50–70 words"
           ],
-          "answer": "7 minutes",
-          "explanation": "ETS: 7 minutes for the email task."
+          "answer": "one sentence, 5–75 words",
+          "explanation": "Pearson: one sentence, 5–75 words."
         },
         {
           "id": "u63-t4",
@@ -600,14 +600,14 @@
             {
               "id": "l6-punctuation-check-5",
               "type": "single_choice",
-              "prompt": "Which sentence is correctly punctuated?",
+              "prompt": "In Summarize Written Text, your answer must be:",
               "options": [
-                "The results were clear: sleep improves memory.",
-                "The results were clear sleep improves memory.",
-                "The results were, clear: sleep improves memory."
+                "one sentence ending with one full stop",
+                "two sentences",
+                "a list with colons"
               ],
-              "answer": "The results were clear: sleep improves memory.",
-              "explanation": "A colon can introduce an explanation after a complete sentence."
+              "answer": "one sentence ending with one full stop",
+              "explanation": "Form rule: one sentence."
             }
           ]
         }
@@ -1330,7 +1330,7 @@
         {
           "kind": "learn",
           "title": "Checking your own writing",
-          "body_md": "Leave a few minutes to check. Read once for each point:\n\n1. **Task:** did I answer the question? Is the word count right?\n2. **Form:** greeting and closing for an email; a clear opinion with reasons for a discussion post.\n3. **Grammar:** verb tenses, subject-verb agreement, articles.\n4. **Spelling:** especially key words from the prompt.\n5. **Punctuation:** no comma splices."
+          "body_md": "Leave a few minutes to check. Read once for each point:\n\n1. **Task:** did I answer the question? Is the word count right?\n2. **Form:** one sentence for Summarize Written Text; paragraphs for an essay.\n3. **Grammar:** verb tenses, subject-verb agreement, articles.\n4. **Spelling:** especially key words from the prompt.\n5. **Punctuation:** no comma splices."
         },
         {
           "kind": "see",
@@ -1402,14 +1402,14 @@
             {
               "id": "l6-self-correction-check-3",
               "type": "single_choice",
-              "prompt": "In TOEFL Take an Interview, how long is each answer?",
+              "prompt": "For Write Essay, the published word range is:",
               "options": [
-                "45 seconds",
-                "2 minutes",
-                "10 seconds"
+                "200–300 words",
+                "5–75 words",
+                "50–70 words"
               ],
-              "answer": "45 seconds",
-              "explanation": "ETS: four questions, 45 seconds for each answer."
+              "answer": "200–300 words",
+              "explanation": "Pearson: 200–300 words."
             },
             {
               "id": "l6-self-correction-check-4",
@@ -1441,14 +1441,14 @@
     },
     {
       "slug": "l6-precise-summaries",
-      "title": "Precise summaries and responses",
-      "summary": "Pick the main ideas and say them in few words.",
+      "title": "Precise summaries",
+      "summary": "Fit the main ideas into strict word limits.",
       "estimated_minutes": 15,
       "sections": [
         {
           "kind": "learn",
           "title": "Precise summaries",
-          "body_md": "When you note a lecture for TOEFL listening questions, or answer the professor in an academic discussion:\n\n1. Identify the main idea and two or three key supporting points.\n2. Join them with linking words: *while, although, because, which, so*.\n3. Remove examples and repetition.\n4. Check that every sentence helps answer the question."
+          "body_md": "For **Summarize Written Text** (one sentence, 5–75 words) and **Summarize Spoken Text** (50–70 words):\n\n1. Identify the main idea and two or three key supporting points.\n2. Join them with linking words: *while, although, because, which, so*.\n3. Remove examples and repetition.\n4. Check the word count and the form."
         },
         {
           "kind": "see",
@@ -1496,14 +1496,14 @@
             {
               "id": "l6-precise-summaries-check-1",
               "type": "single_choice",
-              "prompt": "Before answering questions on an academic talk, focus on:",
+              "prompt": "Summarize Spoken Text needs:",
               "options": [
-                "the main idea and key supporting points",
-                "every single word",
-                "the speaker's name only"
+                "50–70 words",
+                "one word",
+                "200–300 words"
               ],
-              "answer": "the main idea and key supporting points",
-              "explanation": "Questions test main ideas, details and inferences."
+              "answer": "50–70 words",
+              "explanation": "Pearson: 50–70 words."
             },
             {
               "id": "l6-precise-summaries-check-2",
