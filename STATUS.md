@@ -30,7 +30,7 @@ Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14.
 - [ ] Docker image rebuild not re-run here (this sandbox's proxy certificate is not trusted inside Docker builds)
 
 ## Test results (2026-12-13, local, `pte-restore`)
-- Backend `pytest -q`: 128 passed · E2E not re-run (port 3000 held by an older Docker build)
+- Backend `pytest -q`: 128 passed · E2E (desktop + 375 px, `make dev`, mock AI): 37 passed
 - Earlier (2026-11-22): backend 121 passed · `ruff`, `ruff format`, `mypy --strict`: clean
 - Frontend `vitest`: 30 passed · `tsc`, `eslint`, `next build`: clean · E2E Playwright (desktop + 375 px): 37 passed
 - `pnpm audit --prod`, `pip-audit`: no known vulnerabilities · `build_seed.py --check`: up to date

@@ -46,7 +46,7 @@ test("register → verify email → onboarding → dashboard → logout → logi
 
   // Onboarding: level + target
   await page.getByLabel(/4\. PTE Preparation/).check();
-  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByLabel("What PTE score are you aiming for?").fill("79");
   await page.getByLabel("60 minutes").check();
   await page.getByRole("button", { name: "Save and go to my dashboard" }).click();

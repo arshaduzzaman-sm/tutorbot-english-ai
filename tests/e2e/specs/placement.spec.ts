@@ -11,7 +11,7 @@ test("learner takes the placement test, gets a level and a plan, and sees the pl
 
   // Q1 (Level 1 reading): right answer; then "I don't know" for the rest
   await page.getByLabel(/Ten/).check();
-  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByRole("heading", { name: /Question 2 of 18/ })).toBeVisible();
   const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(axe.violations.map((v) => v.id)).toEqual([]);

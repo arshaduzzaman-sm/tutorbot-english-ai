@@ -64,7 +64,7 @@ test("a timed drill gives feedback at the end", async ({ page, request }) => {
   for (let i = 0; i < 5; i++) {
     await expect(page.getByRole("progressbar", { name: `Question ${i + 1} of 5` })).toBeVisible();
     await page.getByRole("radio").first().check();
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
   }
   await expect(page.getByTestId("drill-done")).toContainText("You answered 5 questions");
 });

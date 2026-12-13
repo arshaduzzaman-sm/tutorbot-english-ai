@@ -35,11 +35,11 @@ test("a shortened mock exam can be completed in Exam mode, resumed after refresh
     await expect(page.getByTestId("exam-counter")).toHaveText(`Question ${n} of 5`);
     const radio = page.getByRole("radio").first();
     if (await radio.count()) await radio.check();
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
   }
   await expect(page.getByTestId("exam-counter")).toHaveText("Question 5 of 5");
   await page.getByRole("textbox").fill("students must return their books");
-  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
 
   const report = page.getByTestId("exam-report");
   await expect(report).toBeVisible();
