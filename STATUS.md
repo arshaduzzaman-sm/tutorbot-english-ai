@@ -27,7 +27,7 @@ Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14.
 - [x] `make backup` / `make restore` (round trip tested: accounts, progress, content and recordings match)
 - [x] README, release notes (docs/releases/v1.0.0.md), licence files
 - [ ] Windows and macOS: documented, not tested · [ ] GitHub release `v1.0.0`: after the owner merges to `main`
-- [ ] Docker image rebuild not re-run here (this sandbox's proxy certificate is not trusted inside Docker builds)
+- [x] Docker images rebuilt from `pte-restore` on 2026-12-13; in the container: local AI, Ollama and LanguageTool reachable
 
 ## Test results (2026-12-13, local, `pte-restore`)
 - Backend `pytest -q`: 128 passed · E2E (desktop + 375 px, `make dev`, mock AI): 37 passed
@@ -59,6 +59,7 @@ Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14.
 - Admin uploads accept JSON (CSV via `make import`). Uploaded questions live in the database; export them with
   `GET /api/v1/admin/questions/export` and commit them to `content/` to keep them after `make reset`.
 - Streak and "today" use UTC days. Recordings have no automatic expiry yet.
-- Listening audio: `make audio` (Kokoro) not run here; the browser voice is used without the files.
+- Listening audio: Kokoro files made (2,132, `make audio --dry-run`: none missing on 2026-12-13); they are git-ignored,
+  so a fresh clone runs `make audio` or uses the browser voice.
 - Legal: get advice on descriptive use of "PTE" (docs/LEGAL_NOTES.md); privacy/terms pages need a lawyer.
 - `make` needs a Unix shell; Windows users use WSL2 or `scripts/setup.ps1`.
