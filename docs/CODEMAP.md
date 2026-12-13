@@ -70,6 +70,7 @@
 ## Scripts and tests
 - `scripts/setup.sh`, `setup.ps1` one-command setup · `write-env.sh` env files from `supabase status`
 - `scripts/generate_audio.py` (`make audio`) Kokoro audio for listening, placement, vocabulary and pronunciation → apps/web/public/audio (git-ignored)
+- `scripts/ai_check.py` (`make ai-check`) real local AI end to end: good vs poor answer per speaking/writing type + tutor
 - `scripts/build_seed.py` validates content → seed.sql · `content_rules.py` loads the API's question checks
 - `scripts/secret_scan.py` full-history secret scan (CI) · `backup.sh` / `restore.sh` (`make backup/restore`) · `grant-role.sh` (`make admin`)
 - `scripts/import_content.py` (`make import FILE=...`) CSV/JSON questions → content/questions/imported.json · `download-models.sh`, `detect-hardware.sh` AI tiers

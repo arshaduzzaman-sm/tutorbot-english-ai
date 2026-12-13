@@ -74,3 +74,9 @@ disallow_untyped_decorators = false
 [[tool.mypy.overrides]]
 module = ["asyncpg.*"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# Optional AI packages (uv sync --group ai): untyped when installed, missing when not.
+module = ["faster_whisper.*", "sentence_transformers.*"]
+ignore_missing_imports = true
+follow_untyped_imports = false

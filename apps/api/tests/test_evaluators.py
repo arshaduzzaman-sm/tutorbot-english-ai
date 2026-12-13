@@ -248,4 +248,28 @@ def test_clauses_split_a_long_sentence() -> None:
 def test_tutor_reply_is_plain_text() -> None:
     from app.services.tutor import plain
 
-    assert plain("## Tip\nUse **an** before *vowel* sounds.") == "Tip\nUse an before *vowel* sounds."
+    assert plain("## Tip\nUse **an** before *vowel* sounds.") == "Tip\nUse an before vowel sounds."
+
+
+def test_feedback_never_asks_for_more_words_on_exact_tasks() -> None:
+    from app.ai.evaluation.pipeline import _check_note
+    from app.ai.interfaces.types import Criterion, EvaluationResult
+
+    result = EvaluationResult(
+        task_type="read_aloud",
+        criteria=[Criterion(name="content", band="strong")],
+        confidence=0.8,
+        provider="local",
+    )
+    note = "You read every word clearly. The answer could include more details about the trees. Keep practising."
+    assert _check_note(note, result, []) == "You read every word clearly. Keep practising."
+
+
+def test_root_env_is_read_before_the_api_env() -> None:
+    from pathlib import Path
+
+    from app.core.config import _env_files
+
+    files = _env_files()
+    assert files[-1] == ".env"  # apps/api/.env wins when both set a value
+    assert Path(files[0]) == Path(__file__).resolve().parents[3] / ".env"

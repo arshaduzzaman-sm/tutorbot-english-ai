@@ -8,8 +8,19 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+def _env_files() -> tuple[str, ...]:
+    """The repository's .env first (it holds the AI choice for the whole app), then apps/api/.env, which wins.
+
+    Outside Docker (`make dev`) the API used to read only apps/api/.env, so AI providers chosen in the root .env
+    were silently replaced by mock. In Docker neither file exists and compose passes the variables.
+    """
+    here = Path(__file__).resolve().parents
+    root = here[4] / ".env" if len(here) > 4 else None
+    return tuple(str(p) for p in (root, Path(".env")) if p is not None)
+
+
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(env_file=_env_files(), env_file_encoding="utf-8", extra="ignore")
 
     environment: Literal["development", "test", "production"] = "development"
     log_level: str = "INFO"

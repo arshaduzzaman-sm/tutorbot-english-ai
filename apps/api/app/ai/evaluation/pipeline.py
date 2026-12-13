@@ -45,11 +45,17 @@ TASK_RULES = {
     "summarize_written_text": "Exactly ONE sentence of 5 to 75 words. Never advise writing two sentences.",
     "summarize_spoken_text": "A summary of 50 to 70 words.",
     "write_essay": "An essay of 200 to 300 words.",
+    # The learner must say exactly the given words, so advice to add details or say more is always wrong here.
+    "read_aloud": "The learner reads the given text aloud word for word. Never advise adding details, ideas or words.",
+    "repeat_sentence": "The learner repeats the sentence word for word. Never advise adding details, ideas or words.",
+    "answer_short_question": "One word or a few words is the right length. Never advise a longer answer.",
 }
+# Tasks where saying more is never better: length advice is removed from the note.
+_EXACT_TASKS = {"read_aloud", "repeat_sentence", "answer_short_question"}
 # Advice about length that contradicts the Form check is removed from the note when Form is already strong.
 _LENGTH_ADVICE = re.compile(
     r"\b(too (short|long|brief)|(two|three|several|more|multiple) (\w+ )?sentences|longer|shorter|more words|"
-    r"(a bit|a little|quite|rather|very) (long|short))\b",
+    r"(a bit|a little|quite|rather|very) (long|short)|more details?|add(ing)? (more )?details?)\b",
     re.I,
 )
 PROOFREAD_SYSTEM = (
@@ -143,7 +149,8 @@ def _check_note(note: str, result: EvaluationResult, missing: list[str]) -> str:
     """Drops sentences that contradict the measured signals (length, missing points): the signals win over the LLM."""
     if not missing:
         note = _without(_MISSING_CLAIM, note)
-    if not any(c.name == "form" and c.band == "strong" for c in result.criteria):
+    exact = result.task_type in _EXACT_TASKS
+    if not exact and not any(c.name == "form" and c.band == "strong" for c in result.criteria):
         return note
     return _without(_LENGTH_ADVICE, note)
 
@@ -160,7 +167,7 @@ async def add_feedback(
         return result
     facts = {
         "task": result.task_type,
-        "task_rules": SPOKEN_RULE if spoken else TASK_RULES.get(result.task_type, ""),
+        "task_rules": " ".join(r for r in (SPOKEN_RULE if spoken else "", TASK_RULES.get(result.task_type, "")) if r),
         "criteria": [{"name": c.name, "band": c.band, "explanation": c.explanation} for c in result.criteria],
         "flags": result.flags,
         "mistakes": [{"wrong": e.text, "better": e.correction} for e in result.errors[:6] if e.correction],

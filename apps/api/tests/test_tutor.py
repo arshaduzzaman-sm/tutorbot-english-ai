@@ -75,3 +75,7 @@ async def test_tutor_limits(client: AsyncClient, make_user) -> None:  # type: ig
         )
     r = await client.post("/api/v1/tutor/messages", json={"message": "What is a verb?"}, headers=h)
     assert r.status_code == 429 and r.json()["error"]["code"] == "tutor_limit"
+
+
+def test_plain_removes_markdown_italics_and_bullets() -> None:
+    assert tutor.plain("Use *a university* here.\n* one\n2*3*4") == "Use a university here.\n- one\n2*3*4"

@@ -188,8 +188,11 @@ def on_topic(message: str) -> bool:
 
 
 def plain(reply: str) -> str:
-    """The chat shows plain text, so Markdown bold and heading marks are removed."""
-    return re.sub(r"(?m)^#{1,6}\s+", "", reply.replace("**", "")).strip()
+    """The chat shows plain text, so Markdown bold, italic, heading and bullet marks are removed."""
+    text = re.sub(r"(?m)^#{1,6}\s+", "", reply.replace("**", ""))
+    text = re.sub(r"(?<![\w*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![\w*])", r"\1", text)  # *italic* -> italic
+    text = re.sub(r"(?m)^\s*[*-]\s+", "- ", text)
+    return re.sub(r"[ \t]+\n", "\n", text).strip()
 
 
 async def task_facts(session: AsyncSession, message: str, limit: int = 3) -> list[str]:

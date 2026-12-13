@@ -44,7 +44,7 @@ class LocalProviderNotInstalled(RuntimeError):
 @lru_cache
 def _whisper() -> Any:
     try:
-        from faster_whisper import WhisperModel  # type: ignore[import-not-found]
+        from faster_whisper import WhisperModel
     except ImportError as exc:
         raise LocalProviderNotInstalled("stt", "Run `uv sync --group ai` to install faster-whisper.") from exc
     s = get_settings()
@@ -152,7 +152,7 @@ class LanguageToolChecker:
 @lru_cache
 def _sentence_model() -> Any:
     try:
-        from sentence_transformers import SentenceTransformer  # type: ignore[import-not-found]
+        from sentence_transformers import SentenceTransformer
     except ImportError as exc:
         raise LocalProviderNotInstalled(
             "embedder", "Run `uv sync --group ai` to install sentence-transformers."

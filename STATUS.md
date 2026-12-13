@@ -29,8 +29,9 @@ Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14.
 - [ ] Windows and macOS: documented, not tested · [ ] GitHub release `v1.0.0`: after the owner merges to `main`
 - [ ] Docker image rebuild not re-run here (this sandbox's proxy certificate is not trusted inside Docker builds)
 
-## Test results (2026-11-22, local)
-- Backend `pytest -q`: 121 passed · `ruff`, `ruff format`, `mypy --strict`: clean
+## Test results (2026-12-13, local, `pte-restore`)
+- Backend `pytest -q`: 128 passed · E2E not re-run (port 3000 held by an older Docker build)
+- Earlier (2026-11-22): backend 121 passed · `ruff`, `ruff format`, `mypy --strict`: clean
 - Frontend `vitest`: 30 passed · `tsc`, `eslint`, `next build`: clean · E2E Playwright (desktop + 375 px): 37 passed
 - `pnpm audit --prod`, `pip-audit`: no known vulnerabilities · `build_seed.py --check`: up to date
 
@@ -49,7 +50,7 @@ Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14.
 - Official CEFR-to-PTE table: none published, so the app shows CEFR levels only.
 
 ## Known limitations
-- CI uses mock AI. Real local AI was checked by hand on macOS on 2026-11-25 (docs/AI_MODELS.md), not by automated tests.
+- CI uses mock AI. Real local AI: `make ai-check` (10 types + tutor, 0 problems on 2026-12-13, macOS); not in CI.
 - Grammar bands come from LanguageTool, which misses some errors; the LLM adds unscored suggestions.
 - Pronunciation uses Whisper word confidence as a proxy, not a phoneme model.
 - No 10-90 estimates. The calibration tool sets the minimum (30 ratings per type, 60% exact, 80% adjacent); turning

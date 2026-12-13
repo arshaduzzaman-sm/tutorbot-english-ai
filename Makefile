@@ -6,7 +6,7 @@ API := apps/api
 # Read from .env when it is there; change it if another program already uses 8000.
 API_PORT = $(or $(shell sed -n 's/^API_PORT=//p' .env 2>/dev/null),8000)
 
-.PHONY: help setup start stop dev dev-api dev-web test test-api test-web test-e2e lint typecheck codegen seed import admin backup restore audio reset update mock status
+.PHONY: help setup start stop dev ai-check dev-api dev-web test test-api test-web test-e2e lint typecheck codegen seed import admin backup restore audio reset update mock status
 
 help: ## Show all commands
 	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
@@ -45,6 +45,9 @@ test-web: ## Frontend unit tests
 
 test-e2e: ## End-to-end tests (the app must be running: make start or make dev)
 	pnpm --filter e2e test
+
+ai-check: ## Check the real local AI end to end (needs local providers in .env, Ollama and LanguageTool)
+	cd $(API) && uv run --group ai python ../../scripts/ai_check.py
 
 lint: ## Lint backend and frontend
 	cd $(API) && uv run ruff check . && uv run ruff format --check .
