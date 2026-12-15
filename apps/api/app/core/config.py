@@ -67,6 +67,7 @@ class Settings(BaseSettings):
 
     # Speaking and writing evaluation (SPEC 6.5 cost controls).
     recordings_dir: str = ""  # default: <repo>/recordings (git-ignored). Files are deleted with the account.
+    recording_retention_days: int = Field(90, ge=1)  # SPEC 9: recordings are deleted after this many days
     max_recording_bytes: int = 3_000_000
     evaluations_per_day: int = 200
     tutor_messages_per_day: int = 60

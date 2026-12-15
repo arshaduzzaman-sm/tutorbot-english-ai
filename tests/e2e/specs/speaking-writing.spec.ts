@@ -40,6 +40,12 @@ test("a speaking task asks for consent, records with the microphone and is evalu
   await expect(result).toBeVisible({ timeout: 20_000 });
   await expect(result.getByText("Oral fluency")).toBeVisible();
   await expect(page.getByTestId("eval-transcript")).toHaveText("this is a mock transcript");
+  // The learner can delete the recording and keep the feedback (SPEC 9).
+  await expect(page.getByLabel("Your recording")).toBeVisible();
+  await page.getByRole("button", { name: "Delete recording" }).click();
+  await expect(page.getByTestId("recording-deleted")).toBeVisible();
+  await expect(page.getByLabel("Your recording")).toHaveCount(0);
+  await expect(result.getByText("Oral fluency")).toBeVisible();
 });
 
 test("the academy explains every task type with examples and sources", async ({ page, request }) => {

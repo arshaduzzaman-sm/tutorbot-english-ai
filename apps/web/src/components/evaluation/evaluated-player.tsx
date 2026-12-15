@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { SpeakingTask, type TaskMode, type TaskQuestion } from "@/components/speaking/speaking-task";
 import { WritingTask } from "@/components/writing/writing-task";
 import { browserApi } from "@/lib/client-api";
-import { type EvalResult, type EvaluationOut, recordingUrl, waitForEvaluation } from "@/lib/evaluations";
+import { deleteRecording, type EvalResult, type EvaluationOut, recordingUrl, waitForEvaluation } from "@/lib/evaluations";
 import { SPEAKING } from "@/lib/tasks";
 import { EvaluationView } from "./evaluation-view";
 
@@ -43,6 +43,7 @@ export function RecordingConsent({ onAgree }: { onAgree: () => void }) {
 export function EvaluationResultLoader({ id }: { id: string }) {
   const t = useTranslations("evaluation");
   const [state, setState] = useState<{ e: EvaluationOut | null; audio: string | null; done: boolean }>({ e: null, audio: null, done: false });
+  const [deleting, setDeleting] = useState<"idle" | "busy" | "deleted" | "failed">("idle");
   useEffect(() => {
     let live = true;
     void (async () => {
@@ -56,7 +57,30 @@ export function EvaluationResultLoader({ id }: { id: string }) {
   if (!state.e || state.e.status !== "done" || !state.e.result) return <Alert tone="danger">{t("failed")}</Alert>;
   return (
     <div className="space-y-3">
-      {state.audio && <audio controls src={state.audio} className="w-full" aria-label={t("yourRecording")} />}
+      {state.audio && deleting !== "deleted" && (
+        <div className="flex flex-wrap items-center gap-3">
+          <audio controls src={state.audio} className="min-w-0 flex-1" aria-label={t("yourRecording")} />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={deleting === "busy"}
+            onClick={() => {
+              const id = state.e?.recording_id;
+              if (!id) return;
+              setDeleting("busy");
+              void deleteRecording(id).then((ok) => {
+                if (ok && state.audio) URL.revokeObjectURL(state.audio);
+                setDeleting(ok ? "deleted" : "failed");
+              });
+            }}
+          >
+            {t("deleteRecording")}
+          </Button>
+        </div>
+      )}
+      {deleting === "deleted" && <p role="status" data-testid="recording-deleted">{t("recordingDeleted")}</p>}
+      {deleting === "failed" && <Alert tone="danger">{t("deleteFailed")}</Alert>}
       <EvaluationView result={state.e.result as unknown as EvalResult} transcript={state.e.recording_id ? state.e.response_text : null} />
     </div>
   );

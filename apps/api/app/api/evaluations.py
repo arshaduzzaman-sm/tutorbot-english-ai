@@ -134,3 +134,12 @@ async def get_recording(
     """Play back your own recording."""
     data, mime = await svc.recording_bytes(session, user.id, recording_id)
     return Response(content=data, media_type=mime, headers={"Cache-Control": "private, no-store"})
+
+
+@router.delete("/recordings/{recording_id}", status_code=204, response_class=Response)
+async def delete_recording(
+    recording_id: uuid.UUID, user: AuthUser = Depends(get_current_user), session: AsyncSession = Depends(get_user_db)
+) -> Response:
+    """Delete one of your recordings. Its transcript and feedback are kept."""
+    await svc.delete_recording(session, user.id, recording_id)
+    return Response(status_code=204)

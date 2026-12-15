@@ -3803,6 +3803,46 @@
       }
     },
     "/api/v1/recordings/{recording_id}": {
+      "delete": {
+        "description": "Delete one of your recordings. Its transcript and feedback are kept.",
+        "operationId": "delete_recording_api_v1_recordings__recording_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recording_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recording Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Recording",
+        "tags": [
+          "evaluations"
+        ]
+      },
       "get": {
         "description": "Play back your own recording.",
         "operationId": "get_recording_api_v1_recordings__recording_id__get",

@@ -158,3 +158,57 @@ async def test_spoken_prompts_have_speech_text(client: AsyncClient, make_user) -
     assert "audio_script" not in r.text  # the sentence to repeat is never in the page
     ra = await _first(client, h, "read_aloud")
     assert (await client.get(f"/api/v1/practice/questions/{ra}/speech", headers=h)).status_code == 404
+
+
+async def _recorded(client: AsyncClient, h: dict[str, str]) -> str:
+    qid = await _first(client, h, "read_aloud")
+    assert (await client.put("/api/v1/me/consents/recording", json={"granted": True}, headers=h)).status_code == 200
+    url = f"/api/v1/speaking/questions/{qid}/recording?duration_seconds=4.5"
+    ok = await client.post(url, content=sample_wav(), headers={**h, "content-type": "audio/wav"})
+    assert ok.status_code == 202, ok.text
+    await _drain(ok.json()["id"])
+    return str((await client.get(f"/api/v1/evaluations/{ok.json()['id']}", headers=h)).json()["recording_id"])
+
+
+@pytest.mark.integration
+async def test_learner_deletes_one_recording_and_keeps_the_feedback(
+    client: AsyncClient,
+    make_user,
+    recordings: Path,  # type: ignore[no-untyped-def]
+) -> None:
+    u, other = await make_user(), await make_user()
+    h = auth(u.token)
+    rec = await _recorded(client, h)
+    assert (await client.delete(f"/api/v1/recordings/{rec}", headers=auth(other.token))).status_code == 404
+    assert len(list((recordings / u.id).iterdir())) == 1
+
+    assert (await client.delete(f"/api/v1/recordings/{rec}", headers=h)).status_code == 204
+    assert list((recordings / u.id).iterdir()) == []
+    assert (await client.get(f"/api/v1/recordings/{rec}", headers=h)).status_code == 404
+    assert (await client.delete(f"/api/v1/recordings/{rec}", headers=h)).status_code == 404
+    export = (await client.get("/api/v1/me/export", headers=h)).json()
+    assert export["recordings"] == [] and export["evaluations"][0]["status"] == "done"
+
+
+@pytest.mark.integration
+async def test_recordings_older_than_the_retention_period_are_deleted(
+    client: AsyncClient,
+    make_user,
+    recordings: Path,  # type: ignore[no-untyped-def]
+) -> None:
+    from sqlalchemy import text
+
+    from app.db.session import service_session
+    from app.services.evaluate import purge_expired_recordings
+
+    u = await make_user()
+    h = auth(u.token)
+    old, new = await _recorded(client, h), await _recorded(client, h)
+    async with service_session() as s:
+        await s.execute(
+            text("update public.recordings set created_at = now() - interval '91 days' where id = :id"), {"id": old}
+        )
+    assert await purge_expired_recordings(90) >= 1
+    assert (await client.get(f"/api/v1/recordings/{old}", headers=h)).status_code == 404
+    assert (await client.get(f"/api/v1/recordings/{new}", headers=h)).status_code == 200
+    assert len(list((recordings / u.id).iterdir())) == 1

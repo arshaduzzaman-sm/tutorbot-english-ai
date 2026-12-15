@@ -9,6 +9,7 @@ import asyncio
 import json
 import logging
 import shutil
+import time
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
@@ -198,6 +199,44 @@ def delete_user_recordings(user_id: str) -> None:
     shutil.rmtree(_user_dir(user_id), ignore_errors=True)
 
 
+async def _unlink(user_id: str, file_name: str) -> None:
+    path = _user_dir(user_id) / Path(file_name).name
+    await asyncio.to_thread(path.unlink, missing_ok=True)
+
+
+async def delete_recording(session: AsyncSession, user_id: str, recording_id: uuid.UUID) -> None:
+    """The learner deletes one of their recordings (SPEC 9). The transcript and bands are kept."""
+    row = (
+        await session.execute(
+            text("delete from public.recordings where id = :id and user_id = :u returning file_name"),
+            {"id": recording_id, "u": user_id},
+        )
+    ).one_or_none()
+    if row is None:
+        raise AppError(404, "recording_not_found", "Recording not found.")
+    await _unlink(user_id, str(row[0]))
+
+
+async def purge_expired_recordings(days: int | None = None) -> int:
+    """Deletes recordings older than RECORDING_RETENTION_DAYS (default 90, SPEC 9): files and rows."""
+    days = days or get_settings().recording_retention_days
+    async with service_session() as s:
+        rows = (
+            await s.execute(
+                text(
+                    "delete from public.recordings where created_at < now() - make_interval(days => :d) "
+                    "returning user_id, file_name"
+                ),
+                {"d": days},
+            )
+        ).all()
+    for user_id, file_name in rows:
+        await _unlink(str(user_id), str(file_name))
+    if rows:
+        logger.info("deleted %d recordings older than %d days", len(rows), days)
+    return len(rows)
+
+
 async def recording_bytes(session: AsyncSession, user_id: str, recording_id: uuid.UUID) -> tuple[bytes, str]:
     """The learner's own recording (RLS + the per-user folder), for playback."""
     row = (
@@ -357,9 +396,19 @@ async def requeue_stale(minutes: int = 10) -> None:
         )
 
 
+PURGE_EVERY_SECONDS = 3600.0
+
+
 async def worker_loop(stop: asyncio.Event, idle_seconds: float = 1.0) -> None:
     await requeue_stale()
+    last_purge = -PURGE_EVERY_SECONDS
     while not stop.is_set():
+        if time.monotonic() - last_purge >= PURGE_EVERY_SECONDS:
+            last_purge = time.monotonic()
+            try:
+                await purge_expired_recordings()
+            except Exception:
+                logger.exception("recording clean-up error")
         try:
             done = await process_next()
         except Exception:

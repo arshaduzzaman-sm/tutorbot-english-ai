@@ -454,7 +454,7 @@
     "consentTitle": "Before you record your voice",
     "consent1": "Your recordings are saved only on this computer, so the app can give you feedback and you can listen again.",
     "consent2": "They are never sent to any online service.",
-    "consent3": "You can stop at any time on your profile page. Deleting your account deletes every recording.",
+    "consent3": "Recordings are deleted automatically after 90 days, and you can delete any of them yourself. Deleting your account deletes every recording. You can stop recording at any time on your profile page.",
     "consentAgree": "I agree, let me record",
     "recording": "Recording…",
     "timeLeft": "Time left: {time}",
@@ -519,7 +519,10 @@
     "next": "What to practise next",
     "evaluating": "Evaluating your answer…",
     "failed": "We could not evaluate this answer. Please try again.",
-    "yourRecording": "Your recording"
+    "yourRecording": "Your recording",
+    "deleteRecording": "Delete recording",
+    "recordingDeleted": "Recording deleted. Your feedback is kept.",
+    "deleteFailed": "We could not delete the recording. Please try again."
   },
   "academy": {
     "title": "Question-Type Academy",

@@ -6,7 +6,9 @@
 - Consent is stored in `consents`: terms at signup, and voice-recording consent before the first recording. It can
   be withdrawn on the profile page; new recordings are then refused.
 - Recordings are files under `recordings/<user id>/<random id>` (git-ignored, outside the web root), served only to
-  their owner through the API. They are deleted when the account is deleted. There is no automatic expiry yet.
+  their owner through the API. They are deleted when the account is deleted, when the learner deletes one
+  (`DELETE /api/v1/recordings/{id}`, button under the playback), and automatically after `RECORDING_RETENTION_DAYS`
+  (default 90; the worker checks every hour). Transcripts and feedback are kept.
 - Tutor chat messages are stored in `tutor_messages` (own rows only, RLS). Learners can clear them on the tutor page.
 - Staff access: content editors and admins can read profiles and learner reports about questions; admins also see
   each account's email, join date and number of answers (user management) and usage totals. Staff

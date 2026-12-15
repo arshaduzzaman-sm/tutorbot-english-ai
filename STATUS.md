@@ -30,7 +30,7 @@ Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14.
 - [x] Docker images rebuilt from `pte-restore` on 2026-12-13; in the container: local AI, Ollama and LanguageTool reachable
 
 ## Test results (2026-12-13, local, `pte-restore`)
-- Backend `pytest -q`: 128 passed · E2E (desktop + 375 px, `make dev`, mock AI): 37 passed
+- Backend `pytest -q`: 130 passed · E2E (desktop + 375 px, `make dev`, mock AI): 37 passed
 - Earlier (2026-11-22): backend 121 passed · `ruff`, `ruff format`, `mypy --strict`: clean
 - Frontend `vitest`: 30 passed · `tsc`, `eslint`, `next build`: clean · E2E Playwright (desktop + 375 px): 37 passed
 - `pnpm audit --prod`, `pip-audit`: no known vulnerabilities · `build_seed.py --check`: up to date
@@ -58,7 +58,7 @@ Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14.
 - Tutor topic filter is a keyword check; unusual on-topic questions may get the "English and PTE only" reply.
 - Admin uploads accept JSON (CSV via `make import`). Uploaded questions live in the database; export them with
   `GET /api/v1/admin/questions/export` and commit them to `content/` to keep them after `make reset`.
-- Streak and "today" use UTC days. Recordings have no automatic expiry yet.
+- Streak and "today" use UTC days.
 - Listening audio: Kokoro files made (2,132, `make audio --dry-run`: none missing on 2026-12-13); they are git-ignored,
   so a fresh clone runs `make audio` or uses the browser voice.
 - Legal: get advice on descriptive use of "PTE" (docs/LEGAL_NOTES.md); privacy/terms pages need a lawyer.
