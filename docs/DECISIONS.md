@@ -42,7 +42,8 @@
 | 2026-11-25 | Tutor uses reasoning mode plus checked facts from the task guides | Without them it gave wrong a/an rules and a wrong word limit. |
 | 2026-11-25 | CPU PyTorch on Linux, PyAV < 19, LanguageTool image 6.8 | NVIDIA packages are not used; PyAV 19 breaks faster-whisper 1.2.1; image 6.6 ships a Java version too old to start. |
 | — | Numeric 10-90 estimates: minimum set by the M7 calibration tool (30 ratings per type, 60% exact, 80% within one band) | SPEC 7.3. Still not enabled; needs a separate decision. |
-| 2026-11-26 | Target exam changed from PTE Academic to TOEFL iBT (2026 ETS format); PTE removed completely | Owner's decision. 12 ETS task types replace the 22 PTE ones; facts only from the ETS 2026 test specifications. |
-| 2026-11-26 | Target score is a TOEFL band (1-6, half steps), stored as numeric(2,1) | ETS reports 1-6 bands (0-120 also shown until January 2028). No band or 0-120 estimates until calibrated. |
-| 2026-11-26 | Practice tests are linear, not two-stage adaptive | Our question sets are too small for ETS-style router + lower/upper modules; listed as unverified in STATUS.md. |
-| 2026-11-26 | Writing word counts are a soft guide (email 80-150, discussion 100-200) | ETS publishes time limits only; we never cut or fail an answer for its length. |
+| 2026-12-13 | Back to PTE Academic: the TOEFL iBT migration (2020851, ee25658) is reverted on `pte-restore` | Owner decision: the product targets PTE Academic only. The 216 TOEFL questions stay on branch `m9-toefl-content`. |
+| 2026-12-13 | The API reads the repository .env first, then apps/api/.env | `make dev` silently used mock AI because apps/api/.env set every provider to mock. Tests pin mock in conftest. |
+| 2026-12-15 | Recordings expire after RECORDING_RETENTION_DAYS (90) via the evaluation worker, hourly; learners can delete one | SPEC 9. No separate scheduler process; the worker already runs wherever evaluations run. |
+| 2026-12-15 | Day boundaries (streak, today's minutes, coach, analytics, CSV) use `profiles.time_zone`, saved from the browser | A learner in Dhaka (UTC+6) saw their day change at 6 am. Daily AI limits stay on UTC days: they are a cost control, not a learner-facing calendar. |
+| 2026-12-15 | `make ai-setup` turns on real AI; `make setup` only prints the plan | Setup stays fast and offline-friendly; the 3.5-7.5 GB download is one explicit command. Makefile uses `uv run --inexact` so later commands do not uninstall the AI packages. |

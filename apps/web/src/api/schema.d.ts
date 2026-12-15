@@ -517,10 +517,30 @@ export interface paths {
         };
         /**
          * Progress Report
-         * @description Download your progress by question type and by day (practice estimates, not official TOEFL scores).
+         * @description Download your progress by question type and by day (practice estimates, not official PTE scores).
          */
         get: operations["progress_report_api_v1_me_progress_report_csv_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/time-zone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Time Zone
+         * @description Your time zone, so streaks and "today" follow your own day. The app sends it from the browser.
+         */
+        put: operations["put_time_zone_api_v1_me_time_zone_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -670,7 +690,11 @@ export interface paths {
         get: operations["get_recording_api_v1_recordings__recording_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Recording
+         * @description Delete one of your recordings. Its transcript and feedback are kept.
+         */
+        delete: operations["delete_recording_api_v1_recordings__recording_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -707,7 +731,7 @@ export interface paths {
         put?: never;
         /**
          * Post Message
-         * @description Ask the tutor a question about English or TOEFL iBT practice. Off-topic questions get a short fixed reply.
+         * @description Ask the tutor a question about English or PTE practice. Off-topic questions get a short fixed reply.
          */
         post: operations["post_message_api_v1_tutor_messages_post"];
         /**
@@ -850,30 +874,18 @@ export interface components {
          * @description Exactly one of these is used, depending on the task type.
          */
         AnswerResponse: {
-            /**
-             * Answers
-             * @description Question sets: key -> option
-             */
-            answers?: {
-                [key: string]: string;
-            } | null;
-            /**
-             * Blanks
-             * @description Complete the Words: missing letters
-             */
+            /** Blanks */
             blanks?: {
                 [key: string]: string;
             } | null;
-            /**
-             * Order
-             * @description Build a Sentence: chunk ids
-             */
+            /** Indices */
+            indices?: number[] | null;
+            /** Order */
             order?: string[] | null;
-            /**
-             * Selected
-             * @description Listen and Choose a Response
-             */
+            /** Selected */
             selected?: string[] | null;
+            /** Text */
+            text?: string | null;
         };
         /** BlueprintPatch */
         BlueprintPatch: {
@@ -1155,7 +1167,7 @@ export interface components {
             level_code: number;
             /**
              * Target Score
-             * @description Target TOEFL iBT band (1.0-6.0 in half bands)
+             * @description Target PTE score the learner is aiming for
              */
             target_score: number;
         };
@@ -1365,6 +1377,19 @@ export interface components {
              * @enum {string}
              */
             status: "draft" | "published";
+        };
+        /** TimeZoneIn */
+        TimeZoneIn: {
+            /**
+             * Time Zone
+             * @description IANA time zone name, e.g. Asia/Dhaka
+             */
+            time_zone: string;
+        };
+        /** TimeZoneOut */
+        TimeZoneOut: {
+            /** Time Zone */
+            time_zone: string;
         };
         /** TutorIn */
         TutorIn: {
@@ -2438,6 +2463,39 @@ export interface operations {
             };
         };
     };
+    put_time_zone_api_v1_me_time_zone_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimeZoneIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeZoneOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     speech_api_v1_placement_items__item_id__speech_get: {
         parameters: {
             query?: never;
@@ -2683,6 +2741,35 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_recording_api_v1_recordings__recording_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };

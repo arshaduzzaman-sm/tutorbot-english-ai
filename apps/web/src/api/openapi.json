@@ -101,22 +101,6 @@
       "AnswerResponse": {
         "description": "Exactly one of these is used, depending on the task type.",
         "properties": {
-          "answers": {
-            "anyOf": [
-              {
-                "additionalProperties": {
-                  "type": "string"
-                },
-                "maxProperties": 10,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Question sets: key -> option",
-            "title": "Answers"
-          },
           "blanks": {
             "anyOf": [
               {
@@ -130,8 +114,22 @@
                 "type": "null"
               }
             ],
-            "description": "Complete the Words: missing letters",
             "title": "Blanks"
+          },
+          "indices": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 60,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indices"
           },
           "order": {
             "anyOf": [
@@ -139,14 +137,13 @@
                 "items": {
                   "type": "string"
                 },
-                "maxItems": 12,
+                "maxItems": 10,
                 "type": "array"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Build a Sentence: chunk ids",
             "title": "Order"
           },
           "selected": {
@@ -162,8 +159,19 @@
                 "type": "null"
               }
             ],
-            "description": "Listen and Choose a Response",
             "title": "Selected"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
           }
         },
         "title": "AnswerResponse",
@@ -967,12 +975,11 @@
             "type": "integer"
           },
           "target_score": {
-            "description": "Target TOEFL iBT band (1.0-6.0 in half bands)",
-            "maximum": 6.0,
-            "minimum": 1.0,
-            "multipleOf": 0.5,
+            "description": "Target PTE score the learner is aiming for",
+            "maximum": 90.0,
+            "minimum": 10.0,
             "title": "Target Score",
-            "type": "number"
+            "type": "integer"
           }
         },
         "required": [
@@ -1010,7 +1017,7 @@
           },
           "target_score": {
             "title": "Target Score",
-            "type": "number"
+            "type": "integer"
           }
         },
         "required": [
@@ -1560,6 +1567,35 @@
           "status"
         ],
         "title": "StatusIn",
+        "type": "object"
+      },
+      "TimeZoneIn": {
+        "properties": {
+          "time_zone": {
+            "description": "IANA time zone name, e.g. Asia/Dhaka",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "time_zone"
+        ],
+        "title": "TimeZoneIn",
+        "type": "object"
+      },
+      "TimeZoneOut": {
+        "properties": {
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "time_zone"
+        ],
+        "title": "TimeZoneOut",
         "type": "object"
       },
       "TutorIn": {
@@ -3377,7 +3413,7 @@
     },
     "/api/v1/me/progress-report.csv": {
       "get": {
-        "description": "Download your progress by question type and by day (practice estimates, not official TOEFL scores).",
+        "description": "Download your progress by question type and by day (practice estimates, not official PTE scores).",
         "operationId": "progress_report_api_v1_me_progress_report_csv_get",
         "parameters": [
           {
@@ -3417,6 +3453,53 @@
           }
         ],
         "summary": "Progress Report",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/time-zone": {
+      "put": {
+        "description": "Your time zone, so streaks and \"today\" follow your own day. The app sends it from the browser.",
+        "operationId": "put_time_zone_api_v1_me_time_zone_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimeZoneIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeZoneOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Time Zone",
         "tags": [
           "me"
         ]
@@ -3796,6 +3879,46 @@
       }
     },
     "/api/v1/recordings/{recording_id}": {
+      "delete": {
+        "description": "Delete one of your recordings. Its transcript and feedback are kept.",
+        "operationId": "delete_recording_api_v1_recordings__recording_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recording_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recording Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Recording",
+        "tags": [
+          "evaluations"
+        ]
+      },
       "get": {
         "description": "Play back your own recording.",
         "operationId": "get_recording_api_v1_recordings__recording_id__get",
@@ -3975,7 +4098,7 @@
         ]
       },
       "post": {
-        "description": "Ask the tutor a question about English or TOEFL iBT practice. Off-topic questions get a short fixed reply.",
+        "description": "Ask the tutor a question about English or PTE practice. Off-topic questions get a short fixed reply.",
         "operationId": "post_message_api_v1_tutor_messages_post",
         "requestBody": {
           "content": {

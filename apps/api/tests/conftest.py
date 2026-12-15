@@ -8,6 +8,9 @@ from sqlalchemy import text
 
 os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.setdefault("RATE_LIMIT_PER_MINUTE", "100000")
+# Tests use mock AI even when the repository's .env chooses local models (real AI: `make ai-check`).
+for _capability in ("STT", "PRONUNCIATION", "FLUENCY", "TTS", "GRAMMAR", "EMBEDDER", "LLM"):
+    os.environ.setdefault(f"{_capability}_PROVIDER", "mock")
 
 from app.core.config import get_settings  # noqa: E402
 from app.core.security import get_jwks  # noqa: E402

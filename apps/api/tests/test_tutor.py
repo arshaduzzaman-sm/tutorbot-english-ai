@@ -11,18 +11,18 @@ from tests.helpers import auth
 
 def test_topic_filter() -> None:
     assert tutor.on_topic("What does 'ubiquitous' mean?")
-    assert tutor.on_topic("How do I improve my Listen and Repeat fluency?")
+    assert tutor.on_topic("How do I improve my Read Aloud fluency?")
     assert tutor.on_topic("hello")
     assert not tutor.on_topic("Who won the football match last night?")
     assert not tutor.on_topic("Write me a python script to hack wifi")
 
 
 def test_system_prompt_adapts_to_level_and_forbids_scores() -> None:
-    low, high = tutor.system_prompt(1, []), tutor.system_prompt(6, ["Build a Sentence"])
+    low, high = tutor.system_prompt(1, []), tutor.system_prompt(6, ["Reorder Paragraphs"])
     assert "very short sentences" in low and "A1" in low
-    assert "C1+" in high and "Build a Sentence" in high
+    assert "C1+" in high and "Reorder Paragraphs" in high
     for p in (low, high):
-        assert "Never promise or predict a score" in p and "0-120" in p
+        assert "Never promise or predict a score" in p and "10-90" in p
     prompt = tutor.build_prompt([("user", "hi"), ("assistant", "Hello!")], "What is a noun?")
     assert prompt.endswith("Learner: What is a noun?\nTutor:")
 
@@ -43,7 +43,7 @@ async def test_tutor_chat_flow(client: AsyncClient, make_user) -> None:  # type:
     assert off["remaining_today"] == body["remaining_today"]  # off-topic does not use the AI or the limit
 
     promise = await client.post(
-        "/api/v1/tutor/messages", json={"message": "Can you guarantee I get a 6 in the TOEFL exam?"}, headers=h
+        "/api/v1/tutor/messages", json={"message": "Can you guarantee I get 79 in the PTE exam?"}, headers=h
     )
     assert promise.json()["reply"] == tutor.GUARANTEE_REPLY
 
@@ -75,3 +75,7 @@ async def test_tutor_limits(client: AsyncClient, make_user) -> None:  # type: ig
         )
     r = await client.post("/api/v1/tutor/messages", json={"message": "What is a verb?"}, headers=h)
     assert r.status_code == 429 and r.json()["error"]["code"] == "tutor_limit"
+
+
+def test_plain_removes_markdown_italics_and_bullets() -> None:
+    assert tutor.plain("Use *a university* here.\n* one\n2*3*4") == "Use a university here.\n- one\n2*3*4"

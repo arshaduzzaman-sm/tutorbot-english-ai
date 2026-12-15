@@ -64,3 +64,14 @@ export async function recordingUrl(recordingId: string): Promise<string | null> 
   const res = await fetch(`${publicEnv.apiUrl}/api/v1/recordings/${recordingId}`, { headers: { Authorization: `Bearer ${t}` } });
   return res.ok ? URL.createObjectURL(await res.blob()) : null;
 }
+
+/** Deletes one of the learner's recordings. The transcript and feedback are kept. */
+export async function deleteRecording(recordingId: string): Promise<boolean> {
+  const t = await token();
+  if (!t) return false;
+  const res = await fetch(`${publicEnv.apiUrl}/api/v1/recordings/${recordingId}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${t}` },
+  });
+  return res.status === 204;
+}

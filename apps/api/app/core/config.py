@@ -8,8 +8,19 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+def _env_files() -> tuple[str, ...]:
+    """The repository's .env first (it holds the AI choice for the whole app), then apps/api/.env, which wins.
+
+    Outside Docker (`make dev`) the API used to read only apps/api/.env, so AI providers chosen in the root .env
+    were silently replaced by mock. In Docker neither file exists and compose passes the variables.
+    """
+    here = Path(__file__).resolve().parents
+    root = here[4] / ".env" if len(here) > 4 else None
+    return tuple(str(p) for p in (root, Path(".env")) if p is not None)
+
+
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(env_file=_env_files(), env_file_encoding="utf-8", extra="ignore")
 
     environment: Literal["development", "test", "production"] = "development"
     log_level: str = "INFO"
@@ -56,6 +67,7 @@ class Settings(BaseSettings):
 
     # Speaking and writing evaluation (SPEC 6.5 cost controls).
     recordings_dir: str = ""  # default: <repo>/recordings (git-ignored). Files are deleted with the account.
+    recording_retention_days: int = Field(90, ge=1)  # SPEC 9: recordings are deleted after this many days
     max_recording_bytes: int = 3_000_000
     evaluations_per_day: int = 200
     tutor_messages_per_day: int = 60

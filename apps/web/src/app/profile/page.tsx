@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { DataActions } from "@/components/profile/data-actions";
 import { RecordingConsentToggle } from "@/components/profile/recording-consent-toggle";
+import { TimeZoneSync } from "@/components/profile/time-zone-sync";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardBody, CardTitle } from "@/components/ui/card";
 import { ProfileQuery } from "@/graphql/queries";
@@ -19,6 +20,7 @@ export default async function ProfilePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-10">
       <h1 className="text-3xl font-bold text-primary">{t("title")}</h1>
+      {p && <TimeZoneSync current={p.timeZone} />}
       <Card>
         <CardTitle>{t("account")}</CardTitle>
         <CardBody>
@@ -35,6 +37,7 @@ export default async function ProfilePage() {
           <p>{td("level")}: {p?.level ? `${p.level.name} (CEFR ${p.level.cefr})` : "—"}</p>
           <p>{td("target")}: {p?.targetScore ?? td("noTarget")}</p>
           <p>{td("dailyGoal")}: {p?.dailyGoalMinutes} min</p>
+          <p data-testid="time-zone">{t("timeZone")}: {p?.timeZone}</p>
           <Link href="/onboarding" className={`${buttonVariants({ variant: "outline", size: "sm" })} mt-3`}>{t("editGoals")}</Link>
         </CardBody>
       </Card>

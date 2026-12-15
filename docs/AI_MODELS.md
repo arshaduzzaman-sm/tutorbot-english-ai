@@ -1,7 +1,8 @@
 # AI models
 
 The app works with **mock providers** by default (`*_PROVIDER=mock`). Every mock result says `provider: "mock"` and
-the UI shows "Demo mode: AI not connected". Local providers (`*_PROVIDER=local`) are in
+the UI shows "Demo mode: AI not connected". `make ai-setup` (scripts/download-models.sh) downloads the models for the hardware tier and sets them in `.env`.
+Local providers (`*_PROVIDER=local`) are in
 `apps/api/app/ai/providers/local.py`. They are imported only when chosen, and fail with a clear message if the
 package or service is missing. Install the Python packages with `cd apps/api && uv sync --group ai`.
 
@@ -19,7 +20,11 @@ Scores come from measurable signals only (SPEC 6.1). The LLM writes the feedback
 | LLM (feedback text) | Ollama `qwen3:4b` (`ollama/ollama:0.12.6`) | Apache-2.0 (Ollama MIT) | ~3 GB | image 0.12.6 |
 | TTS (offline content only) | Kokoro-82M via `make audio` | Apache-2.0 | small | not run here |
 
-**Tested on 2026-11-25 (Apple M5 Pro, 24 GB, macOS):** writing, speaking (all 7 types, WebM and MP4 recordings),
+**Check it yourself:** `make ai-check` scores a good and a poor answer for every speaking and writing type with
+the real local models (recordings from the computer's voice) and asks the tutor two questions. Last run 2026-12-13
+(Apple M5 Pro, 24 GB, macOS, `qwen3:8b`, Whisper `large-v3-turbo`): 10 types, 0 problems.
+
+**Tested by hand on 2026-11-25 (Apple M5 Pro, 24 GB, macOS):** writing, speaking (all 7 types, WebM and MP4 recordings),
 tutor and audio generation ran with real local models. Recordings came from a synthetic voice, not from learners.
 On a Mac, run Ollama outside Docker (containers cannot use the GPU); `make start` starts it. Elsewhere you can use the
 container with `OLLAMA_URL_DOCKER=http://ollama:11434` and `COMPOSE_PROFILES=ai`.

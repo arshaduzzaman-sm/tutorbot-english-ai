@@ -1,72 +1,60 @@
 {
   "code": "e2e_short",
-  "version": "2026.2",
+  "version": "2026.1",
   "name": "Short test blueprint (automated tests)",
   "kind": "mini_mock",
   "sort_order": 99,
   "about": "Used by the end-to-end test only.",
   "listed": false,
   "verified": false,
-  "note": "See task_rules.json for the ETS facts (verified). ETS's real Reading and Listening sections are two-stage adaptive (router, then a lower or upper module); this practice test is linear. Item counts are chosen to match the ETS blueprint as closely as our question sets allow; section clocks we choose are marked clock_verified=false and listed in STATUS.md.",
+  "note": "See task_rules.json for the per-task timings (verified). Item counts, the item order inside a section and the section clocks we choose are NOT published by Pearson: they are marked verified=false and listed in STATUS.md.",
   "pre_test": [],
   "navigation": "No going back. Each answer is final once you press Next.",
-  "order_note": "Sections follow ETS's 2026 order (Reading, Listening, Writing, Speaking). Inside a section, task types follow the ETS blueprint order.",
+  "order_note": "Sections follow Pearson's order (Speaking & Writing, Reading, Listening). Inside a section, task types follow the order on Pearson's test-format page.",
   "sections": [
     {
-      "code": "reading",
-      "title": "Reading",
-      "clock_minutes": 3,
-      "clock_note": "Our own shorter clock.",
-      "clock_verified": false,
+      "code": "speaking_writing",
+      "title": "Speaking and Writing",
       "items": [
         {
-          "type": "complete_the_words",
+          "type": "read_aloud",
           "count": 1
         },
         {
-          "type": "read_daily_life",
+          "type": "summarize_written_text",
           "count": 1
         }
       ]
+    },
+    {
+      "code": "reading",
+      "title": "Reading",
+      "items": [
+        {
+          "type": "reorder_paragraphs",
+          "count": 1
+        },
+        {
+          "type": "reading_mc_single",
+          "count": 1
+        }
+      ],
+      "clock_minutes": 3,
+      "clock_note": "Our own shorter clock.",
+      "clock_verified": false
     },
     {
       "code": "listening",
       "title": "Listening",
+      "items": [
+        {
+          "type": "write_from_dictation",
+          "count": 1
+        }
+      ],
       "clock_minutes": 2,
       "clock_note": "Our own shorter clock.",
-      "clock_verified": false,
-      "items": [
-        {
-          "type": "listen_choose_response",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "code": "writing",
-      "title": "Writing",
-      "clock_note": "Our own: no section clock in this short test.",
-      "items": [
-        {
-          "type": "build_sentence",
-          "count": 1
-        },
-        {
-          "type": "write_email",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "code": "speaking",
-      "title": "Speaking",
-      "clock_note": "Each item has its own timer.",
-      "items": [
-        {
-          "type": "listen_and_repeat",
-          "count": 1
-        }
-      ]
+      "clock_verified": false
     }
   ]
 }

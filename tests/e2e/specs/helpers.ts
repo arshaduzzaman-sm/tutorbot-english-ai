@@ -55,8 +55,8 @@ export async function newLearner(page: Page, request: APIRequestContext, level: 
   await page.goto(await linkFromEmail(request, email, "Confirm your TutorBot English AI account"));
   await expect(page).toHaveURL(/\/onboarding/);
   await page.getByLabel(level).check();
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByLabel("What TOEFL iBT band are you aiming for?").fill("4.5");
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByLabel("What PTE score are you aiming for?").fill("50");
   await page.getByRole("button", { name: "Save and go to my dashboard" }).click();
   await expect(page).toHaveURL(/\/dashboard/);
   return { email, password };

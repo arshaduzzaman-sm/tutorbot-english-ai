@@ -20,12 +20,12 @@ type Blueprint {
   spec: JSON!
 }
 
-"""Practice guidance from your own answers. Not an official TOEFL score."""
+"""Practice guidance from your own answers. Not an official PTE score."""
 type Coach {
   """Ranked next steps: kind, reason, categoryCode, difficulty"""
   recommendations: JSON!
 
-  """Bands per skill and an overall label (never a 1-6 band or 0-120 score)"""
+  """Bands per skill and an overall label (never a 10-90 score)"""
   readiness: JSON!
 
   """This week against last week"""
@@ -184,10 +184,11 @@ type PracticeTypeStats {
 
 type Profile {
   displayName: String
-  targetScore: Float
+  targetScore: Int
   examDate: Date
   dailyGoalMinutes: Int!
   onboardingCompleted: Boolean!
+  timeZone: String!
   level: LearningLevel
 }
 
@@ -361,10 +362,12 @@ type Viewer {
   profile: Profile
   progress: Progress!
 
-  """Consecutive study days (UTC) ending today or yesterday"""
+  """Consecutive study days (learner's time zone) ending today or yesterday"""
   streakDays: Int!
 
-  """Minutes practised today (UTC), from recorded attempt durations"""
+  """
+  Minutes practised today (learner's time zone), from recorded attempt durations
+  """
   todayMinutes: Int!
   recentAttempts(limit: Int! = 5): [Attempt!]!
 

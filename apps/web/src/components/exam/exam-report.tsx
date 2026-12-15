@@ -65,7 +65,7 @@ export function ExamReportView({ id }: { id: string }) {
         <p className="mt-1 text-xs">{report.disclaimer}</p>
       </div>
       <Table caption={t("bySection")} rows={report.by_section} label={(r) => r.name} />
-      <Table caption={t("bySkill")} rows={report.by_skill} label={(r) => ts(r.code as "reading")} />
+      <Table caption={t("bySkill")} rows={report.by_skill} label={(r) => ts(r.code.toUpperCase() as "READING")} />
       <Table caption={t("byType")} rows={report.by_type} label={(r) => r.name} />
       <Table caption={t("byCriterion")} rows={report.by_criterion} label={(r) => tb(`criterion.${r.code}` as "criterion.content")} />
       {report.most_lost.length > 0 && (

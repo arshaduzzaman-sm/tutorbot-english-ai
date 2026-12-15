@@ -1,14 +1,14 @@
 # TutorBot English AI
 
-**Learn English. Prepare for TOEFL iBT. Reach Your Target.**
+**Learn English. Master PTE. Achieve Your Target.**
 
 TutorBot English AI is a **free, open-source** app that teaches English from the very first letters up to advanced
-academic English, and prepares you for all 12 tasks of the **TOEFL iBT** test (2026 format). It gives practice and AI feedback.
+academic English, and prepares you for every task in the **PTE Academic** test. It gives practice and AI feedback.
 Your results depend on your study and practice. **Nobody can guarantee a score**, and every estimate in the app is a
-*practice estimate, not an official TOEFL score*.
+*practice estimate, not an official PTE score*.
 
 > TutorBot English AI is an independent learning platform. It is not affiliated with, endorsed by, or sponsored by
-> ETS. TOEFL and TOEFL iBT are registered trademarks of ETS.
+> Pearson. PTE and PTE Academic are trademarks of Pearson.
 
 ## It runs on your own computer
 
@@ -33,7 +33,7 @@ unless you change that on purpose.
 - **Admin area** for content review (AI-drafted questions need a human approval), learner reports, uploads,
   user roles, mock exam set-up, usage and AI calibration.
 
-Feedback is shown as bands (*needs work, developing, good, strong*), never as a 1-6 band or 0-120 score. AI runs in
+Feedback is shown as bands (*needs work, developing, good, strong*), never as a 10-90 score. AI runs in
 **demo mode** (mock providers, clearly labelled) until you install the local models. See [STATUS.md](STATUS.md)
 for known limitations.
 
@@ -60,15 +60,17 @@ other local services about 270 MB). Disk: about 6 GB for Docker images, plus 1-6
 
 ### Real AI feedback (optional)
 
+After `make setup`, one command turns on the real local AI for your computer's hardware tier:
+
 ```bash
-docker compose --profile ai up -d          # LanguageTool and Ollama
-docker compose exec ollama ollama pull qwen3:4b
-INSTALL_AI=1 make start                    # rebuilds the API with speech-to-text and embeddings
+make ai-setup     # downloads the models (about 3.5 GB on 8 GB RAM, 7.5 GB on 16 GB+) and switches .env to local AI
+make start        # rebuilds the API with the speech and text packages
+make ai-check     # scores a good and a poor answer for every speaking and writing type with the real models
 ```
 
-(In developer mode, `make dev`, install the same packages with `cd apps/api && uv sync --group ai`.) Then set `STT_PROVIDER=local`, `PRONUNCIATION_PROVIDER=local`, `FLUENCY_PROVIDER=local`, `GRAMMAR_PROVIDER=local`,
-`EMBEDDER_PROVIDER=local` and `LLM_PROVIDER=local` in `.env` and run `make start`. Details and licences:
-[docs/AI_MODELS.md](docs/AI_MODELS.md).
+It uses Ollama from this computer when it is installed (recommended on a Mac: only that copy can use the GPU;
+https://ollama.com/download), otherwise the Ollama container. `make mock` goes back to Demo mode. Details and
+licences: [docs/AI_MODELS.md](docs/AI_MODELS.md).
 
 ## Setup (one command)
 

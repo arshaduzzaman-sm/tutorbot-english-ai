@@ -8,6 +8,7 @@ export const DashboardQuery = graphql(`
       email
       demoMode
       profile {
+        timeZone
         displayName
         targetScore
         examDate
@@ -51,7 +52,7 @@ export const ProfileQuery = graphql(`
       email
       roles
       recordingConsent
-      profile { displayName targetScore examDate dailyGoalMinutes level { code name cefr } }
+      profile { displayName targetScore examDate dailyGoalMinutes timeZone level { code name cefr } }
     }
   }
 `);
@@ -85,19 +86,15 @@ export const LessonQuery = graphql(`
 
 export const PracticeHubQuery = graphql(`
   query PracticeHub {
+    speakingWriting: practiceTypes(section: "speaking_writing") {
+      category { code name section }
+      questionCount autoMarked attempts averageScore
+    }
     reading: practiceTypes(section: "reading") {
       category { code name section }
       questionCount autoMarked attempts averageScore
     }
     listening: practiceTypes(section: "listening") {
-      category { code name section }
-      questionCount autoMarked attempts averageScore
-    }
-    writing: practiceTypes(section: "writing") {
-      category { code name section }
-      questionCount autoMarked attempts averageScore
-    }
-    speaking: practiceTypes(section: "speaking") {
       category { code name section }
       questionCount autoMarked attempts averageScore
     }
@@ -202,10 +199,9 @@ export const RecordingConsentQuery = graphql(`
 
 export const AcademyHubQuery = graphql(`
   query AcademyHub {
+    speakingWriting: practiceTypes(section: "speaking_writing") { category { code name section } questionCount attempts }
     reading: practiceTypes(section: "reading") { category { code name section } questionCount attempts }
     listening: practiceTypes(section: "listening") { category { code name section } questionCount attempts }
-    writing: practiceTypes(section: "writing") { category { code name section } questionCount attempts }
-    speaking: practiceTypes(section: "speaking") { category { code name section } questionCount attempts }
   }
 `);
 

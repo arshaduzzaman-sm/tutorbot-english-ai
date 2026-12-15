@@ -1,6 +1,6 @@
 """REST actions on the current user's account (reads go through GraphQL)."""
 
-from datetime import UTC, date, datetime
+from datetime import date
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, Response
@@ -19,19 +19,25 @@ router = APIRouter(prefix="/api/v1/me", tags=["me"])
 
 class OnboardingIn(BaseModel):
     level_code: int = Field(ge=1, le=6, description="Learning level 1-6")
-    target_score: float = Field(
-        ge=1, le=6, multiple_of=0.5, description="Target TOEFL iBT band (1.0-6.0 in half bands)"
-    )
+    target_score: int = Field(ge=10, le=90, description="Target PTE score the learner is aiming for")
     exam_date: date | None = None
     daily_goal_minutes: Literal[15, 30, 60, 120] = 30
 
 
 class OnboardingOut(BaseModel):
     level_code: int
-    target_score: float
+    target_score: int
     exam_date: date | None
     daily_goal_minutes: int
     onboarding_completed: bool
+
+
+class TimeZoneIn(BaseModel):
+    time_zone: str = Field(min_length=1, max_length=64, description="IANA time zone name, e.g. Asia/Dhaka")
+
+
+class TimeZoneOut(BaseModel):
+    time_zone: str
 
 
 class DeleteAccountIn(BaseModel):
@@ -58,6 +64,16 @@ async def put_onboarding(
     )
 
 
+@router.put("/time-zone", response_model=TimeZoneOut)
+async def put_time_zone(
+    body: TimeZoneIn,
+    user: AuthUser = Depends(get_current_user),
+    session: AsyncSession = Depends(get_user_db),
+) -> TimeZoneOut:
+    """Your time zone, so streaks and "today" follow your own day. The app sends it from the browser."""
+    return TimeZoneOut(time_zone=await profile_service.set_time_zone(session, user.id, body.time_zone))
+
+
 @router.get("/export")
 async def export_data(
     user: AuthUser = Depends(get_current_user), session: AsyncSession = Depends(get_user_db)
@@ -75,8 +91,9 @@ async def progress_report(
     user: AuthUser = Depends(get_current_user),
     session: AsyncSession = Depends(get_user_db),
 ) -> Response:
-    """Download your progress by question type and by day (practice estimates, not official TOEFL scores)."""
-    data = await analytics_service.analytics(session, user.id, datetime.now(UTC).date(), days)
+    """Download your progress by question type and by day (practice estimates, not official PTE scores)."""
+    tz = await profile_service.time_zone(session, user.id)
+    data = await analytics_service.analytics(session, user.id, profile_service.local_today(tz), days, tz)
     return Response(
         content=analytics_service.to_csv(data),
         media_type="text/csv; charset=utf-8",

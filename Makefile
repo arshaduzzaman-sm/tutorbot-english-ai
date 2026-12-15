@@ -5,8 +5,14 @@ SUPABASE_EXCLUDE := studio,imgproxy,edge-runtime,logflare,vector,supavisor,realt
 API := apps/api
 # Read from .env when it is there; change it if another program already uses 8000.
 API_PORT = $(or $(shell sed -n 's/^API_PORT=//p' .env 2>/dev/null),8000)
+# `uv run` removes packages that are not in the default groups, which used to uninstall the AI packages after
+# `make ai-setup`. --inexact keeps them; with INSTALL_AI=1 the dev server also installs them if missing.
+UV_RUN = uv run --inexact
+UV_DEV = uv run $(if $(filter 1,$(shell sed -n 's/^INSTALL_AI=//p' .env 2>/dev/null)),--group ai,--inexact)
+# Speech and text models live in models/huggingface (the API container uses the same folder).
+HF := HF_HOME="$(CURDIR)/models/huggingface" HF_HUB_OFFLINE="$(or $(shell sed -n 's/^HF_HUB_OFFLINE=//p' .env 2>/dev/null),0)"
 
-.PHONY: help setup start stop dev dev-api dev-web test test-api test-web test-e2e lint typecheck codegen seed import admin backup restore audio reset update mock status
+.PHONY: help setup start stop dev ai-setup ai-check dev-api dev-web test test-api test-web test-e2e lint typecheck codegen seed import admin backup restore audio reset update mock status
 
 help: ## Show all commands
 	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
@@ -33,12 +39,12 @@ mock: ## Start with mock AI only (for low-power computers). Same as start in M1.
 dev: ## Developer mode: Supabase + API and web with hot reload (no Docker build)
 	supabase start -x $(SUPABASE_EXCLUDE)
 	@scripts/write-env.sh >/dev/null
-	@trap 'kill 0' EXIT; (cd $(API) && uv run uvicorn app.main:app --reload --host 127.0.0.1 --port $(API_PORT)) & NEXT_PUBLIC_API_URL="http://localhost:$(API_PORT)" API_URL_INTERNAL="http://127.0.0.1:$(API_PORT)" pnpm --filter web dev
+	@trap 'kill 0' EXIT; (cd $(API) && $(HF) $(UV_DEV) uvicorn app.main:app --reload --host 127.0.0.1 --port $(API_PORT)) & NEXT_PUBLIC_API_URL="http://localhost:$(API_PORT)" API_URL_INTERNAL="http://127.0.0.1:$(API_PORT)" pnpm --filter web dev
 
 test: test-api test-web test-e2e ## Run all tests (needs Supabase running for API + e2e)
 
 test-api: ## Backend tests (unit + integration)
-	cd $(API) && REQUIRE_DB=1 uv run pytest -q
+	cd $(API) && REQUIRE_DB=1 $(UV_RUN) pytest -q
 
 test-web: ## Frontend unit tests
 	pnpm --filter web test --silent
@@ -46,16 +52,22 @@ test-web: ## Frontend unit tests
 test-e2e: ## End-to-end tests (the app must be running: make start or make dev)
 	pnpm --filter e2e test
 
+ai-setup: ## Turn on real local AI: download models for this computer and switch .env to local providers
+	@scripts/download-models.sh
+
+ai-check: ## Check the real local AI end to end (needs local providers in .env, Ollama and LanguageTool)
+	cd $(API) && $(HF) uv run --group ai python ../../scripts/ai_check.py
+
 lint: ## Lint backend and frontend
-	cd $(API) && uv run ruff check . && uv run ruff format --check .
+	cd $(API) && $(UV_RUN) ruff check . && $(UV_RUN) ruff format --check .
 	pnpm --filter web lint
 
 typecheck: ## Type-check backend and frontend
-	cd $(API) && uv run mypy app
+	cd $(API) && $(UV_RUN) mypy app
 	pnpm --filter web typecheck
 
 codegen: ## Regenerate GraphQL + OpenAPI types for the frontend
-	cd $(API) && uv run python -m app.export_contracts ../web/src
+	cd $(API) && $(UV_RUN) python -m app.export_contracts ../web/src
 	pnpm --filter web codegen
 
 seed: ## Rebuild supabase/seed.sql from content/

@@ -11,7 +11,7 @@ pnpm install --frozen-lockfile
 (cd apps/api && uv sync --frozen)
 
 echo "== AI models =="
-scripts/download-models.sh
+scripts/download-models.sh --plan
 
 echo "== Starting local Supabase (first run downloads Docker images, this can take a while) =="
 supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta

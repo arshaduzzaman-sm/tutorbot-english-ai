@@ -12,9 +12,8 @@ import { type Recording, Recorder } from "./recorder";
 
 export type TaskMode = "learn" | "practice" | "timed_drill" | "exam";
 export type TaskQuestion = { id: string; externalId: string; categoryCode: string; instructions: string; content: unknown };
-// Listen and Repeat: a short sentence, so the recording stops after three seconds of silence (our choice; ETS does
-// not publish this). Take an Interview always runs the full 45 seconds.
-const SILENCE_STOP = new Set(["listen_and_repeat"]);
+// Pearson: these recordings stop after three seconds of silence ("Finish speaking before the progress bar...").
+const SILENCE_STOP = new Set(["read_aloud", "repeat_sentence", "describe_image", "retell_lecture", "answer_short_question"]);
 
 /** Counts down from `seconds`, then calls onEnd. Shows the time left. */
 export function Countdown({ seconds, label, onEnd }: { seconds: number; label: string; onEnd: () => void }) {
@@ -61,7 +60,7 @@ export function SpeakingTask({
   return (
     <div className="space-y-4" data-testid="speaking-task">
       <p className="text-sm text-muted-foreground">{question.instructions}</p>
-      <PromptView content={content} />
+      <PromptView content={content} showSituation />
       {spoken && (
         <AudioPlayer questionId={question.id} externalId={question.externalId} learn={mode === "learn"}
           maxPlays={exam ? 1 : undefined} autoPlay={exam} onEnded={stage === "listen" ? afterListen : undefined} />

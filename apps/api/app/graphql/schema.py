@@ -20,6 +20,7 @@ from app.graphql import evaluations as evals
 from app.graphql import tracks
 from app.graphql.context import Context
 from app.services import coach as coach_stats
+from app.services import profile as profile_service
 from app.services.evaluate import EVALUATED
 from app.services.lessons import public_exercise
 from app.services.placement import public_item
@@ -205,10 +206,11 @@ async def _level(info: CtxInfo, level_id: uuid.UUID | None) -> LearningLevel | N
 @strawberry.type
 class Profile:
     display_name: str | None
-    target_score: float | None
+    target_score: int | None
     exam_date: date | None
     daily_goal_minutes: int
     onboarding_completed: bool
+    time_zone: str  # IANA name used for streaks and today's minutes
     level_id: strawberry.Private[uuid.UUID | None]
 
     @strawberry.field
@@ -462,15 +464,15 @@ class MockExam:
     overall_band: str | None = strawberry.field(default=None, description="Band from the report, once ready")
 
 
-async def _signals(info: CtxInfo) -> list[tuple[AttemptSignal, date]]:
+async def _signals(info: CtxInfo, tz: str = "UTC") -> list[tuple[AttemptSignal, date]]:
     rows = await info.context.execute(
         text(
             """select a.category_id::text, coalesce(c.skills::text[], '{}'), a.score_ratio, a.is_correct,
-                      (a.created_at at time zone 'utc')::date
+                      (a.created_at at time zone :tz)::date
                from public.attempts a left join public.question_categories c on c.id = a.category_id
                where a.user_id = :uid order by a.created_at desc limit 1000"""
         ),
-        {"uid": info.context.user.id},
+        {"uid": info.context.user.id, "tz": tz},
     )
     out = []
     raw: list[Any] = list(rows.all())
@@ -510,6 +512,7 @@ class Viewer:
             exam_date=p.exam_date,
             daily_goal_minutes=p.daily_goal_minutes,
             onboarding_completed=p.onboarding_completed_at is not None,
+            time_zone=p.time_zone,
             level_id=p.learning_level_id,
         )
 
@@ -533,28 +536,29 @@ class Viewer:
             skills=[SkillProgress(skill=Skill(s.skill), attempts=s.attempts, accuracy=s.accuracy) for s in stats],
         )
 
-    @strawberry.field(description="Consecutive study days (UTC) ending today or yesterday")
+    @strawberry.field(description="Consecutive study days (learner's time zone) ending today or yesterday")
     async def streak_days(self, info: CtxInfo) -> int:
-        days = {d for _, d in await _signals(info)}
+        tz = await coach_gql.learner_time_zone(info, info.context.user.id)
+        days = {d for _, d in await _signals(info, tz)}
         rows = await info.context.execute(
             text(
-                "select distinct (updated_at at time zone 'utc')::date from public.learning_progress "
-                "where user_id = :uid"
+                "select distinct (updated_at at time zone :tz)::date from public.learning_progress where user_id = :uid"
             ),
-            {"uid": info.context.user.id},
+            {"uid": info.context.user.id, "tz": tz},
         )
         days |= {r[0] for r in rows}
-        return study_streak(days, datetime.now(UTC).date())
+        return study_streak(days, profile_service.local_today(tz))
 
-    @strawberry.field(description="Minutes practised today (UTC), from recorded attempt durations")
+    @strawberry.field(description="Minutes practised today (learner's time zone), from recorded attempt durations")
     async def today_minutes(self, info: CtxInfo) -> int:
+        tz = await coach_gql.learner_time_zone(info, info.context.user.id)
         seconds = (
             await info.context.execute(
                 text(
                     "select coalesce(sum(duration_seconds), 0) from public.attempts where user_id = :uid "
-                    "and created_at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc'"
+                    "and created_at >= date_trunc('day', now() at time zone :tz) at time zone :tz"
                 ),
-                {"uid": info.context.user.id},
+                {"uid": info.context.user.id, "tz": tz},
             )
         ).scalar_one()
         return int(seconds) // 60
@@ -807,7 +811,7 @@ class Query:
 
     @strawberry.field(description="Task types of one section with question counts and the viewer's results")
     async def practice_types(self, info: CtxInfo, section: str) -> list[PracticeTypeStats]:
-        if section not in ("reading", "listening", "writing", "speaking"):
+        if section not in ("speaking_writing", "reading", "listening"):
             return []
         cats = (
             (
@@ -826,7 +830,7 @@ class Query:
                 "and q.status = 'published' and q.deleted_at is null), "
                 "count(a.id), avg(a.score_ratio) from public.question_categories c "
                 "left join public.attempts a on a.category_id = c.id and a.user_id = :u and a.question_id is not null "
-                "where c.section = cast(:s as public.exam_section) group by c.id"
+                "where c.section = cast(:s as public.pte_section) group by c.id"
             ),
             {"u": info.context.user.id, "s": section},
         )
