@@ -94,6 +94,8 @@ for p in STT PRONUNCIATION FLUENCY TTS GRAMMAR EMBEDDER LLM; do set_env "${p}_PR
 set_env LLM_MODEL "$llm"
 set_env WHISPER_MODEL "$whisper"
 set_env INSTALL_AI 1
+# The models are on disk now: never contact the Hugging Face Hub at run time (local only, SPEC 3.2).
+set_env HF_HUB_OFFLINE 1
 
 echo
 echo "Real AI is on. Next: make start (rebuilds the API with the AI packages), then make ai-check to test it."

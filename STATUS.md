@@ -26,7 +26,9 @@ Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14.
 - [x] Secret scan of the full history (`scripts/secret_scan.py`, also in CI): none found
 - [x] `make backup` / `make restore` (round trip tested: accounts, progress, content and recordings match)
 - [x] README, release notes (docs/releases/v1.0.0.md), licence files
-- [ ] Windows and macOS: documented, not tested · [ ] GitHub release `v1.0.0`: after the owner merges to `main`
+- [x] macOS fresh clone (2026-12-15): `make setup` → `make start` → e2e 38 passed (register, lesson, speaking, mini mock);
+  `make ai-setup` → `make start` → `make ai-check` 0 problems, offline. · [ ] Windows, Linux: documented, not tested
+- [ ] GitHub release `v1.0.0`: after the owner merges to `main`
 - [x] Docker images rebuilt from `pte-restore` on 2026-12-13; in the container: local AI, Ollama and LanguageTool reachable
 
 ## Test results (2026-12-13, local, `pte-restore`)
@@ -50,7 +52,7 @@ Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14.
 - Official CEFR-to-PTE table: none published, so the app shows CEFR levels only.
 
 ## Known limitations
-- CI uses mock AI. Real local AI: `make ai-check` (10 types + tutor, 0 problems on 2026-12-13, macOS); not in CI.
+- CI uses mock AI. Real local AI: `make ai-setup` then `make ai-check` (10 types + tutor, 0 problems on 2026-12-15, macOS); not in CI.
 - Grammar bands come from LanguageTool, which misses some errors; the LLM adds unscored suggestions.
 - Pronunciation uses Whisper word confidence as a proxy, not a phoneme model.
 - No 10-90 estimates. The calibration tool sets the minimum (30 ratings per type, 60% exact, 80% adjacent); turning

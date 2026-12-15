@@ -10,7 +10,7 @@ API_PORT = $(or $(shell sed -n 's/^API_PORT=//p' .env 2>/dev/null),8000)
 UV_RUN = uv run --inexact
 UV_DEV = uv run $(if $(filter 1,$(shell sed -n 's/^INSTALL_AI=//p' .env 2>/dev/null)),--group ai,--inexact)
 # Speech and text models live in models/huggingface (the API container uses the same folder).
-HF := HF_HOME="$(CURDIR)/models/huggingface"
+HF := HF_HOME="$(CURDIR)/models/huggingface" HF_HUB_OFFLINE="$(or $(shell sed -n 's/^HF_HUB_OFFLINE=//p' .env 2>/dev/null),0)"
 
 .PHONY: help setup start stop dev ai-setup ai-check dev-api dev-web test test-api test-web test-e2e lint typecheck codegen seed import admin backup restore audio reset update mock status
 
