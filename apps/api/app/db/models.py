@@ -51,6 +51,7 @@ class Profile(Base):
     exam_date: Mapped[date | None] = mapped_column(Date)
     daily_goal_minutes: Mapped[int] = mapped_column(SmallInteger)
     locale: Mapped[str] = mapped_column(Text)
+    time_zone: Mapped[str] = mapped_column(Text)
     age_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     onboarding_completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

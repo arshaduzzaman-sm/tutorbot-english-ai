@@ -1,6 +1,6 @@
 """GraphQL read side for personal coaching: recommendations, readiness, weekly check-in, today's plan (M5)."""
 
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any
 
 import strawberry
@@ -11,6 +11,7 @@ from strawberry.types import Info
 from app.graphql.context import Context
 from app.services import analytics as an
 from app.services import coach as c
+from app.services.profile import local_today, valid_time_zone
 
 CtxInfo = Info[Context, None]
 
@@ -36,14 +37,23 @@ async def practice_categories(info: CtxInfo) -> dict[str, tuple[str, ...]]:
     return {r[0]: tuple(r[1]) for r in raw}
 
 
-async def attempt_rows(info: CtxInfo, user_id: str) -> list[c.AttemptRow]:
+async def learner_time_zone(info: CtxInfo, user_id: str) -> str:
+    """The learner's own time zone for day boundaries (UTC if unset or unusable)."""
+    row = (
+        await info.context.execute(text("select time_zone from public.profiles where id = :u"), {"u": user_id})
+    ).first()
+    tz = str(row[0]) if row else "UTC"
+    return tz if valid_time_zone(tz) else "UTC"
+
+
+async def attempt_rows(info: CtxInfo, user_id: str, tz: str = "UTC") -> list[c.AttemptRow]:
     rows = await info.context.execute(
         text(
-            """select qc.code, a.score_ratio, a.is_correct, (a.created_at at time zone 'utc')::date
+            """select qc.code, a.score_ratio, a.is_correct, (a.created_at at time zone :tz)::date
                from public.attempts a join public.question_categories qc on qc.id = a.category_id
                where a.user_id = :uid and a.mode <> 'exam' order by a.created_at desc limit 2000"""
         ),
-        {"uid": user_id},
+        {"uid": user_id, "tz": tz},
     )
     out = []
     raw: list[Any] = list(rows.all())
@@ -70,9 +80,10 @@ async def learner_level(info: CtxInfo, user_id: str) -> tuple[int, int]:
 
 
 async def coach(info: CtxInfo, user_id: str) -> Coach:
-    today = datetime.now(UTC).date()
+    tz = await learner_time_zone(info, user_id)
+    today = local_today(tz)
     categories = await practice_categories(info)
-    rows = await attempt_rows(info, user_id)
+    rows = await attempt_rows(info, user_id, tz)
     level, minutes = await learner_level(info, user_id)
     due = (
         await info.context.execute(
@@ -132,7 +143,8 @@ async def tutor_messages(info: CtxInfo, user_id: str, limit: int) -> list[TutorM
 
 
 async def analytics(info: CtxInfo, user_id: str, days: int) -> Any:
-    today = datetime.now(UTC).date()
+    tz = await learner_time_zone(info, user_id)
+    today = local_today(tz)
     days = an.clamp_days(days)
-    res = await info.context.execute(an.ROWS_SQL, {"u": user_id, "since": an.since_for(today, days)})
+    res = await info.context.execute(an.ROWS_SQL, {"u": user_id, "since": an.since_for(today, days), "tz": tz})
     return _camel(an.build(an.rows_from(res.all()), today, days))

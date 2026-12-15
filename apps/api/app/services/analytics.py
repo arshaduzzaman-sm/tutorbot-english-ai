@@ -129,9 +129,10 @@ def summary(rows: list[Row]) -> dict[str, Any]:
 
 ROWS_SQL = text(
     """select c.code, c.name, c.section::text, coalesce(c.skills::text[], '{}'), a.score_ratio, a.is_correct,
-              coalesce(a.duration_seconds, 0), (a.created_at at time zone 'utc')::date
+              coalesce(a.duration_seconds, 0), (a.created_at at time zone :tz)::date
        from public.attempts a join public.question_categories c on c.id = a.category_id
-       where a.user_id = :u and a.created_at >= :since order by a.created_at desc limit 20000"""
+       where a.user_id = :u and (a.created_at at time zone :tz)::date >= :since
+       order by a.created_at desc limit 20000"""
 )
 
 
@@ -162,9 +163,9 @@ def build(rows: list[Row], today: date, days: int) -> dict[str, Any]:
     }
 
 
-async def analytics(session: AsyncSession, user_id: str, today: date, days: int) -> dict[str, Any]:
+async def analytics(session: AsyncSession, user_id: str, today: date, days: int, tz: str = "UTC") -> dict[str, Any]:
     days = clamp_days(days)
-    res = await session.execute(ROWS_SQL, {"u": user_id, "since": since_for(today, days)})
+    res = await session.execute(ROWS_SQL, {"u": user_id, "since": since_for(today, days), "tz": tz})
     return build(rows_from(res.all()), today, days)
 
 

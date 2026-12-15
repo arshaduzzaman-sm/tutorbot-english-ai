@@ -1,6 +1,6 @@
 """REST actions on the current user's account (reads go through GraphQL)."""
 
-from datetime import UTC, date, datetime
+from datetime import date
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, Response
@@ -32,6 +32,14 @@ class OnboardingOut(BaseModel):
     onboarding_completed: bool
 
 
+class TimeZoneIn(BaseModel):
+    time_zone: str = Field(min_length=1, max_length=64, description="IANA time zone name, e.g. Asia/Dhaka")
+
+
+class TimeZoneOut(BaseModel):
+    time_zone: str
+
+
 class DeleteAccountIn(BaseModel):
     confirm: Literal["DELETE"]
 
@@ -56,6 +64,16 @@ async def put_onboarding(
     )
 
 
+@router.put("/time-zone", response_model=TimeZoneOut)
+async def put_time_zone(
+    body: TimeZoneIn,
+    user: AuthUser = Depends(get_current_user),
+    session: AsyncSession = Depends(get_user_db),
+) -> TimeZoneOut:
+    """Your time zone, so streaks and "today" follow your own day. The app sends it from the browser."""
+    return TimeZoneOut(time_zone=await profile_service.set_time_zone(session, user.id, body.time_zone))
+
+
 @router.get("/export")
 async def export_data(
     user: AuthUser = Depends(get_current_user), session: AsyncSession = Depends(get_user_db)
@@ -74,7 +92,8 @@ async def progress_report(
     session: AsyncSession = Depends(get_user_db),
 ) -> Response:
     """Download your progress by question type and by day (practice estimates, not official PTE scores)."""
-    data = await analytics_service.analytics(session, user.id, datetime.now(UTC).date(), days)
+    tz = await profile_service.time_zone(session, user.id)
+    data = await analytics_service.analytics(session, user.id, profile_service.local_today(tz), days, tz)
     return Response(
         content=analytics_service.to_csv(data),
         media_type="text/csv; charset=utf-8",

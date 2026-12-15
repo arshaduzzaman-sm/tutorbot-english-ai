@@ -188,6 +188,7 @@ type Profile {
   examDate: Date
   dailyGoalMinutes: Int!
   onboardingCompleted: Boolean!
+  timeZone: String!
   level: LearningLevel
 }
 
@@ -361,10 +362,12 @@ type Viewer {
   profile: Profile
   progress: Progress!
 
-  """Consecutive study days (UTC) ending today or yesterday"""
+  """Consecutive study days (learner's time zone) ending today or yesterday"""
   streakDays: Int!
 
-  """Minutes practised today (UTC), from recorded attempt durations"""
+  """
+  Minutes practised today (learner's time zone), from recorded attempt durations
+  """
   todayMinutes: Int!
   recentAttempts(limit: Int! = 5): [Attempt!]!
 

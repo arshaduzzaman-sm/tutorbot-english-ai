@@ -8,6 +8,7 @@ const empty: DashboardData = {
   email: "new@example.test",
   demoMode: true,
   profile: {
+    timeZone: "Asia/Dhaka",
     displayName: "Rina",
     targetScore: 79,
     examDate: null,

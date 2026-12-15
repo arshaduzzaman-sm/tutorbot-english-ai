@@ -75,3 +75,44 @@ async def test_analytics_api_matches_seeded_attempts(client: AsyncClient, make_u
     assert "Practice estimate, not an official PTE score." in body
     assert "Reorder Paragraphs,reading,3,50,developing" in body
     assert (await client.get("/api/v1/me/progress-report.csv")).status_code == 401
+
+
+def test_time_zone_names_are_checked() -> None:
+    from app.services.profile import local_today, valid_time_zone
+
+    assert valid_time_zone("Asia/Dhaka") and valid_time_zone("UTC")
+    for bad in ("", "Mars/Olympus", "../etc/passwd", "/etc/localtime", "x" * 65):
+        assert not valid_time_zone(bad)
+    assert local_today("Not/AZone") == local_today("UTC")
+
+
+async def test_streak_and_today_follow_the_learners_time_zone(client: AsyncClient, make_user) -> None:  # type: ignore[no-untyped-def]
+    u = await make_user()
+    h = auth(u.token)
+    bad = await client.put("/api/v1/me/time-zone", json={"time_zone": "Mars/Olympus"}, headers=h)
+    assert bad.status_code == 422 and bad.json()["error"]["code"] == "bad_time_zone"
+    tz = "Pacific/Kiritimati"  # UTC+14: its day boundary is far from UTC's
+    ok = await client.put("/api/v1/me/time-zone", json={"time_zone": tz}, headers=h)
+    assert ok.status_code == 200 and ok.json() == {"time_zone": tz}
+
+    # One attempt just after the learner's midnight (10 min) and one just before it (20 min).
+    from datetime import timedelta
+
+    async with service_session() as s:
+        for offset, secs in ((timedelta(minutes=1), 600), (timedelta(minutes=-1), 1200)):
+            await s.execute(
+                text(
+                    "insert into public.attempts (user_id, question_id, category_id, score_ratio, duration_seconds, "
+                    "created_at) select :u, q.id, q.category_id, 1.0, :s, "
+                    "(date_trunc('day', now() at time zone :tz) + :o) at time zone :tz "
+                    "from public.questions q join public.question_categories c on c.id = q.category_id "
+                    "where c.code = 'reorder_paragraphs' and q.status = 'published' limit 1"
+                ),
+                {"u": u.id, "s": secs, "tz": tz, "o": offset},
+            )
+    q = "{ viewer { profile { timeZone } streakDays todayMinutes analytics(days: 7) } }"
+    v = (await client.post("/graphql", json={"query": q}, headers=h)).json()["data"]["viewer"]
+    assert v["profile"]["timeZone"] == tz
+    assert v["todayMinutes"] == 10 and v["streakDays"] == 2
+    assert v["analytics"]["summary"]["activeDays"] == 2
+    assert [d["attempts"] for d in v["analytics"]["daily"][-2:]] == [1, 1]

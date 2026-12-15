@@ -1569,6 +1569,35 @@
         "title": "StatusIn",
         "type": "object"
       },
+      "TimeZoneIn": {
+        "properties": {
+          "time_zone": {
+            "description": "IANA time zone name, e.g. Asia/Dhaka",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "time_zone"
+        ],
+        "title": "TimeZoneIn",
+        "type": "object"
+      },
+      "TimeZoneOut": {
+        "properties": {
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "time_zone"
+        ],
+        "title": "TimeZoneOut",
+        "type": "object"
+      },
       "TutorIn": {
         "properties": {
           "message": {
@@ -3424,6 +3453,53 @@
           }
         ],
         "summary": "Progress Report",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/time-zone": {
+      "put": {
+        "description": "Your time zone, so streaks and \"today\" follow your own day. The app sends it from the browser.",
+        "operationId": "put_time_zone_api_v1_me_time_zone_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimeZoneIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeZoneOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Time Zone",
         "tags": [
           "me"
         ]

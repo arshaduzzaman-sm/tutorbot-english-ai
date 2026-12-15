@@ -8,6 +8,7 @@ export const DashboardQuery = graphql(`
       email
       demoMode
       profile {
+        timeZone
         displayName
         targetScore
         examDate
@@ -51,7 +52,7 @@ export const ProfileQuery = graphql(`
       email
       roles
       recordingConsent
-      profile { displayName targetScore examDate dailyGoalMinutes level { code name cefr } }
+      profile { displayName targetScore examDate dailyGoalMinutes timeZone level { code name cefr } }
     }
   }
 `);

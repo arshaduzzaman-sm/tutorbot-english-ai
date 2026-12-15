@@ -528,6 +528,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/time-zone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Time Zone
+         * @description Your time zone, so streaks and "today" follow your own day. The app sends it from the browser.
+         */
+        put: operations["put_time_zone_api_v1_me_time_zone_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/placement/items/{item_id}/speech": {
         parameters: {
             query?: never;
@@ -1357,6 +1377,19 @@ export interface components {
              * @enum {string}
              */
             status: "draft" | "published";
+        };
+        /** TimeZoneIn */
+        TimeZoneIn: {
+            /**
+             * Time Zone
+             * @description IANA time zone name, e.g. Asia/Dhaka
+             */
+            time_zone: string;
+        };
+        /** TimeZoneOut */
+        TimeZoneOut: {
+            /** Time Zone */
+            time_zone: string;
         };
         /** TutorIn */
         TutorIn: {
@@ -2417,6 +2450,39 @@ export interface operations {
                 };
                 content: {
                     "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_time_zone_api_v1_me_time_zone_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimeZoneIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeZoneOut"];
                 };
             };
             /** @description Validation Error */

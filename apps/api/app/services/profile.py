@@ -3,12 +3,49 @@
 import uuid
 from datetime import UTC, date, datetime
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError
 from app.services.evaluate import delete_user_recordings
+
+
+def valid_time_zone(name: str) -> bool:
+    if not name or len(name) > 64 or name.startswith(("/", ".")) or ".." in name:
+        return False
+    try:
+        ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError):
+        return False
+    return True
+
+
+def local_today(time_zone: str) -> date:
+    """Today's date in the learner's time zone (UTC when the stored name is not usable)."""
+    return datetime.now(ZoneInfo(time_zone) if valid_time_zone(time_zone) else UTC).date()
+
+
+async def time_zone(session: AsyncSession, user_id: str) -> str:
+    row = (await session.execute(text("select time_zone from public.profiles where id = :u"), {"u": user_id})).first()
+    tz = str(row[0]) if row else "UTC"
+    return tz if valid_time_zone(tz) else "UTC"
+
+
+async def set_time_zone(session: AsyncSession, user_id: str, name: str) -> str:
+    if not valid_time_zone(name):
+        raise AppError(422, "bad_time_zone", "Unknown time zone.")
+    row = (
+        await session.execute(
+            text("update public.profiles set time_zone = :tz, updated_at = now() where id = :u returning time_zone"),
+            {"tz": name, "u": user_id},
+        )
+    ).first()
+    if row is None:
+        raise AppError(404, "profile_not_found", "Profile not found.")
+    return str(row[0])
+
 
 EXPORT_TABLES = (
     "profiles",
