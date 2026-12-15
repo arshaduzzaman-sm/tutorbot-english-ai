@@ -60,15 +60,17 @@ other local services about 270 MB). Disk: about 6 GB for Docker images, plus 1-6
 
 ### Real AI feedback (optional)
 
+After `make setup`, one command turns on the real local AI for your computer's hardware tier:
+
 ```bash
-docker compose --profile ai up -d          # LanguageTool and Ollama
-docker compose exec ollama ollama pull qwen3:4b
-INSTALL_AI=1 make start                    # rebuilds the API with speech-to-text and embeddings
+make ai-setup     # downloads the models (about 3.5 GB on 8 GB RAM, 7.5 GB on 16 GB+) and switches .env to local AI
+make start        # rebuilds the API with the speech and text packages
+make ai-check     # scores a good and a poor answer for every speaking and writing type with the real models
 ```
 
-(In developer mode, `make dev`, install the same packages with `cd apps/api && uv sync --group ai`.) Then set `STT_PROVIDER=local`, `PRONUNCIATION_PROVIDER=local`, `FLUENCY_PROVIDER=local`, `GRAMMAR_PROVIDER=local`,
-`EMBEDDER_PROVIDER=local` and `LLM_PROVIDER=local` in `.env` and run `make start`. Details and licences:
-[docs/AI_MODELS.md](docs/AI_MODELS.md).
+It uses Ollama from this computer when it is installed (recommended on a Mac: only that copy can use the GPU;
+https://ollama.com/download), otherwise the Ollama container. `make mock` goes back to Demo mode. Details and
+licences: [docs/AI_MODELS.md](docs/AI_MODELS.md).
 
 ## Setup (one command)
 

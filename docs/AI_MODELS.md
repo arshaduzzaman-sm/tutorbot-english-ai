@@ -1,7 +1,8 @@
 # AI models
 
 The app works with **mock providers** by default (`*_PROVIDER=mock`). Every mock result says `provider: "mock"` and
-the UI shows "Demo mode: AI not connected". Local providers (`*_PROVIDER=local`) are in
+the UI shows "Demo mode: AI not connected". `make ai-setup` (scripts/download-models.sh) downloads the models for the hardware tier and sets them in `.env`.
+Local providers (`*_PROVIDER=local`) are in
 `apps/api/app/ai/providers/local.py`. They are imported only when chosen, and fail with a clear message if the
 package or service is missing. Install the Python packages with `cd apps/api && uv sync --group ai`.
 

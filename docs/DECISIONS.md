@@ -46,3 +46,4 @@
 | 2026-12-13 | The API reads the repository .env first, then apps/api/.env | `make dev` silently used mock AI because apps/api/.env set every provider to mock. Tests pin mock in conftest. |
 | 2026-12-15 | Recordings expire after RECORDING_RETENTION_DAYS (90) via the evaluation worker, hourly; learners can delete one | SPEC 9. No separate scheduler process; the worker already runs wherever evaluations run. |
 | 2026-12-15 | Day boundaries (streak, today's minutes, coach, analytics, CSV) use `profiles.time_zone`, saved from the browser | A learner in Dhaka (UTC+6) saw their day change at 6 am. Daily AI limits stay on UTC days: they are a cost control, not a learner-facing calendar. |
+| 2026-12-15 | `make ai-setup` turns on real AI; `make setup` only prints the plan | Setup stays fast and offline-friendly; the 3.5-7.5 GB download is one explicit command. Makefile uses `uv run --inexact` so later commands do not uninstall the AI packages. |
