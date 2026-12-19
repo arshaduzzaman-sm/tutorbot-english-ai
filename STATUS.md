@@ -33,7 +33,7 @@ missed there (4-16 each) and met on 2026-12-19: 214 new original questions, load
 - [x] Docker images rebuilt from `pte-restore` on 2026-12-13; in the container: local AI, Ollama and LanguageTool reachable
 
 ## Test results (2026-12-19, local, `pte-restore`)
-- Backend `pytest -q`: 133 passed · Frontend `vitest`: 32 passed · E2E (desktop + 375 px, `make dev`, mock AI): 39 passed
+- Backend `pytest -q`: 134 passed · Frontend `vitest`: 32 passed · E2E (desktop + 375 px, `make dev`, mock AI): 39 passed
 - In-browser transcription e2e also passes against the rebuilt Docker app with local AI
 - Earlier (2026-11-22): backend 121 passed · `ruff`, `ruff format`, `mypy --strict`: clean
 - Frontend `vitest`: 30 passed · `tsc`, `eslint`, `next build`: clean · E2E Playwright (desktop + 375 px): 37 passed
@@ -63,7 +63,7 @@ missed there (4-16 each) and met on 2026-12-19: 214 new original questions, load
 - Tutor topic filter is a keyword check; unusual on-topic questions may get the "English and PTE only" reply.
 - Admin uploads accept JSON (CSV via `make import`). Uploaded questions live in the database; export them with
   `GET /api/v1/admin/questions/export` and commit them to `content/` to keep them after `make reset`.
-- Listening audio: Kokoro files made (2,132, `make audio --dry-run`: none missing on 2026-12-13); they are git-ignored,
+- Listening audio: Kokoro files made (2,234, `make audio --dry-run`: none missing on 2026-12-19); they are git-ignored,
   so a fresh clone runs `make audio` or uses the browser voice.
 - Legal: get advice on descriptive use of "PTE" (docs/LEGAL_NOTES.md); privacy/terms pages need a lawyer.
 - `make` needs a Unix shell; Windows users use WSL2 or `scripts/setup.ps1`.
