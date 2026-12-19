@@ -500,7 +500,9 @@
       "off_topic": "Your answer does not seem to be about the topic.",
       "template_like": "Your answer uses many memorised phrases. Write your own sentences.",
       "no_speech": "We could not hear any speech in the recording.",
-      "pronunciation_not_checked": "Pronunciation was not checked, because this answer was transcribed in your browser."
+      "pronunciation_not_checked": "Pronunciation was not checked, because this answer was transcribed in your browser.",
+      "not_english": "This did not sound like English. Record again and answer in English.",
+      "off_task": "We did not hear the words of this task. Record again and say what the task asks."
     },
     "criterion": {
       "content": "Content",
@@ -529,7 +531,8 @@
       "spelling": "Spelling",
       "pronunciation": "Pronunciation",
       "omission": "Missed word",
-      "suggestion": "AI suggestion"
+      "suggestion": "AI suggestion",
+      "style": "Style tip"
     },
     "next": "What to practise next",
     "evaluating": "Evaluating your answer…",

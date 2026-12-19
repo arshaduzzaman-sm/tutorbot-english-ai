@@ -5,8 +5,10 @@ from pathlib import Path
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import text
 
 from app.core.config import get_settings
+from app.db.session import service_session
 from app.services.evaluate import process_next
 from tests.helpers import auth
 from tests.test_evaluators import ESSAY_OK, sample_wav
@@ -227,8 +229,10 @@ async def test_in_browser_transcript_is_evaluated_without_audio(
     u = await make_user()
     h = auth(u.token)
     qid = await _first(client, h, "read_aloud")
-    said = "the library opens early on weekdays and closes late on friday"
-    body = {"text": said, "words": _timed(said), "duration_seconds": 6.0}
+    async with service_session() as s:
+        sql = text("select answer->>'reference_text' from questions where id = :id")
+        said = str((await s.execute(sql, {"id": qid})).scalar())
+    body = {"text": said, "words": _timed(said), "duration_seconds": 0.4 * len(said.split()) + 1}
     url = f"/api/v1/speaking/questions/{qid}/transcript"
     no = await client.post(url, json=body, headers=h)
     assert no.status_code == 403 and no.json()["error"]["code"] == "consent_required"
@@ -236,7 +240,7 @@ async def test_in_browser_transcript_is_evaluated_without_audio(
 
     backwards = {**body, "words": list(reversed(_timed(said)))}
     assert (await client.post(url, json=backwards, headers=h)).json()["error"]["code"] == "bad_timings"
-    past_end = {**body, "duration_seconds": 2.0}
+    past_end = {**body, "duration_seconds": 1.0}
     assert (await client.post(url, json=past_end, headers=h)).json()["error"]["code"] == "bad_timings"
     essay = await _first(client, h, "write_essay")
     wrong = await client.post(f"/api/v1/speaking/questions/{essay}/transcript", json=body, headers=h)
@@ -251,5 +255,5 @@ async def test_in_browser_transcript_is_evaluated_without_audio(
     assert [c["name"] for c in done["result"]["criteria"]] == ["content", "oral_fluency"]
     assert "pronunciation_not_checked" in done["result"]["flags"]
     fluency = next(c for c in done["result"]["criteria"] if c["name"] == "oral_fluency")
-    assert fluency["signals"]["words_per_minute"] > 100  # from the sent timings: 11 words in about 4.3 s
+    assert fluency["signals"]["words_per_minute"] > 100  # from the sent timings: one word every 0.4 s
     assert not (recordings / u.id).exists()  # no audio was stored

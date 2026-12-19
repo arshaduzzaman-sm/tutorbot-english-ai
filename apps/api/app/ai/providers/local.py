@@ -63,7 +63,21 @@ def _transcribe_sync(audio: bytes, language: str) -> Transcript:
                 WordTiming(word=w.word.strip(), start=max(w.start, 0), end=max(w.end, 0), probability=w.probability)
             )
     text = " ".join(t.word for t in timings)
-    return Transcript(text=text, words=timings, language=language, provider="local")
+    return Transcript(
+        text=text, words=timings, language=language, english_probability=_english_probability(audio), provider="local"
+    )
+
+
+def _english_probability(audio: bytes) -> float | None:
+    """The transcript is forced to English, so speech in another language comes out as odd English words.
+    Whisper's language detector (first 30 s) tells the learner that instead of marking nonsense."""
+    try:
+        from faster_whisper import decode_audio
+
+        _lang, _prob, ranked = _whisper().detect_language(audio=decode_audio(io.BytesIO(audio), sampling_rate=16000))
+        return round(float(dict(ranked).get("en", 0.0)), 3)
+    except Exception:  # noqa: BLE001 (detection is a hint; marking goes on without it)
+        return None
 
 
 class LocalSpeechToText:
@@ -133,13 +147,21 @@ class LanguageToolChecker:
             ) from exc
         matches, second = (reply.json().get("matches", []) for reply in replies)
         # British -ise spelling is correct too, so the Oxford -ize preference does not count as agreement.
-        both = {(m["offset"], m["length"]) for m in second if not m["rule"]["id"].startswith("OXFORD_SPELLING")}
+        both = {(m["offset"], m["length"]): m for m in second if not m["rule"]["id"].startswith("OXFORD_SPELLING")}
+
+        def fixes(m: dict[str, Any]) -> list[str]:
+            """Suggestions from both variants, so a misspelt "neigbours" offers "neighbours" as well as "neighbors"."""
+            mine, theirs = m.get("replacements", [])[:3], both[(m["offset"], m["length"])].get("replacements", [])[:3]
+            pairs = zip(mine, theirs, strict=False)
+            merged = [str(x["value"]) for pair in pairs for x in pair]
+            return list(dict.fromkeys(merged))[:3] or [str(x["value"]) for x in m.get("replacements", [])[:3]]
+
         issues = [
             GrammarIssue(
                 offset=int(m["offset"]),
                 length=int(m["length"]),
                 message=str(m.get("message", "")),
-                replacements=[str(x["value"]) for x in m.get("replacements", [])[:3]],
+                replacements=fixes(m),
                 rule_id=str(m.get("rule", {}).get("id", "")),
                 category=str(m.get("rule", {}).get("category", {}).get("id", "")),
             )

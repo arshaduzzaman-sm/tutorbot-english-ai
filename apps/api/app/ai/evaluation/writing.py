@@ -64,6 +64,15 @@ def is_spelling(issue: GrammarIssue) -> bool:
     )
 
 
+# Style advice (an optional comma, wordiness, typography) is shown as a tip but is not a grammar mistake.
+STYLE_CATEGORIES = {"STYLE", "TYPOGRAPHY", "REDUNDANCY", "PLAIN_ENGLISH", "COLLOQUIALISMS", "MISC"}
+STYLE_RULES = ("COMMA_COMPOUND_SENTENCE", "COMMA_PARENTHESIS_WHITESPACE", "WHITESPACE_RULE", "EN_QUOTES", "DASH_RULE")
+
+
+def is_style(issue: GrammarIssue) -> bool:
+    return issue.category.upper() in STYLE_CATEGORIES or issue.rule_id.upper().startswith(STYLE_RULES)
+
+
 def form_ratio(task: str, text: str) -> tuple[float, dict[str, Any]]:
     n = len(words(text))
     low, high = WORD_LIMITS[task]
@@ -127,7 +136,7 @@ def evaluate(
         content = 0.0
     fr, form_signals = form_ratio(task, text)
     spelling = [i for i in issues if is_spelling(i)]
-    grammar = [i for i in issues if not is_spelling(i)]
+    grammar = [i for i in issues if not is_spelling(i) and not is_style(i)]
     gr = clamp(1 - (len(grammar) / n * 100) / 10)
     vr, vocab_signals = vocabulary_ratio(text)
 
@@ -215,7 +224,7 @@ def evaluate(
 
     errors = [
         EvaluationError(
-            type="spelling" if is_spelling(i) else "grammar",
+            type="spelling" if is_spelling(i) else "style" if is_style(i) else "grammar",
             position=i.offset,
             text=text[i.offset : i.offset + i.length],
             correction=i.replacements[0] if i.replacements else "",

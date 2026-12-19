@@ -21,6 +21,8 @@ class Transcript(BaseModel):
     text: str
     words: list[WordTiming] = []
     language: str = "en"
+    # How sure the speech model is that the speaker used English (0..1). None when it was not measured.
+    english_probability: float | None = None
     provider: ProviderName
 
 

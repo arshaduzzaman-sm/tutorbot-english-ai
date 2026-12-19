@@ -103,6 +103,10 @@ _MISSING_CLAIM = re.compile(
     r"missing (the )?(main )?point)",
     re.I,
 )
+OFF_TASK_NOTE = (
+    "We heard something different from this task, so we did not mark it. Read the instructions, then record "
+    "again and answer in English."
+)
 NO_SPEECH_NOTE = (
     "We could not hear any speech, so there is nothing to mark yet. Check that your microphone is on and that the "
     "browser may use it, then record again."
@@ -171,6 +175,9 @@ async def add_feedback(
 ) -> EvaluationResult:
     if "no_speech" in result.flags and result.provider != "mock":
         result.feedback = NO_SPEECH_NOTE
+        return result
+    if {"not_english", "off_task"} & set(result.flags):
+        result.feedback = OFF_TASK_NOTE  # a fixed note: there is nothing for the teacher to comment on
         return result
     facts = {
         "task": result.task_type,

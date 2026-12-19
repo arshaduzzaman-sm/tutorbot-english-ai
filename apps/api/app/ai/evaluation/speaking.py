@@ -29,6 +29,10 @@ SPEAKING_TYPES = {
     "respond_to_situation",
 }
 REFERENCE_TYPES = {"read_aloud", "repeat_sentence"}
+# Below this the speech model thinks the learner did not speak English (it is about 0.9+ for accented English).
+NOT_ENGLISH_BELOW = 0.3
+# Read Aloud / Repeat Sentence: fewer of the given words than this means the learner said something else.
+OFF_TASK_BELOW = 0.2
 # Longest recording we accept per task, in seconds. Speaking times come from Pearson's test-format page
 # (checked 2026-11-22); Read Aloud "varies by item", so we allow 60 s. A small margin covers start/stop delay.
 MAX_SECONDS = {
@@ -102,6 +106,32 @@ def evaluate(
         )
 
     content_ratio, content_signals = _content(task, answer, spoken, key_point_sims)
+    english = transcript.english_probability
+    flag = (
+        "not_english"
+        if english is not None and english < NOT_ENGLISH_BELOW
+        else "off_task"
+        if task in REFERENCE_TYPES and content_ratio < OFF_TASK_BELOW and provider != "mock"
+        else None
+    )
+    if flag:
+        # Marking fluency and pronunciation of the wrong words would only confuse: say what went wrong instead.
+        return EvaluationResult(
+            task_type=task,
+            criteria=[
+                Criterion(
+                    name="content",
+                    band="needs_work",
+                    signals={"ratio": content_ratio, "english_probability": english, **content_signals},
+                    explanation=_OFF_TASK_TEXT[flag],
+                )
+            ],
+            weaknesses=[_OFF_TASK_TEXT[flag]],
+            recommendations=[_OFF_TASK_TIP[task in REFERENCE_TYPES]],
+            flags=[flag],
+            confidence=0.3,
+            provider=provider,
+        )
     crit: list[Criterion] = []
     crit.append(
         Criterion(
@@ -196,6 +226,16 @@ def _content_text(task: str, ratio: float) -> str:
     if task == "answer_short_question":
         return "Your answer matched an expected answer." if ratio else "Your answer did not match an expected answer."
     return f"Your answer covered about {pct}% of the main points."
+
+
+_OFF_TASK_TEXT = {
+    "not_english": "This did not sound like English, so it was not marked.",
+    "off_task": "Most of the words on the screen were not heard, so it was not marked.",
+}
+_OFF_TASK_TIP = {
+    True: "Press record and say the exact words of the task in English, clearly and at a steady pace.",
+    False: "Press record and answer the question in English. Short, simple sentences are fine.",
+}
 
 
 def _tips(task: str, crit: list[Criterion]) -> list[str]:

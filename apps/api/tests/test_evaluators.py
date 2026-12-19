@@ -273,3 +273,39 @@ def test_root_env_is_read_before_the_api_env() -> None:
     files = _env_files()
     assert files[-1] == ".env"  # apps/api/.env wins when both set a value
     assert Path(files[0]) == Path(__file__).resolve().parents[3] / ".env"
+
+
+async def test_speech_in_another_language_is_not_marked() -> None:
+    t = timed("so you can see how you can do it so you can do it")
+    t.english_probability = 0.07  # what Whisper measured for a learner speaking Bengali on 2026-12-19
+    r = speaking.evaluate("describe_image", {}, t, await _fluency(t), pron(["so"]), [0.1, 0.2], "local")
+    assert r.flags == ["not_english"] and [c.name for c in r.criteria] == ["content"]
+    assert r.errors == [] and "English" in r.recommendations[0]
+    noted = await pipeline.add_feedback(r, t.text, "", [], True)
+    assert noted.feedback == pipeline.OFF_TASK_NOTE
+
+
+async def test_read_aloud_of_other_words_is_off_task_but_a_weak_reading_is_marked() -> None:
+    other = timed("hello I am testing the microphone today")
+    other.english_probability = 0.98
+    r = speaking.evaluate("read_aloud", READ_ALOUD, other, await _fluency(other), pron(["hello"]), [], "local")
+    assert r.flags == ["off_task"] and r.errors == []
+    weak = timed("many cities plant trees")  # 4 of 8 words: a real, weak attempt
+    weak.english_probability = 0.95
+    r = speaking.evaluate("read_aloud", READ_ALOUD, weak, await _fluency(weak), pron(["many"]), [], "local")
+    assert r.flags == [] and "oral_fluency" in bands(r)
+
+
+def test_style_advice_is_a_tip_not_a_grammar_mistake() -> None:
+    text = "Gardens help people grow food and they meet their neighbours there every week in the city."
+    comma = GrammarIssue(
+        offset=31,
+        length=4,
+        message="Use a comma before 'and'.",
+        replacements=[", and"],
+        rule_id="COMMA_COMPOUND_SENTENCE",
+        category="PUNCTUATION",
+    )
+    r = writing.evaluate("summarize_written_text", text, [comma], [0.6], 0.5, "mock")
+    assert [e.type for e in r.errors] == ["style"]
+    assert next(c for c in r.criteria if c.name == "grammar").band == "strong"
