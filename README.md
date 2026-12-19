@@ -125,7 +125,7 @@ admin area**. The local demo admin (`demo.admin@example.test`) already has the r
 
 ```bash
 make backup     # recommended first
-make update     # git pull, install, apply new database migrations, rebuild (keeps your data)
+make update     # git pull, install, apply new migrations, add new practice questions, rebuild (keeps your data)
 ```
 
 ## Tested on

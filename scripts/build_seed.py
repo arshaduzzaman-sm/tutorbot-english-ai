@@ -35,6 +35,12 @@ DEMO_USERS = [
 ACADEMY_KEYS = ("what", "tests", "scoring", "strategy", "examples", "mistakes")
 
 
+UPDATE_FROM_CONTENT = ", ".join(
+    f"{c} = excluded.{c}"
+    for c in ("difficulty", "instructions", "content", "answer", "explanation", "learning_objective", "scoring_criteria",
+              "key_points")
+)
+
 def uid(kind: str, key: str) -> str:
     return str(uuid.uuid5(NS, f"{kind}:{key}"))
 
@@ -185,15 +191,22 @@ def build() -> str:
             qid = uid("question", ext)
             out.append(
                 "insert into public.questions (id, external_id, category_id, difficulty, instructions, content, answer, explanation, "
-                "learning_objective, scoring_criteria, key_points, status) values ("
+                "learning_objective, scoring_criteria, key_points, status) select "
                 f"{q(qid)}, {q(ext)}, {q(cat_ids[item['category']])}, {q(item['difficulty'])}, {q(item['instructions'])}, "
                 f"{q(item['content'])}, {q(item['answer'])}, {q(item['explanation'])}, {q(item['learning_objective'])}, "
-                f"{text_array(item.get('scoring_criteria', []))}, {text_array(item.get('key_points', []))}, {q(status)});"
+                f"{text_array(item.get('scoring_criteria', []))}, {text_array(item.get('key_points', []))}, {q(status)} "
+                # `make content` re-runs these lines on a live database (scripts/load_content.sh): new questions are
+                # added, and content/ updates a question only while staff have never edited it (version 1).
+                f"where not exists (select 1 from public.questions x where x.external_id = {q(ext)} and x.id <> {q(qid)}) "
+                f"on conflict (id) do update set {UPDATE_FROM_CONTENT} where public.questions.version = 1;"
             )
             for o_order, opt in enumerate(options, start=1):
                 out.append(
                     "insert into public.question_options (id, question_id, label, body, is_correct, sort_order) values ("
-                    f"{q(uid('option', ext + ':' + opt['label']))}, {q(qid)}, {q(opt['label'])}, {q(opt['body'])}, {q(opt['is_correct'])}, {o_order});"
+                    f"{q(uid('option', ext + ':' + opt['label']))}, {q(qid)}, {q(opt['label'])}, {q(opt['body'])}, {q(opt['is_correct'])}, {o_order}) "
+                    "on conflict (id) do update set body = excluded.body, is_correct = excluded.is_correct, "
+                    "sort_order = excluded.sort_order where (select version from public.questions x "
+                    "where x.id = public.question_options.question_id) = 1;"
                 )
     for code in cat_ids:
         if per_cat.get(code, 0) < 2:  # counts every status; learners only see published

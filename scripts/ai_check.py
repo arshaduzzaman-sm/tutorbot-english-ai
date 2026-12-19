@@ -9,6 +9,11 @@ Speaking answers are spoken by the computer's own voice (macOS `say`, or `espeak
 test of the pipeline, not a measure of accuracy on learners' voices. It also asks the tutor two questions.
 
 Needs: `uv sync --group ai`, Ollama with LLM_MODEL pulled, and LanguageTool (`docker compose --profile ai up -d`).
+
+`make ai-check ARGS=--all` also checks the content scoring of EVERY speaking and writing question in content/: its
+own model answer must get the strongest content band (every key point covered) and an unrelated answer a lower one
+(essays: an unrelated essay must be marked down). This uses the real embedding, entailment and grammar models but
+skips the LLM feedback, so it is fast.
 """
 
 import asyncio
@@ -27,7 +32,7 @@ sys.path.insert(0, str(ROOT / "apps" / "api"))
 
 from app.ai import registry  # noqa: E402
 from app.ai.evaluation import pipeline, speaking, writing  # noqa: E402
-from app.ai.interfaces.types import EvaluationResult  # noqa: E402
+from app.ai.interfaces.types import EvaluationResult, Transcript, WordTiming  # noqa: E402
 from app.services import tutor  # noqa: E402
 
 RANK = {"needs_work": 0, "developing": 1, "good": 2, "strong": 3}
@@ -66,6 +71,68 @@ ESSAY = {
     ),
 }
 NUMBER_SCORE = re.compile(r"\b(\d{2}\s*/\s*90|score of \d+|\d{2} points|band \d)\b", re.I)
+
+
+def all_questions() -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for path in sorted((ROOT / "content" / "questions").glob("*.json")):
+        for q in json.loads(path.read_text())["questions"]:
+            scored = q["category"] in speaking.SPEAKING_TYPES | writing.WRITING_TYPES
+            if scored and q.get("status", "published") == "published":
+                out.append(q)
+    return out
+
+
+def content_band(r: EvaluationResult) -> str:
+    return next((c.band for c in r.criteria if c.name == "content"), "needs_work")
+
+
+async def _as_is(result: EvaluationResult, *_: Any, **__: Any) -> EvaluationResult:
+    return result
+
+
+async def check_one(q: dict[str, Any]) -> tuple[str, str, str | None]:
+    """Returns (good content band, poor content band, problem or None) for one question, without LLM feedback."""
+    task = q["category"]
+    if task == "write_essay":
+        poor = await pipeline.evaluate_writing(task, q, " ".join([POOR] * 25))
+        ok = content_band(poor) in ("needs_work", "developing") or "off_topic" in poor.flags
+        return "-", content_band(poor), None if ok else f"unrelated essay got content={content_band(poor)}"
+    results = []
+    for text in (good_text(q), POOR):
+        if task in speaking.SPEAKING_TYPES:
+            words = [WordTiming(word=w, start=i * 0.4, end=i * 0.4 + 0.3) for i, w in enumerate(text.split())]
+            heard = Transcript(text=text, words=words, provider="local")
+            r, _ = await pipeline.evaluate_speaking_transcript(task, q, heard)
+        else:
+            r = await pipeline.evaluate_writing(task, q, text)
+        results.append(content_band(r))
+    good, poor = results
+    if good != "strong":  # the model answer must cover every key point, or learners hear wrong "you missed" notes
+        return good, poor, f"model answer only got content={good}"
+    if RANK[poor] >= RANK[good]:
+        return good, poor, f"unrelated answer got content={poor}, not below {good}"
+    return good, poor, None
+
+
+async def check_all() -> int:
+    pipeline.add_feedback = _as_is  # type: ignore[assignment]  # scoring only: the LLM never sets a band
+    pipeline.add_suggestions = _as_is  # type: ignore[assignment]
+    qs = all_questions()
+    by_type: dict[str, list[str]] = {}
+    problems: list[str] = []
+    t = time.monotonic()
+    for q in qs:
+        good, poor, problem = await check_one(q)
+        by_type.setdefault(q["category"], []).append(good)
+        if problem:
+            problems.append(f"{q['external_id']}: {problem}")
+    for task, goods in sorted(by_type.items()):
+        print(f"  {task:28} {len(goods):3} questions")
+    print(f"\n{len(qs)} questions checked in {time.monotonic() - t:.0f}s. Problems: {len(problems)}")
+    for p in problems:
+        print(f"- {p}")
+    return 1 if problems else 0
 
 
 def questions() -> dict[str, dict[str, Any]]:
@@ -179,4 +246,4 @@ async def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(main()))
+    sys.exit(asyncio.run(check_all() if "--all" in sys.argv else main()))

@@ -535,7 +535,7 @@
         }
       },
       "answer": {
-        "model_answer": "The bar chart shows hours of sunshine per day in a coastal town. The highest value is July, at 10, and the lowest is May, at 7. Overall, the figures show a clear difference between the categories."
+        "model_answer": "The bar chart shows hours of sunshine per day in a coastal town. The highest figure is for July, at 10 hours, followed by June, at 9 hours. The lowest is for May, at only 7 hours. Overall, the figure for July is clearly the largest, and it is noticeably higher than May."
       },
       "explanation": "Say what the image is, give the highest and lowest values, describe the trend, then conclude.",
       "learning_objective": "Describe a chart with comparison and trend language.",
@@ -545,10 +545,10 @@
         "Pronunciation"
       ],
       "key_points": [
-        "sunshine per day by month",
-        "highest in July (10)",
-        "lowest in May (7)",
-        "rises then falls"
+        "hours of sunshine per day in a coastal town",
+        "highest: July (10)",
+        "second: June (9)",
+        "lowest: May (7)"
       ],
       "status": "published"
     },
@@ -582,7 +582,7 @@
         }
       },
       "answer": {
-        "model_answer": "The line chart shows number of electric cars sold in a country (thousands). The highest value is 2022, at 95, and the lowest is 2019, at 20. Overall, the figures show a clear difference between the categories."
+        "model_answer": "The line graph shows the number of electric cars sold in a country from 2019 to 2022. It started at 20 thousand cars in 2019 and rose to 95 thousand cars in 2022. Overall, there was a clear upward trend over the period shown."
       },
       "explanation": "Say what the image is, give the highest and lowest values, describe the trend, then conclude.",
       "learning_objective": "Describe a chart with comparison and trend language.",
@@ -592,10 +592,11 @@
         "Pronunciation"
       ],
       "key_points": [
-        "electric car sales over time",
-        "rose every year",
-        "from 20 to 95 thousand",
-        "fastest growth at the end"
+        "the number of electric cars sold in a country",
+        "starts at 20 (2019)",
+        "highest: 2022 (95)",
+        "lowest: 2019 (20)",
+        "rises overall"
       ],
       "status": "published"
     },
@@ -629,7 +630,7 @@
         }
       },
       "answer": {
-        "model_answer": "The pie chart shows how a student spends a weekday. The highest value is Sleep, at 33, and the lowest is Travel, at 15. Overall, the figures show a clear difference between the categories."
+        "model_answer": "The pie chart shows how a student spends a weekday. The highest share is for Sleep, at 33%, followed by Study, at 30%. The lowest is for Travel, at only 15%. Overall, the figure for Sleep is clearly the largest, and it is about 2 times higher than Travel."
       },
       "explanation": "Say what the image is, give the highest and lowest values, describe the trend, then conclude.",
       "learning_objective": "Describe a chart with comparison and trend language.",
@@ -639,10 +640,10 @@
         "Pronunciation"
       ],
       "key_points": [
-        "student's weekday",
-        "sleep largest (33%)",
-        "travel smallest (15%)",
-        "study almost as much as sleep"
+        "how a student spends a weekday",
+        "highest: Sleep (33)",
+        "second: Study (30)",
+        "lowest: Travel (15)"
       ],
       "status": "published"
     },
@@ -676,7 +677,7 @@
         }
       },
       "answer": {
-        "model_answer": "The bar chart shows visitors to a national park by season (thousands). The highest value is Summer, at 85, and the lowest is Winter, at 15. Overall, the figures show a clear difference between the categories."
+        "model_answer": "The bar chart shows visitors to a national park by season. The highest figure is for Summer, at 85 thousand visitors, followed by Autumn, at 50 thousand visitors. The lowest is for Winter, at only 15 thousand visitors. Overall, the figure for Summer is clearly the largest, and it is about 6 times higher than Winter."
       },
       "explanation": "Say what the image is, give the highest and lowest values, describe the trend, then conclude.",
       "learning_objective": "Describe a chart with comparison and trend language.",
@@ -686,10 +687,10 @@
         "Pronunciation"
       ],
       "key_points": [
-        "park visitors by season",
-        "summer most popular (85)",
-        "winter least (15)",
-        "busier in warm seasons"
+        "visitors to a national park by season",
+        "highest: Summer (85)",
+        "second: Autumn (50)",
+        "lowest: Winter (15)"
       ],
       "status": "published"
     },
@@ -723,7 +724,7 @@
         }
       },
       "answer": {
-        "model_answer": "The line chart shows average price of a cup of coffee in a city. The highest value is 2021, at 3.4, and the lowest is 2015, at 2.1. Overall, the figures show a clear difference between the categories."
+        "model_answer": "The line graph shows the average price of a cup of coffee in a city from 2015 to 2021. It started at 2.1 dollars in 2015 and rose to 3.4 dollars in 2021. Overall, there was a clear upward trend over the period shown."
       },
       "explanation": "Say what the image is, give the highest and lowest values, describe the trend, then conclude.",
       "learning_objective": "Describe a chart with comparison and trend language.",
@@ -733,10 +734,11 @@
         "Pronunciation"
       ],
       "key_points": [
-        "coffee price over time",
-        "steady increase",
-        "from 2.1 to 3.4",
-        "about 60% rise"
+        "the average price of a cup of coffee in a city",
+        "starts at 2.1 (2015)",
+        "highest: 2021 (3.4)",
+        "lowest: 2015 (2.1)",
+        "rises overall"
       ],
       "status": "published"
     },
@@ -770,7 +772,7 @@
         }
       },
       "answer": {
-        "model_answer": "The pie chart shows sources of electricity in a region. The highest value is Wind, at 35, and the lowest is Water, at 10. Overall, the figures show a clear difference between the categories."
+        "model_answer": "The pie chart shows sources of electricity in a region. The highest share is for Wind, at 35%, followed by Gas, at 30%. The lowest is for Water, at only 10%. Overall, the figure for Wind is clearly the largest, and it is about 4 times higher than Water."
       },
       "explanation": "Say what the image is, give the highest and lowest values, describe the trend, then conclude.",
       "learning_objective": "Describe a chart with comparison and trend language.",
@@ -780,10 +782,10 @@
         "Pronunciation"
       ],
       "key_points": [
-        "electricity sources",
-        "wind largest (35%)",
-        "water smallest (10%)",
-        "renewables more than half"
+        "sources of electricity in a region",
+        "highest: Wind (35)",
+        "second: Gas (30)",
+        "lowest: Water (10)"
       ],
       "status": "published"
     },
@@ -1273,10 +1275,10 @@
         "Pronunciation"
       ],
       "key_points": [
-        "apologise",
-        "explain the reason",
-        "ask what was missed",
-        "offer help"
+        "I am sorry I am late",
+        "my train was delayed",
+        "what have I missed",
+        "I can take notes for the meeting"
       ],
       "status": "published"
     },
@@ -1299,9 +1301,9 @@
         "Pronunciation"
       ],
       "key_points": [
-        "polite refusal",
-        "give a reason",
-        "offer an alternative"
+        "copying is not a good idea",
+        "we could both get into trouble",
+        "we can go through the questions together"
       ],
       "status": "published"
     },
@@ -1324,10 +1326,9 @@
         "Pronunciation"
       ],
       "key_points": [
-        "polite opening",
-        "explain the problem",
-        "ask for a change",
-        "thank"
+        "I ordered the vegetarian option",
+        "the dish has meat in it",
+        "please change it for the vegetarian meal"
       ],
       "status": "published"
     },
@@ -1350,9 +1351,10 @@
         "Pronunciation"
       ],
       "key_points": [
-        "explain the situation",
-        "ask for an extension politely",
-        "offer evidence of work"
+        "I have been ill this week",
+        "I could not finish my essay",
+        "can I have a few extra days",
+        "I can show you my plan"
       ],
       "status": "published"
     },

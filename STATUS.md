@@ -1,7 +1,8 @@
 # STATUS
 
 **Current milestone:** PTE restore on `pte-restore` (TOEFL migration reverted 2026-12-13, see DECISIONS) · **Last updated:** 2026-12-19
-Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14.
+Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14. M3 content target (30 per speaking/writing type) was
+missed there (4-16 each) and met on 2026-12-19: 214 new original questions, loaded with `make content`.
 
 ## M5 acceptance (AI personalisation)
 - [x] Recommendations change with real attempt history (API test with seeded users; e2e progress page)
@@ -40,7 +41,7 @@ Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14.
 
 ## Content counts
 - Lessons: 95 in 21 units (6 levels) · Placement items: 18 · Academy pages: 22 · Blueprints: 6
-- Practice questions: 446 · Vocabulary: 1,561 words in 61 sets · Pronunciation: 25 topics, 146 drill items
+- Practice questions: 660, at least 30 for every one of the 22 task types (speaking/writing reached 30 on 2026-12-19) · Vocabulary: 1,561 words in 61 sets · Pronunciation: 25 topics, 146 drill items
 
 ## Next step
 1. Owner: review and merge PR #17 (`pte-restore` → `main`).
@@ -53,7 +54,8 @@ Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14.
 - Official CEFR-to-PTE table: none published, so the app shows CEFR levels only.
 
 ## Known limitations
-- CI uses mock AI. Real local AI: `make ai-setup` then `make ai-check` (10 types + tutor, 0 problems on 2026-12-15, macOS); not in CI.
+- CI uses mock AI. Real local AI: `make ai-setup` then `make ai-check` (10 types + tutor, 0 problems on 2026-12-19, macOS) and
+  `make ai-check ARGS=--all` (content scoring of all 300 speaking/writing questions: 0 problems); not in CI.
 - Grammar bands come from LanguageTool, which misses some errors; the LLM adds unscored suggestions.
 - Pronunciation uses Whisper word confidence as a proxy, not a phoneme model.
 - No 10-90 estimates. The calibration tool sets the minimum (30 ratings per type, 60% exact, 80% adjacent); turning
