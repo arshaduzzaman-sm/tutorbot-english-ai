@@ -21,6 +21,7 @@ python3 scripts/secret_scan.py                    # secrets in the full Git hist
 | BSD-3-Clause | 2 | intl-messageformat, source-map-js |
 | 0BSD | 1 | tslib |
 | CC-BY-4.0 | 1 | caniuse-lite (browser data; attribution kept in its package) |
+| Apache-2.0 / MIT (browser AI) | 2 | `@huggingface/transformers` 4.3.2 (Apache-2.0) and `onnxruntime-web` (MIT), only loaded by the optional in-browser transcription worker |
 | LGPL-3.0-or-later | 2 | libvips binaries used by sharp (image optimisation). Dynamically linked and unmodified, as LGPL allows |
 
 ## API (Python environment: 48 packages)
@@ -39,6 +40,7 @@ Optional AI group (`uv sync --group ai`, not installed by default): faster-whisp
 | Part | Licence | How it is used |
 |---|---|---|
 | Whisper weights via faster-whisper / CTranslate2 | MIT | Downloaded by `scripts/download-models.sh`, git-ignored |
+| Whisper base.en ONNX (`onnx-community/whisper-base.en_timestamped`) | MIT | Optional, `make browser-ai`, git-ignored (`apps/web/public/browser-ai`) |
 | Silero VAD | MIT | Bundled inside faster-whisper |
 | all-MiniLM-L6-v2 | Apache-2.0 | Downloaded on first use |
 | LanguageTool server 6.6 | LGPL-2.1 | Separate Docker container, called over HTTP |

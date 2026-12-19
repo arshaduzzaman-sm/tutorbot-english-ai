@@ -5,6 +5,8 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 // Content-Security-Policy: only this site, the local API and local Supabase. No third-party scripts or trackers.
 // Next.js needs inline scripts for hydration; 'unsafe-eval' only in development (React refresh).
+// 'wasm-unsafe-eval' and blob: let the optional in-browser Whisper run (onnxruntime-web loads its WASM runtime from
+// a same-origin blob URL). Model and runtime files are served by this app only (public/browser-ai).
 function origins(url: string | undefined, fallback: string) {
   const u = new URL(url ?? fallback);
   const alt = u.hostname === "localhost" ? "127.0.0.1" : u.hostname === "127.0.0.1" ? "localhost" : null;
@@ -18,7 +20,8 @@ const connect = [
 const dev = process.env.NODE_ENV !== "production";
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:${dev ? " 'unsafe-eval'" : ""}`,
+  "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",

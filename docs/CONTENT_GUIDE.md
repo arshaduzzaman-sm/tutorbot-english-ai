@@ -14,7 +14,9 @@
    New questions are `draft` unless you pass `STATUS=...`. See the header of `scripts/import_content.py`
    for the CSV columns. Review the Git diff, then run `make seed`.
 7. After editing `content/`, run `make seed` (validates and regenerates `supabase/seed.sql`), then
-   `supabase db reset` locally. CI fails if seed.sql is out of date.
+   `make content` to load the questions into the running app without losing data (`make update` does this too).
+   It adds new questions and updates questions that staff never edited in the admin area (version 1); edited
+   questions and every question's status are left alone. CI fails if seed.sql is out of date.
 8. Audio is generated offline with `make audio` (Kokoro). Questions keep the text to speak in `audio_script`.
 9. Scoring criteria names must match the trait names printed on Pearson's test-format pages (checked 2026-11-22). Where a page names none (most reading and listening choice tasks, Answer Short Question: "scored as either correct or incorrect"), leave `scoring_criteria` empty.
 10. **Vocabulary** (`content/vocabulary/level-N.json`): sets of about 26 words. Each word has `id`
@@ -25,3 +27,12 @@
     items have a `prompt` and an `explanation`. Answers and `say` never reach the page.
 12. **Question banks**: `content/questions/*_bank.json` hold 28 original topics; each topic supplies one
     question of every auto-marked reading and listening type, so some passages appear in more than one type.
+13. **Key points** (speaking and writing content checks) are short **statements of facts the answer should
+    contain**, in the words of the model answer: "the start date is during my final exams", not "explain the clash"
+    or "be polite". The entailment model checks facts, so instructions-style points are never matched and learners
+    would be told they "missed" them. `make ai-check ARGS=--all` fails if a model answer does not cover all its
+    key points or an unrelated answer is not marked down.
+14. **Word limits in model answers** follow the task: Summarize Written Text one sentence of 5-75 words,
+    Summarize Spoken Text 50-70 words, Write Essay 200-300 words.
+15. `content/questions/speaking_writing_extra.json` (2026-12-19) brings every speaking and writing type to 30
+    questions (SPEC 11, M3).

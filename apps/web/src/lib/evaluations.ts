@@ -75,3 +75,24 @@ export async function deleteRecording(recordingId: string): Promise<boolean> {
   });
   return res.status === 204;
 }
+
+/** In-browser transcription (optional): sends only the transcript and word timings, never the audio. */
+export async function submitTranscript(
+  questionId: string,
+  heard: { text: string; words: { word: string; start: number; end: number }[] },
+  seconds: number, mode: string, testSessionId?: string,
+): Promise<{ id: string } | { error: string; code?: string }> {
+  const t = await token();
+  if (!t) return { error: "Please log in again." };
+  const res = await fetch(`${publicEnv.apiUrl}/api/v1/speaking/questions/${questionId}/transcript`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      text: heard.text, words: heard.words, duration_seconds: Number(seconds.toFixed(2)), mode,
+      ...(testSessionId ? { test_session_id: testSessionId } : {}),
+    }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) return { error: body?.error?.message ?? "Sending failed.", code: body?.error?.code };
+  return { id: body.id as string };
+}

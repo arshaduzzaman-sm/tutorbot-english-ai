@@ -13,8 +13,15 @@ from pydantic import BaseModel, ValidationError
 
 from app.ai import registry
 from app.ai.evaluation import speaking, writing
-from app.ai.evaluation.signals import cosine, sentences
-from app.ai.interfaces.types import EvaluationError, EvaluationResult, ProviderName
+from app.ai.evaluation.signals import cosine, fluency_from_timings, sentences
+from app.ai.interfaces.types import (
+    EvaluationError,
+    EvaluationResult,
+    FluencyResult,
+    PronunciationResult,
+    ProviderName,
+    Transcript,
+)
 from app.ai.providers.local import LocalProviderNotInstalled
 
 logger = logging.getLogger("tutorbot.pipeline")
@@ -229,6 +236,35 @@ async def evaluate_speaking(task: str, question: dict[str, Any], audio: bytes) -
     fluency = await flu.analyze(transcript)
     reference = str(answer.get("reference_text") or transcript.text)
     pronunciation = await pron.analyze(audio, reference)
+    return await _speaking_result(task, question, transcript, fluency, pronunciation, (stt.name, flu.name, pron.name))
+
+
+async def evaluate_speaking_transcript(
+    task: str, question: dict[str, Any], transcript: Transcript
+) -> tuple[EvaluationResult, str]:
+    """In-browser transcription (SPEC 6.3): the device sent text and word timings, no audio.
+
+    Fluency comes from the timings. Pronunciation needs the audio (or word confidence, which the browser model
+    does not give), so it is left out and the result says so.
+    """
+    if task not in speaking.SPEAKING_TYPES:
+        raise ValueError(f"{task} is not a speaking task")
+    fluency = fluency_from_timings(transcript.words, "local")
+    result, said = await _speaking_result(task, question, transcript, fluency, None, ("local",))
+    if task != "answer_short_question" and "no_speech" not in result.flags:
+        result.flags.append("pronunciation_not_checked")
+    return result, said
+
+
+async def _speaking_result(
+    task: str,
+    question: dict[str, Any],
+    transcript: Transcript,
+    fluency: FluencyResult,
+    pronunciation: PronunciationResult | None,
+    providers: tuple[str, ...],
+) -> tuple[EvaluationResult, str]:
+    answer = dict(question.get("answer") or {})
     sims: list[float] = []
     points: list[str] = []
     emb_name = "local"
@@ -237,6 +273,6 @@ async def evaluate_speaking(task: str, question: dict[str, Any], audio: bytes) -
     if task not in speaking.REFERENCE_TYPES and task != "answer_short_question":
         points = writing.key_point_texts(answer, list(question.get("key_points") or []))
         sims, _, emb_name = await _similarities(points, transcript.text)
-    provider = _provider(stt.name, flu.name, pron.name, emb_name)
+    provider = _provider(*providers, emb_name)
     result = speaking.evaluate(task, answer, transcript, fluency, pronunciation, sims, provider)
     return await add_feedback(result, transcript.text, reference_task, _missing(points, sims), True), transcript.text

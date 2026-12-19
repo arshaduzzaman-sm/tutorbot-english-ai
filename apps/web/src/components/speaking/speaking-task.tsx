@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { AudioPlayer } from "@/components/practice/audio-player";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { uploadRecording } from "@/lib/evaluations";
+import { browserTranscriptionOn, transcribeInBrowser } from "@/lib/browser-stt";
+import { submitTranscript, uploadRecording } from "@/lib/evaluations";
 import { clock, SPEAKING_TIMING, SPOKEN_PROMPT } from "@/lib/tasks";
 import { PromptView, type TaskContent } from "./prompt-view";
 import { type Recording, Recorder } from "./recorder";
@@ -44,9 +45,22 @@ export function SpeakingTask({
   async function send(r: Recording) {
     setStage("sending");
     setError(null);
-    const out = await uploadRecording(question.id, r.blob, r.seconds, mode, testSessionId);
+    const out = (await sendTranscript(r)) ?? (await uploadRecording(question.id, r.blob, r.seconds, mode, testSessionId));
     if ("error" in out) { setError(out.error); setStage("check"); return; }
     onSubmitted(out.id);
+  }
+
+  /** Optional in-browser transcription. Returns null to fall back to the server (SPEC 6.3). */
+  async function sendTranscript(r: Recording) {
+    if (!browserTranscriptionOn()) return null;
+    try {
+      const heard = await transcribeInBrowser(r.blob, r.seconds);
+      const seconds = Math.max(r.seconds, heard.words.at(-1)?.end ?? 0);
+      const out = await submitTranscript(question.id, heard, seconds, mode, testSessionId);
+      return "error" in out && out.code !== "consent_required" && out.code !== "daily_limit" ? null : out;
+    } catch {
+      return null;
+    }
   }
 
   function recorded(r: Recording) {

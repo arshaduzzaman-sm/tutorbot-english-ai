@@ -720,6 +720,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/speaking/questions/{question_id}/transcript": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Transcript
+         * @description Optional in-browser transcription: evaluate a spoken answer from its transcript and word timings.
+         *
+         *     The audio stays on the learner's device and is not stored. Pronunciation is not checked in this mode.
+         */
+        post: operations["submit_transcript_api_v1_speaking_questions__question_id__transcript_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tutor/messages": {
         parameters: {
             query?: never;
@@ -1391,6 +1413,26 @@ export interface components {
             /** Time Zone */
             time_zone: string;
         };
+        /**
+         * TranscriptIn
+         * @description What the learner's device sends after transcribing in the browser. No audio.
+         */
+        TranscriptIn: {
+            /** Duration Seconds */
+            duration_seconds: number;
+            /**
+             * Mode
+             * @default practice
+             * @enum {string}
+             */
+            mode: "learn" | "practice" | "timed_drill" | "exam";
+            /** Test Session Id */
+            test_session_id?: string | null;
+            /** Text */
+            text: string;
+            /** Words */
+            words: components["schemas"]["WordIn"][];
+        };
         /** TutorIn */
         TutorIn: {
             /** Message */
@@ -1458,6 +1500,15 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** WordIn */
+        WordIn: {
+            /** End */
+            end: number;
+            /** Start */
+            start: number;
+            /** Word */
+            word: string;
         };
         /** WordReviewIn */
         WordReviewIn: {
@@ -2802,6 +2853,41 @@ export interface operations {
         requestBody: {
             content: {
                 "audio/webm": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueuedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_transcript_api_v1_speaking_questions__question_id__transcript_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranscriptIn"];
             };
         };
         responses: {

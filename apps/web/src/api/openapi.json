@@ -1598,6 +1598,60 @@
         "title": "TimeZoneOut",
         "type": "object"
       },
+      "TranscriptIn": {
+        "description": "What the learner's device sends after transcribing in the browser. No audio.",
+        "properties": {
+          "duration_seconds": {
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "Duration Seconds",
+            "type": "number"
+          },
+          "mode": {
+            "default": "practice",
+            "enum": [
+              "learn",
+              "practice",
+              "timed_drill",
+              "exam"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "test_session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test Session Id"
+          },
+          "text": {
+            "maxLength": 5000,
+            "title": "Text",
+            "type": "string"
+          },
+          "words": {
+            "items": {
+              "$ref": "#/components/schemas/WordIn"
+            },
+            "maxItems": 1500,
+            "title": "Words",
+            "type": "array"
+          }
+        },
+        "required": [
+          "text",
+          "words",
+          "duration_seconds"
+        ],
+        "title": "TranscriptIn",
+        "type": "object"
+      },
       "TutorIn": {
         "properties": {
           "message": {
@@ -1791,6 +1845,35 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "WordIn": {
+        "properties": {
+          "end": {
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "End",
+            "type": "number"
+          },
+          "start": {
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "Start",
+            "type": "number"
+          },
+          "word": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Word",
+            "type": "string"
+          }
+        },
+        "required": [
+          "word",
+          "start",
+          "end"
+        ],
+        "title": "WordIn",
         "type": "object"
       },
       "WordReviewIn": {
@@ -4066,6 +4149,65 @@
           }
         ],
         "summary": "Upload Recording",
+        "tags": [
+          "evaluations"
+        ]
+      }
+    },
+    "/api/v1/speaking/questions/{question_id}/transcript": {
+      "post": {
+        "description": "Optional in-browser transcription: evaluate a spoken answer from its transcript and word timings.\n\nThe audio stays on the learner's device and is not stored. Pronunciation is not checked in this mode.",
+        "operationId": "submit_transcript_api_v1_speaking_questions__question_id__transcript_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Question Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranscriptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueuedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit Transcript",
         "tags": [
           "evaluations"
         ]

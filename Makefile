@@ -12,7 +12,7 @@ UV_DEV = uv run $(if $(filter 1,$(shell sed -n 's/^INSTALL_AI=//p' .env 2>/dev/n
 # Speech and text models live in models/huggingface (the API container uses the same folder).
 HF := HF_HOME="$(CURDIR)/models/huggingface" HF_HUB_OFFLINE="$(or $(shell sed -n 's/^HF_HUB_OFFLINE=//p' .env 2>/dev/null),0)"
 
-.PHONY: help setup start stop dev ai-setup ai-check dev-api dev-web test test-api test-web test-e2e lint typecheck codegen seed import admin backup restore audio reset update mock status
+.PHONY: help setup start stop dev ai-setup browser-ai ai-check dev-api dev-web test test-api test-web test-e2e lint typecheck codegen seed content import admin backup restore audio reset update mock status
 
 help: ## Show all commands
 	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
@@ -23,7 +23,7 @@ setup: ## Check tools, install, start Supabase, migrate + seed, write .env files
 start: ## Start everything (Supabase + API + web) at http://localhost:3000
 	supabase start -x $(SUPABASE_EXCLUDE)
 	@scripts/write-env.sh >/dev/null
-	@mkdir -p recordings models apps/web/public/audio
+	@mkdir -p recordings models apps/web/public/audio apps/web/public/browser-ai
 	@scripts/start-ollama.sh
 	APP_UID="$(shell id -u)" APP_GID="$(shell id -g)" docker compose up -d --build
 	@echo "App: http://localhost:3000   API: http://localhost:$(API_PORT)/docs   Email viewer: http://127.0.0.1:54324"
@@ -55,8 +55,11 @@ test-e2e: ## End-to-end tests (the app must be running: make start or make dev)
 ai-setup: ## Turn on real local AI: download models for this computer and switch .env to local providers
 	@scripts/download-models.sh
 
+browser-ai: ## Optional: speech model for in-browser transcription (about 140 MB; ARGS=--remove deletes it)
+	@scripts/download-browser-model.sh $(ARGS)
+
 ai-check: ## Check the real local AI end to end (needs local providers in .env, Ollama and LanguageTool)
-	cd $(API) && $(HF) uv run --group ai python ../../scripts/ai_check.py
+	cd $(API) && $(HF) uv run --group ai python ../../scripts/ai_check.py $(ARGS)
 
 lint: ## Lint backend and frontend
 	cd $(API) && $(UV_RUN) ruff check . && $(UV_RUN) ruff format --check .
@@ -72,6 +75,9 @@ codegen: ## Regenerate GraphQL + OpenAPI types for the frontend
 
 seed: ## Rebuild supabase/seed.sql from content/
 	python3 scripts/build_seed.py
+
+content: ## Add new practice questions from content/ to the running app (keeps your data)
+	@scripts/load_content.sh
 
 import: ## Check and import questions: make import FILE=path/to/file.csv [STATUS=draft]
 	python3 scripts/import_content.py $(FILE) $(if $(STATUS),--status $(STATUS),)
@@ -97,6 +103,7 @@ update: ## Get the latest version and apply new migrations (keeps your data)
 	pnpm install --frozen-lockfile
 	cd $(API) && uv sync --frozen
 	supabase migration up
+	@scripts/load_content.sh
 	docker compose up -d --build
 
 status: ## Show local service URLs

@@ -9,6 +9,9 @@
   their owner through the API. They are deleted when the account is deleted, when the learner deletes one
   (`DELETE /api/v1/recordings/{id}`, button under the playback), and automatically after `RECORDING_RETENTION_DAYS`
   (default 90; the worker checks every hour). Transcripts and feedback are kept.
+- Optional in-browser transcription (Profile > Transcribe on this device, off by default): Whisper runs in the
+  learner's browser; only the transcript and word timings are sent (`POST /api/v1/speaking/questions/{id}/transcript`)
+  and stored in `evaluations.client_words`. No audio file is saved. The model files come from this app, not the web.
 - Tutor chat messages are stored in `tutor_messages` (own rows only, RLS). Learners can clear them on the tutor page.
 - Staff access: content editors and admins can read profiles and learner reports about questions; admins also see
   each account's email, join date and number of answers (user management) and usage totals. Staff

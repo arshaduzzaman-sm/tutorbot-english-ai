@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { DataActions } from "@/components/profile/data-actions";
+import { BrowserTranscriptionToggle } from "@/components/profile/browser-transcription-toggle";
 import { RecordingConsentToggle } from "@/components/profile/recording-consent-toggle";
 import { TimeZoneSync } from "@/components/profile/time-zone-sync";
 import { buttonVariants } from "@/components/ui/button";
@@ -46,6 +47,12 @@ export default async function ProfilePage() {
         <CardBody>
           <p className="mb-3">{t("recordingBody")}</p>
           <RecordingConsentToggle initial={viewer.recordingConsent} />
+        </CardBody>
+      </Card>
+      <Card>
+        <CardTitle>{t("browserSttTitle")}</CardTitle>
+        <CardBody>
+          <BrowserTranscriptionToggle />
         </CardBody>
       </Card>
       <Card>

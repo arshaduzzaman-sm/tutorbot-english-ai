@@ -61,7 +61,7 @@
 - `src/components/practice/audio-player.tsx` Kokoro file or browser voice fallback, transcript in Learn mode
 - `src/components/speaking/` recorder (MediaRecorder, tone, silence stop), prompt view, task with countdowns · `writing/writing-task.tsx` word count + timer
 - `src/components/evaluation/` evaluated player, consent card, result view (bands only) · `practice/drill-runner.tsx` timed drill
-- `src/components/exam/` pre-test mic check, exams hub, exam runner, report · `src/lib/tasks.ts` timings · `src/lib/evaluations.ts` upload + polling
+- `src/components/exam/` pre-test mic check, exams hub, exam runner, report · `src/lib/tasks.ts` timings · `src/lib/evaluations.ts` upload, transcript submit + polling · `src/lib/browser-stt/` optional in-browser Whisper (worker, timings, setting)
 - `src/components/charts/charts.tsx` SVG line/bar charts + data tables · `progress/` coach panel, analytics view, CSV download · `tutor/tutor-chat.tsx`
 - `src/components/admin/` question editor, uploads, roles, blueprints, calibration · `src/lib/admin*.ts` admin types + fetch · `src/lib/coach.ts` coach types
 - `src/lib/supabase/{client,server,proxy}.ts` Supabase SSR clients · `src/lib/api.ts` typed REST + urql clients
@@ -71,6 +71,7 @@
 ## Scripts and tests
 - `scripts/setup.sh`, `setup.ps1` one-command setup · `write-env.sh` env files from `supabase status`
 - `scripts/generate_audio.py` (`make audio`) Kokoro audio for listening, placement, vocabulary and pronunciation → apps/web/public/audio (git-ignored)
+- `scripts/download-browser-model.sh` (`make browser-ai`) model + onnxruntime-web files for in-browser transcription
 - `scripts/download-models.sh` (`make ai-setup`) downloads models per hardware tier, switches .env to local AI
 - `scripts/ai_check.py` (`make ai-check`) real local AI end to end: good vs poor answer per speaking/writing type + tutor
 - `scripts/build_seed.py` validates content → seed.sql · `content_rules.py` loads the API's question checks

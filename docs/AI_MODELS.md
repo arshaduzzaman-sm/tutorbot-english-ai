@@ -12,6 +12,7 @@ Scores come from measurable signals only (SPEC 6.1). The LLM writes the feedback
 |---|---|---|---|---|
 | Speech-to-text | faster-whisper, model `small` (`WHISPER_MODEL=large-v3-turbo` on stronger computers) | MIT (code and weights) | ~500 MB (`small`, int8) | faster-whisper 1.2.1 |
 | Voice activity | Silero VAD, built into faster-whisper (`vad_filter=True`) | MIT | small | bundled |
+| Speech-to-text in the browser (optional) | transformers.js 4.3.2 + `onnx-community/whisper-base.en_timestamped` (encoder fp32, decoder q8), WebGPU or WASM. `make browser-ai`; turn on in Profile | Apache-2.0 (transformers.js), MIT (onnxruntime-web, Whisper weights) | ~160 MB, on the learner's device | transformers.js 4.3.2 |
 | Pronunciation | Whisper word confidence as a proxy (see DECISIONS) | MIT | none extra | — |
 | Fluency | word timings from speech-to-text (pauses, rate, fillers) | our code (MIT) | none | — |
 | Grammar | LanguageTool server, HTTP (`erikvl87/languagetool:6.8`, `docker compose --profile ai`) | LGPL-2.1 (separate process) | ~1 GB RAM | image 6.8 |

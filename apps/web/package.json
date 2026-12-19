@@ -13,6 +13,7 @@
     "codegen": "graphql-codegen --config codegen.ts && openapi-typescript src/api/openapi.json -o src/api/schema.d.ts"
   },
   "dependencies": {
+    "@huggingface/transformers": "4.3.2",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.2",
     "@urql/core": "^6.0.3",

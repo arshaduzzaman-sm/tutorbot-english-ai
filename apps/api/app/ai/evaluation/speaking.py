@@ -84,7 +84,7 @@ def evaluate(
     answer: dict[str, Any],
     transcript: Transcript,
     fluency: FluencyResult,
-    pronunciation: PronunciationResult,
+    pronunciation: PronunciationResult | None,
     key_point_sims: list[float],
     provider: ProviderName,
 ) -> EvaluationResult:
@@ -131,24 +131,25 @@ def evaluate(
                 ),
             )
         )
-        scores = list(pronunciation.word_scores.values())
-        pr = clamp(sum(scores) / len(scores)) if scores else 0.0
-        crit.append(
-            Criterion(
-                name="pronunciation",
-                band=ratio_to_band(pr),
-                signals={"ratio": pr, "likely_mispronounced": len(pronunciation.likely_mispronounced)},
-                explanation=(
-                    "Words that may not have been clear: " + ", ".join(pronunciation.likely_mispronounced[:8])
-                    if pronunciation.likely_mispronounced
-                    else "Most words sounded clear."
-                ),
+        if pronunciation is not None:  # None: in-browser transcription, no audio to check
+            scores = list(pronunciation.word_scores.values())
+            pr = clamp(sum(scores) / len(scores)) if scores else 0.0
+            crit.append(
+                Criterion(
+                    name="pronunciation",
+                    band=ratio_to_band(pr),
+                    signals={"ratio": pr, "likely_mispronounced": len(pronunciation.likely_mispronounced)},
+                    explanation=(
+                        "Words that may not have been clear: " + ", ".join(pronunciation.likely_mispronounced[:8])
+                        if pronunciation.likely_mispronounced
+                        else "Most words sounded clear."
+                    ),
+                )
             )
-        )
-        errors += [
-            EvaluationError(type="pronunciation", text=w, explanation="This word may not have been clear.")
-            for w in pronunciation.likely_mispronounced[:10]
-        ]
+            errors += [
+                EvaluationError(type="pronunciation", text=w, explanation="This word may not have been clear.")
+                for w in pronunciation.likely_mispronounced[:10]
+            ]
     if task in REFERENCE_TYPES:
         errors += _missed_words(str(answer.get("reference_text", "")), spoken)
 

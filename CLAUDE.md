@@ -54,7 +54,7 @@ make test-web      # vitest
 make test-e2e      # Playwright; needs app running (make start or make dev)
 make lint typecheck
 make codegen       # after changing GraphQL schema or REST routes: regenerates frontend types (CI checks this)
-make seed          # after editing content/
+make seed          # after editing content/; then make content loads it into the running app (keeps data)
 make backup / restore DIR=...   make admin EMAIL=...   python3 scripts/secret_scan.py
 supabase migration new <name>   # new schema change, then: supabase db reset (local data is wiped)
 ```
