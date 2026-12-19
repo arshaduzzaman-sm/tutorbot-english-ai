@@ -200,7 +200,14 @@
     "recordingStop": "Stop recordings",
     "recordingAllow": "Allow recordings",
     "adminLink": "Open the admin area",
-    "timeZone": "Time zone (set from this device; your streak and today's minutes use it)"
+    "timeZone": "Time zone (set from this device; your streak and today's minutes use it)",
+    "browserSttTitle": "Transcribe on this device (optional)",
+    "browserSttBody": "Your browser turns your speech into text, and only the text and word timings are sent for feedback. The audio is not saved. Pronunciation is not checked in this mode. If your device cannot do it, the app uses the normal way.",
+    "browserSttOn": "On: speaking answers are transcribed in this browser.",
+    "browserSttOff": "Off: recordings are transcribed by the app on this computer.",
+    "browserSttStart": "Transcribe in this browser",
+    "browserSttStop": "Use the normal way",
+    "browserSttMissing": "Not installed. Run make browser-ai once to add the speech model (about 140 MB)."
   },
   "levels": {
     "1": "Beginner English",
@@ -486,7 +493,8 @@
     "flag": {
       "off_topic": "Your answer does not seem to be about the topic.",
       "template_like": "Your answer uses many memorised phrases. Write your own sentences.",
-      "no_speech": "We could not hear any speech in the recording."
+      "no_speech": "We could not hear any speech in the recording.",
+      "pronunciation_not_checked": "Pronunciation was not checked, because this answer was transcribed in your browser."
     },
     "criterion": {
       "content": "Content",

@@ -29,6 +29,7 @@ tests/e2e/test-results/
 tests/e2e/playwright-report/
 
 # AI models, user data, recordings (never commit)
+apps/web/public/browser-ai/
 models/*
 !models/.gitkeep
 recordings/

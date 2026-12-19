@@ -19,6 +19,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.evaluation import pipeline, speaking, writing
+from app.ai.interfaces.types import Transcript, WordTiming
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.db.session import service_session
@@ -79,6 +80,7 @@ async def _queue(
     response_text: str | None,
     recording_id: uuid.UUID | None,
     test_session_id: uuid.UUID | None,
+    client_words: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     if mode not in MODES:
         raise AppError(422, "bad_mode", "Mode must be learn, practice, timed_drill or exam.")
@@ -87,8 +89,8 @@ async def _queue(
             await session.execute(
                 text(
                     "insert into public.evaluations (user_id, question_id, category_id, recording_id, test_session_id, "
-                    "mode, response_text, duration_seconds) values (:u, :q, :c, :r, :t, "
-                    "cast(:m as public.practice_mode), :txt, :d) returning id, status, created_at"
+                    "mode, response_text, duration_seconds, client_words) values (:u, :q, :c, :r, :t, "
+                    "cast(:m as public.practice_mode), :txt, :d, cast(:w as jsonb)) returning id, status, created_at"
                 ),
                 {
                     "u": user_id,
@@ -99,6 +101,7 @@ async def _queue(
                     "m": mode,
                     "txt": response_text,
                     "d": duration,
+                    "w": json.dumps(client_words) if client_words is not None else None,
                 },
             )
         )
@@ -193,6 +196,36 @@ async def submit_recording(
     await asyncio.to_thread((folder / file_name).write_bytes, audio)
     dur = round(duration_seconds) if duration_seconds is not None else None
     return await _queue(session, user_id, q, mode, dur, None, rec_id, test_session_id)
+
+
+async def submit_transcript(
+    session: AsyncSession,
+    user_id: str,
+    question_id: uuid.UUID,
+    transcript: str,
+    words: list[dict[str, Any]],
+    duration_seconds: float,
+    mode: str = "practice",
+    test_session_id: uuid.UUID | None = None,
+) -> dict[str, Any]:
+    """In-browser transcription (SPEC 6.3): the learner's device ran Whisper; only text and timings arrive here."""
+    q = await _question(session, question_id)
+    if q["code"] not in speaking.SPEAKING_TYPES:
+        raise AppError(422, "not_speaking", "This question is not a speaking task.")
+    if not await has_recording_consent(session, user_id):
+        raise AppError(403, "consent_required", "Please agree to recording before you record your voice.")
+    limit = speaking.MAX_SECONDS[q["code"]]
+    if duration_seconds > limit:
+        raise AppError(422, "audio_too_long", f"The recording is longer than {limit} seconds.")
+    last = 0.0
+    for w in words:
+        if w["end"] < w["start"] or w["start"] + 0.05 < last or w["end"] > duration_seconds + 1:
+            raise AppError(422, "bad_timings", "The word timings do not fit the recording.")
+        last = w["start"]
+    await _check_limit(session, user_id)
+    return await _queue(
+        session, user_id, q, mode, round(duration_seconds), transcript.strip(), None, test_session_id, words
+    )
 
 
 def delete_user_recordings(user_id: str) -> None:
@@ -295,7 +328,7 @@ async def _claim() -> dict[str, Any] | None:
                         "select id from public.evaluations where status = 'queued' order by created_at "
                         "for update skip locked limit 1) "
                         "returning id, user_id, question_id, recording_id, mode::text as mode, response_text, "
-                        "duration_seconds, category_id"
+                        "duration_seconds, category_id, client_words"
                     )
                 )
             )
@@ -323,6 +356,12 @@ async def _run(job: dict[str, Any]) -> tuple[dict[str, Any], str | None]:
     if task in writing.WRITING_TYPES:
         result = await pipeline.evaluate_writing(task, q, str(job["response_text"] or ""))
         return result.model_dump(), None
+    if job.get("client_words") is not None:
+        raw = job["client_words"]
+        words = [WordTiming(**w) for w in (json.loads(raw) if isinstance(raw, str) else raw)]
+        heard = Transcript(text=str(job["response_text"] or ""), words=words, provider="local")
+        result, said = await pipeline.evaluate_speaking_transcript(task, q, heard)
+        return result.model_dump(), said
     path = _user_dir(str(job["user_id"])) / Path(str(job.get("file_name") or "missing")).name
     audio = await asyncio.to_thread(path.read_bytes)
     result, transcript = await pipeline.evaluate_speaking(task, q, audio)

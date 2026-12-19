@@ -68,6 +68,10 @@ make start        # rebuilds the API with the speech and text packages
 make ai-check     # scores a good and a poor answer for every speaking and writing type with the real models
 ```
 
+Slow computer? `make browser-ai` (about 160 MB) lets the learner's browser turn speech into text instead
+(Profile > Transcribe on this device). Only the words and their timings are sent; pronunciation is not checked
+in that mode.
+
 It uses Ollama from this computer when it is installed (recommended on a Mac: only that copy can use the GPU;
 https://ollama.com/download), otherwise the Ollama container. `make mock` goes back to Demo mode. Details and
 licences: [docs/AI_MODELS.md](docs/AI_MODELS.md).

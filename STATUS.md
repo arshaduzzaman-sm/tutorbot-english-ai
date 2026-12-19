@@ -1,6 +1,6 @@
 # STATUS
 
-**Current milestone:** PTE restore on `pte-restore` (TOEFL migration reverted 2026-12-13, see DECISIONS) · **Last updated:** 2026-12-13
+**Current milestone:** PTE restore on `pte-restore` (TOEFL migration reverted 2026-12-13, see DECISIONS) · **Last updated:** 2026-12-19
 Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14.
 
 ## M5 acceptance (AI personalisation)
@@ -8,8 +8,8 @@ Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14.
 - [x] Adaptive difficulty: weak run → easier questions, strong run → harder (API test)
 - [x] Readiness as bands only, weekly check-in, daily plan from recommendations (unit + e2e)
 - [x] Tutor adapts to level, stays on topic, refuses score promises, daily limit (API + e2e)
-- [ ] Optional in-browser transcription: not built. The browser Web Speech API sends audio to a cloud service in
-  most browsers (breaks local-only), and in-browser Whisper needs model files we could not download here.
+- [x] Optional in-browser transcription (SPEC 6.3): transformers.js Whisper base.en in the browser, files served by the
+  app (`make browser-ai`); only text + timings sent; falls back to the server (API test + e2e with real speech)
 
 ## M6 acceptance (analytics)
 - [x] Charts from real data with data-table alternatives, correct against seeded data (API test + e2e + axe)
@@ -31,8 +31,9 @@ Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14.
 - [ ] GitHub release `v1.0.0`: after the owner merges to `main`
 - [x] Docker images rebuilt from `pte-restore` on 2026-12-13; in the container: local AI, Ollama and LanguageTool reachable
 
-## Test results (2026-12-13, local, `pte-restore`)
-- Backend `pytest -q`: 132 passed · E2E (desktop + 375 px, `make dev`, mock AI): 38 passed
+## Test results (2026-12-19, local, `pte-restore`)
+- Backend `pytest -q`: 133 passed · Frontend `vitest`: 32 passed · E2E (desktop + 375 px, `make dev`, mock AI): 39 passed
+- In-browser transcription e2e also passes against the rebuilt Docker app with local AI
 - Earlier (2026-11-22): backend 121 passed · `ruff`, `ruff format`, `mypy --strict`: clean
 - Frontend `vitest`: 30 passed · `tsc`, `eslint`, `next build`: clean · E2E Playwright (desktop + 375 px): 37 passed
 - `pnpm audit --prod`, `pip-audit`: no known vulnerabilities · `build_seed.py --check`: up to date
@@ -42,7 +43,7 @@ Earlier milestones: docs/HISTORY.md. M3/M4 acceptance: PR #14.
 - Practice questions: 446 · Vocabulary: 1,561 words in 61 sets · Pronunciation: 25 topics, 146 drill items
 
 ## Next step
-1. Owner: merge PR #1, #12, #13, #14 and PR 3 in order, then `m2-learning` → `main`.
+1. Owner: review and merge PR #17 (`pte-restore` → `main`).
 2. Owner (or agent when asked): tag `v1.0.0` on `main` and publish the release with docs/releases/v1.0.0.md.
 
 ## Unverified rules (marked `verified: false`; Pearson does not publish these)

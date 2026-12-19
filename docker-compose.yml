@@ -49,6 +49,8 @@ services:
     volumes:
       # Listening audio from `make audio` (the browser voice is the fallback)
       - ./apps/web/public/audio:/app/apps/web/public/audio:ro
+      # Optional in-browser transcription files from `make browser-ai`
+      - ./apps/web/public/browser-ai:/app/apps/web/public/browser-ai:ro
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:

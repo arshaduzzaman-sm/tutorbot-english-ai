@@ -103,6 +103,46 @@ async def upload_recording(
     return QueuedOut(**out)
 
 
+class WordIn(BaseModel):
+    word: str = Field(min_length=1, max_length=64)
+    start: float = Field(ge=0, le=600)
+    end: float = Field(ge=0, le=600)
+
+
+class TranscriptIn(BaseModel):
+    """What the learner's device sends after transcribing in the browser. No audio."""
+
+    text: str = Field(max_length=5000)
+    words: list[WordIn] = Field(max_length=1500)
+    duration_seconds: float = Field(ge=0, le=600)
+    mode: Mode = "practice"
+    test_session_id: uuid.UUID | None = None
+
+
+@router.post("/speaking/questions/{question_id}/transcript", response_model=QueuedOut, status_code=202)
+async def submit_transcript(
+    question_id: uuid.UUID,
+    body: TranscriptIn,
+    user: AuthUser = Depends(get_current_user),
+    session: AsyncSession = Depends(get_user_db),
+) -> QueuedOut:
+    """Optional in-browser transcription: evaluate a spoken answer from its transcript and word timings.
+
+    The audio stays on the learner's device and is not stored. Pronunciation is not checked in this mode.
+    """
+    out = await svc.submit_transcript(
+        session,
+        user.id,
+        question_id,
+        body.text,
+        [w.model_dump() for w in body.words],
+        body.duration_seconds,
+        body.mode,
+        body.test_session_id,
+    )
+    return QueuedOut(**out)
+
+
 class EvaluationOut(BaseModel):
     id: uuid.UUID
     status: Literal["queued", "running", "done", "failed"]

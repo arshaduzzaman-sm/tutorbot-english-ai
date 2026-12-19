@@ -10,6 +10,7 @@ import { SpeakingTask, type TaskMode, type TaskQuestion } from "@/components/spe
 import { WritingTask } from "@/components/writing/writing-task";
 import { browserApi } from "@/lib/client-api";
 import { deleteRecording, type EvalResult, type EvaluationOut, recordingUrl, waitForEvaluation } from "@/lib/evaluations";
+import { SPEAKING_TIMING } from "@/lib/tasks";
 import { SPEAKING } from "@/lib/tasks";
 import { EvaluationView } from "./evaluation-view";
 
@@ -81,7 +82,7 @@ export function EvaluationResultLoader({ id }: { id: string }) {
       )}
       {deleting === "deleted" && <p role="status" data-testid="recording-deleted">{t("recordingDeleted")}</p>}
       {deleting === "failed" && <Alert tone="danger">{t("deleteFailed")}</Alert>}
-      <EvaluationView result={state.e.result as unknown as EvalResult} transcript={state.e.recording_id ? state.e.response_text : null} />
+      <EvaluationView result={state.e.result as unknown as EvalResult} transcript={state.e.task_type in SPEAKING_TIMING ? state.e.response_text : null} />
     </div>
   );
 }

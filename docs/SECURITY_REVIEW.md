@@ -30,4 +30,7 @@ means exactly that.
 - Not tested with a professional penetration test.
 - The CSP allows `'unsafe-inline'` scripts because Next.js needs inline hydration scripts. A nonce-based CSP is a
   future improvement.
+- The CSP also allows `'wasm-unsafe-eval'` and `blob:` scripts/workers for the optional in-browser Whisper
+  (onnxruntime-web loads its runtime from a same-origin blob URL). `connect-src` still allows only this site, the
+  local API and local Supabase, so the model cannot be fetched from another host.
 - Local HTTP only. Anyone exposing the app beyond 127.0.0.1 must add HTTPS and change the Supabase keys first.

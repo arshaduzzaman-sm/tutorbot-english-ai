@@ -212,3 +212,44 @@ async def test_recordings_older_than_the_retention_period_are_deleted(
     assert (await client.get(f"/api/v1/recordings/{old}", headers=h)).status_code == 404
     assert (await client.get(f"/api/v1/recordings/{new}", headers=h)).status_code == 200
     assert len(list((recordings / u.id).iterdir())) == 1
+
+
+def _timed(text: str, gap: float = 0.4) -> list[dict[str, object]]:
+    return [{"word": w, "start": round(i * gap, 2), "end": round(i * gap + 0.3, 2)} for i, w in enumerate(text.split())]
+
+
+@pytest.mark.integration
+async def test_in_browser_transcript_is_evaluated_without_audio(
+    client: AsyncClient,
+    make_user,
+    recordings: Path,  # type: ignore[no-untyped-def]
+) -> None:
+    u = await make_user()
+    h = auth(u.token)
+    qid = await _first(client, h, "read_aloud")
+    said = "the library opens early on weekdays and closes late on friday"
+    body = {"text": said, "words": _timed(said), "duration_seconds": 6.0}
+    url = f"/api/v1/speaking/questions/{qid}/transcript"
+    no = await client.post(url, json=body, headers=h)
+    assert no.status_code == 403 and no.json()["error"]["code"] == "consent_required"
+    assert (await client.put("/api/v1/me/consents/recording", json={"granted": True}, headers=h)).status_code == 200
+
+    backwards = {**body, "words": list(reversed(_timed(said)))}
+    assert (await client.post(url, json=backwards, headers=h)).json()["error"]["code"] == "bad_timings"
+    past_end = {**body, "duration_seconds": 2.0}
+    assert (await client.post(url, json=past_end, headers=h)).json()["error"]["code"] == "bad_timings"
+    essay = await _first(client, h, "write_essay")
+    wrong = await client.post(f"/api/v1/speaking/questions/{essay}/transcript", json=body, headers=h)
+    assert wrong.status_code == 422 and wrong.json()["error"]["code"] == "not_speaking"
+
+    ok = await client.post(url, json=body, headers=h)
+    assert ok.status_code == 202, ok.text
+    await _drain(ok.json()["id"])
+    done = (await client.get(f"/api/v1/evaluations/{ok.json()['id']}", headers=h)).json()
+    assert done["status"] == "done", done
+    assert done["recording_id"] is None and done["response_text"] == said
+    assert [c["name"] for c in done["result"]["criteria"]] == ["content", "oral_fluency"]
+    assert "pronunciation_not_checked" in done["result"]["flags"]
+    fluency = next(c for c in done["result"]["criteria"] if c["name"] == "oral_fluency")
+    assert fluency["signals"]["words_per_minute"] > 100  # from the sent timings: 11 words in about 4.3 s
+    assert not (recordings / u.id).exists()  # no audio was stored
