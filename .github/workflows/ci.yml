@@ -90,12 +90,20 @@ jobs:
       - name: Build and start web
         run: |
           pnpm --filter web build
-          nohup pnpm --filter web start > /tmp/web.log 2>&1 &
+          # Most specs register several learners, so they run with accounts; local mode is tested below.
+          AUTH_MODE=accounts nohup pnpm --filter web start > /tmp/web.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:3000/ && break; sleep 1; done
       - name: Install Playwright browser
         run: pnpm --filter e2e exec playwright install --with-deps chromium
       - name: End-to-end tests (register → verify → login → onboarding → dashboard, axe)
         run: pnpm --filter e2e test
+      - name: End-to-end tests in local mode (no login, the default)
+        run: |
+          pkill -f "next start" || true
+          sleep 2
+          AUTH_MODE=local nohup pnpm --filter web start > /tmp/web.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:3000/local-setup && break; sleep 1; done
+          E2E_AUTH_MODE=local pnpm --filter e2e exec playwright test local-mode
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4

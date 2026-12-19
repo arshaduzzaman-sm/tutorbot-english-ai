@@ -5,6 +5,8 @@ SUPABASE_EXCLUDE := studio,imgproxy,edge-runtime,logflare,vector,supavisor,realt
 API := apps/api
 # Read from .env when it is there; change it if another program already uses 8000.
 API_PORT = $(or $(shell sed -n 's/^API_PORT=//p' .env 2>/dev/null),8000)
+# local (default): no login, the app signs this computer's learner in. accounts: email registration and login.
+AUTH_MODE ?= $(or $(shell sed -n 's/^AUTH_MODE=//p' .env 2>/dev/null),local)
 # `uv run` removes packages that are not in the default groups, which used to uninstall the AI packages after
 # `make ai-setup`. --inexact keeps them; with INSTALL_AI=1 the dev server also installs them if missing.
 UV_RUN = uv run --inexact
@@ -39,7 +41,7 @@ mock: ## Start with mock AI only (for low-power computers). Same as start in M1.
 dev: ## Developer mode: Supabase + API and web with hot reload (no Docker build)
 	supabase start -x $(SUPABASE_EXCLUDE)
 	@scripts/write-env.sh >/dev/null
-	@trap 'kill 0' EXIT; (cd $(API) && $(HF) $(UV_DEV) uvicorn app.main:app --reload --host 127.0.0.1 --port $(API_PORT)) & NEXT_PUBLIC_API_URL="http://localhost:$(API_PORT)" API_URL_INTERNAL="http://127.0.0.1:$(API_PORT)" pnpm --filter web dev
+	@trap 'kill 0' EXIT; (cd $(API) && $(HF) $(UV_DEV) uvicorn app.main:app --reload --host 127.0.0.1 --port $(API_PORT)) & NEXT_PUBLIC_API_URL="http://localhost:$(API_PORT)" API_URL_INTERNAL="http://127.0.0.1:$(API_PORT)" AUTH_MODE="$(AUTH_MODE)" pnpm --filter web dev
 
 test: test-api test-web test-e2e ## Run all tests (needs Supabase running for API + e2e)
 
@@ -96,7 +98,7 @@ audio: ## Pre-generate listening audio with Kokoro (optional; browser voice is t
 
 reset: ## DELETE all local data and start fresh (asks first)
 	@read -r -p "This deletes ALL local accounts, progress and recordings. Type 'yes' to continue: " ans; \
-	if [ "$$ans" = "yes" ]; then supabase db reset; echo "All local data was reset."; else echo "Cancelled."; fi
+	if [ "$$ans" = "yes" ]; then supabase db reset && python3 scripts/local_learner.py; echo "All local data was reset."; else echo "Cancelled."; fi
 
 update: ## Get the latest version and apply new migrations (keeps your data)
 	git pull --ff-only

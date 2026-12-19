@@ -12,3 +12,13 @@ export function serverEnv() {
     apiUrl: process.env.API_URL_INTERNAL ?? publicEnv.apiUrl,
   };
 }
+
+/**
+ * local (default): no login. The web server signs this computer's one learner in by itself (scripts/local_learner.py
+ * makes the account). accounts: people register and log in with email. Read at runtime on the server only.
+ */
+export type AuthMode = "local" | "accounts";
+export function authMode(): AuthMode {
+  return process.env.AUTH_MODE === "accounts" ? "accounts" : "local";
+}
+export const LOCAL_LEARNER_EMAIL = "learner@tutorbot.local";

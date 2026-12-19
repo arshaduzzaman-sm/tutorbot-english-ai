@@ -183,16 +183,22 @@
   "profile": {
     "title": "Your profile",
     "account": "Account",
+    "localAccount": "No login needed: this app has one learner, you, on this computer. No email or name is stored.",
     "goals": "Goals",
     "editGoals": "Change my level and target",
     "dataTitle": "Your data",
     "dataBody": "Your data is stored only on this computer. You can download it or delete your account at any time.",
+    "dataBodyLocal": "Your data is stored only on this computer. You can download it, or start over and delete all of it.",
     "export": "Download my data (JSON)",
     "deleteTitle": "Delete account",
     "deleteBody": "This deletes your profile, progress, attempts and recordings. It cannot be undone.",
     "deleteConfirmLabel": "Type DELETE to confirm",
     "deleteButton": "Delete my account",
     "deleted": "Your account has been deleted.",
+    "resetTitle": "Start over",
+    "resetBody": "This deletes your progress, answers, recordings, tutor chat and goals, so you begin again from the start. It cannot be undone.",
+    "resetConfirmLabel": "Type RESET to confirm",
+    "resetButton": "Delete my data and start over",
     "recordingTitle": "Voice recordings",
     "recordingBody": "Speaking feedback needs your recordings. They are saved only on this computer, deleted automatically after 90 days, and deleted when you delete your account.",
     "recordingOn": "You have agreed to voice recordings.",
@@ -939,5 +945,11 @@
       "save": "Save rating",
       "saved": "Saved."
     }
+  },
+  "localSetup": {
+    "title": "Almost ready",
+    "body": "This app signs you in by itself, but the learner account for this computer is not set up yet.",
+    "step": "In the project folder, run this command, then reload this page:",
+    "accounts": "Want separate accounts with email and password instead? Set AUTH_MODE=accounts in .env and run make start."
   }
 }

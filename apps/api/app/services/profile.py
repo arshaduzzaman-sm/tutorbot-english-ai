@@ -1,5 +1,6 @@
-"""Profile actions: onboarding, data export and account deletion."""
+"""Profile actions: onboarding, data export, starting over and account deletion."""
 
+import json
 import uuid
 from datetime import UTC, date, datetime
 from typing import Any
@@ -125,6 +126,80 @@ async def export_user_data(session: AsyncSession, user_id: str) -> dict[str, Any
         )
         data[table] = [{k: _jsonable(v) for k, v in r.items()} for r in rows]
     return data
+
+
+def _as_json(value: object) -> str:
+    """jsonb comes back as text or as decoded data depending on the driver settings."""
+    return value if isinstance(value, str) else json.dumps(value)
+
+
+async def _columns(service: AsyncSession, table: str) -> str:
+    """The writable columns of an auth table (generated columns such as auth.users.confirmed_at are left out)."""
+    rows = await service.execute(
+        text(
+            "select column_name from information_schema.columns where table_schema = 'auth' and table_name = :t "
+            "and is_generated = 'NEVER' order by ordinal_position"
+        ),
+        {"t": table},
+    )
+    return ", ".join(f'"{name}"' for (name,) in rows)
+
+
+async def reset_account(service: AsyncSession, user_id: str) -> None:
+    """Deletes all of the learner's data but keeps the login, so the same account starts over.
+
+    The auth row and its identities are copied, the user is deleted (every table that belongs to the learner
+    cascades, sessions included) and the copies are put back unchanged, so the signup trigger builds a fresh
+    profile. Staff roles are kept. Runs in the caller's transaction: if any step fails, nothing changes.
+    """
+    user = (
+        await service.execute(text("select to_jsonb(u) from auth.users u where u.id = :uid"), {"uid": user_id})
+    ).scalar()
+    if user is None:
+        raise AppError(404, "user_not_found", "Account not found.")
+    identities = (
+        await service.execute(
+            text("select coalesce(jsonb_agg(to_jsonb(i)), '[]'::jsonb) from auth.identities i where i.user_id = :uid"),
+            {"uid": user_id},
+        )
+    ).scalar()
+    roles = (
+        await service.execute(
+            text("select coalesce(array_agg(role::text), '{}') from public.user_roles where user_id = :uid"),
+            {"uid": user_id},
+        )
+    ).scalar()
+    user_cols, identity_cols = await _columns(service, "users"), await _columns(service, "identities")
+    await service.execute(text("delete from auth.users where id = :uid"), {"uid": user_id})
+    await service.execute(
+        text(
+            f"insert into auth.users ({user_cols}) "  # noqa: S608 (column names come from the catalog)
+            f"select {user_cols} from jsonb_populate_record(null::auth.users, cast(:row as jsonb))"
+        ),
+        {"row": _as_json(user)},
+    )
+    await service.execute(
+        text(
+            f"insert into auth.identities ({identity_cols}) "  # noqa: S608
+            f"select {identity_cols} from jsonb_populate_recordset(null::auth.identities, cast(:rows as jsonb))"
+        ),
+        {"rows": _as_json(identities)},
+    )
+    await service.execute(
+        text(
+            "insert into public.user_roles (user_id, role) "
+            "select :uid, cast(r as public.app_role) from unnest(cast(:roles as text[])) as r on conflict do nothing"
+        ),
+        {"uid": user_id, "roles": list(roles or [])},
+    )
+    await service.execute(
+        text(
+            "insert into public.audit_log (actor_id, action, target_table, target_id) "
+            "values (:uid, 'account_reset', 'auth.users', :uid)"
+        ),
+        {"uid": user_id},
+    )
+    delete_user_recordings(user_id)
 
 
 async def delete_account(service: AsyncSession, user_id: str) -> None:

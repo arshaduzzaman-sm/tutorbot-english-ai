@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Creates .env, apps/web/.env.local and apps/api/.env from the examples, filling in
 # the public local Supabase keys from `supabase status`. Existing files are kept.
+# Then makes sure the local learner exists (AUTH_MODE=local, the default: no login).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -15,3 +16,4 @@ make_env() { # $1 example, $2 target
 make_env .env.example .env
 make_env apps/web/.env.example apps/web/.env.local
 make_env apps/api/.env.example apps/api/.env
+python3 scripts/local_learner.py

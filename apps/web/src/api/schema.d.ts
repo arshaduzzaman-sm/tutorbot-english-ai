@@ -528,6 +528,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset Me
+         * @description Start over: delete all your progress, answers, recordings and settings but keep this login.
+         */
+        post: operations["reset_me_api_v1_me_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/time-zone": {
         parameters: {
             query?: never;
@@ -1321,6 +1341,14 @@ export interface components {
             name: string;
             /** Ratio */
             ratio: number | null;
+        };
+        /** ResetAccountIn */
+        ResetAccountIn: {
+            /**
+             * Confirm
+             * @constant
+             */
+            confirm: "RESET";
         };
         /** ResolveIn */
         ResolveIn: {
@@ -2502,6 +2530,37 @@ export interface operations {
                 content: {
                     "text/csv": unknown;
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_me_api_v1_me_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetAccountIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -1380,6 +1380,20 @@
         "title": "ReportRow",
         "type": "object"
       },
+      "ResetAccountIn": {
+        "properties": {
+          "confirm": {
+            "const": "RESET",
+            "title": "Confirm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm"
+        ],
+        "title": "ResetAccountIn",
+        "type": "object"
+      },
       "ResolveIn": {
         "properties": {
           "status": {
@@ -3536,6 +3550,46 @@
           }
         ],
         "summary": "Progress Report",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/reset": {
+      "post": {
+        "description": "Start over: delete all your progress, answers, recordings and settings but keep this login.",
+        "operationId": "reset_me_api_v1_me_reset_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetAccountIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reset Me",
         "tags": [
           "me"
         ]

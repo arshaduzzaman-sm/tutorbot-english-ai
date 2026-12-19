@@ -46,6 +46,9 @@ services:
     environment:
       SUPABASE_URL_INTERNAL: http://host.docker.internal:54321
       API_URL_INTERNAL: http://api:8000
+      # local (default): no login, see scripts/local_learner.py. accounts: email registration and login.
+      AUTH_MODE: ${AUTH_MODE:-local}
+      LOCAL_LEARNER_PASSWORD: ${LOCAL_LEARNER_PASSWORD:-}
     volumes:
       # Listening audio from `make audio` (the browser voice is the fallback)
       - ./apps/web/public/audio:/app/apps/web/public/audio:ro

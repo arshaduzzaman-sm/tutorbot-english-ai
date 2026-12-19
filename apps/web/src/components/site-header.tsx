@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Logo } from "@/components/logo";
 import { buttonVariants } from "@/components/ui/button";
+import { authMode } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
 export async function SiteHeader() {
@@ -12,6 +13,8 @@ export async function SiteHeader() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  // Local mode has no login, so there is nothing to log out of or register for.
+  const accounts = authMode() === "accounts";
 
   return (
     <header className="border-b border-border bg-white">
@@ -48,13 +51,15 @@ export async function SiteHeader() {
                 <UserRound aria-hidden="true" className="size-4" />
                 {t("profile")}
               </Link>
-              <form action="/auth/signout" method="post">
-                <button type="submit" className={buttonVariants({ variant: "outline", size: "sm" })}>
-                  {t("logout")}
-                </button>
-              </form>
+              {accounts && (
+                <form action="/auth/signout" method="post">
+                  <button type="submit" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                    {t("logout")}
+                  </button>
+                </form>
+              )}
             </>
-          ) : (
+          ) : accounts ? (
             <>
               <Link href="/login" className={buttonVariants({ variant: "ghost", size: "sm" })}>
                 <LogIn aria-hidden="true" className="size-4" />
@@ -64,7 +69,7 @@ export async function SiteHeader() {
                 {t("register")}
               </Link>
             </>
-          )}
+          ) : null}
         </nav>
       </div>
     </header>

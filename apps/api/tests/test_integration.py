@@ -276,3 +276,34 @@ async def test_every_level_has_published_lessons_and_units(make_user) -> None:  
     assert [r[0] for r in rows] == [1, 2, 3, 4, 5, 6]
     for _code, lessons, units in rows:
         assert lessons >= 12 and units >= 3
+
+
+async def test_reset_keeps_the_login_and_deletes_the_data(client: AsyncClient, make_user) -> None:  # type: ignore[no-untyped-def]
+    u = await make_user(roles=("content_editor",))
+    await _add_attempts(u.id, [("read_aloud", True)])
+    async with service_session() as s:
+        await s.execute(
+            text(
+                "insert into auth.identities (provider_id, user_id, identity_data, provider, created_at, updated_at) "
+                "values (cast(:id as text), cast(:id as uuid), "
+                "jsonb_build_object('sub', cast(:id as text), 'email', cast(:email as text)), 'email', now(), now())"
+            ),
+            {"id": u.id, "email": u.email},
+        )
+        await s.execute(text("update profiles set onboarding_completed_at = now() where id = :id"), {"id": u.id})
+    assert (await client.post("/api/v1/me/reset", headers=auth(u.token), json={"confirm": "DELETE"})).status_code == 422
+    assert (await client.post("/api/v1/me/reset", headers=auth(u.token), json={"confirm": "RESET"})).status_code == 204
+    async with service_session() as s:
+
+        async def one(sql: str) -> object:
+            return (await s.execute(text(sql), {"id": u.id})).scalar()
+
+        assert await one("select email from auth.users where id = :id") == u.email
+        assert await one("select count(*) from auth.identities where user_id = :id") == 1
+        assert await one("select count(*) from attempts where user_id = :id") == 0
+        assert await one("select onboarding_completed_at from profiles where id = :id") is None
+        roles = (await s.execute(text("select role::text from user_roles where user_id = :id"), {"id": u.id})).scalars()
+        assert sorted(roles) == ["content_editor", "student"]
+        assert await one("select count(*) from audit_log where target_id = :id and action = 'account_reset'") == 1
+    # The same token keeps working: the learner is the same user, starting over.
+    assert (await client.get("/api/v1/me/export", headers=auth(u.token))).json()["user_id"] == u.id

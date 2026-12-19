@@ -44,6 +44,10 @@ class DeleteAccountIn(BaseModel):
     confirm: Literal["DELETE"]
 
 
+class ResetAccountIn(BaseModel):
+    confirm: Literal["RESET"]
+
+
 @router.put("/onboarding", response_model=OnboardingOut)
 async def put_onboarding(
     body: OnboardingIn,
@@ -105,6 +109,14 @@ async def progress_report(
 async def delete_me(body: DeleteAccountIn, user: AuthUser = Depends(get_current_user)) -> Response:
     async with service_session() as service:
         await profile_service.delete_account(service, user.id)
+    return Response(status_code=204)
+
+
+@router.post("/reset", status_code=204)
+async def reset_me(body: ResetAccountIn, user: AuthUser = Depends(get_current_user)) -> Response:
+    """Start over: delete all your progress, answers, recordings and settings but keep this login."""
+    async with service_session() as service:
+        await profile_service.reset_account(service, user.id)
     return Response(status_code=204)
 
 
